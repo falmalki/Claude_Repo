@@ -126,3 +126,19 @@ For S = 2 (Figs. 11–14), set `Sst = 2`. Then `ystar` = 4/9 and the pinning poi
 * max ω = 1.007 for every A. The paper reports ω_max = 1.00 at β = 10, A = 10 (Fig. 8).
 * In Study 1, θ at the pinning point converged to 0.5000 and V to 0.67944 by t = 40. There was one small overshoot near t = 4, and then it settled.
 * The paper's values do not quite agree with each other. Its Fig. 5 V values give U = 1.05 at A = 10, while Fig. 6 shows about 1.2. This run lies between them, closer to Fig. 6.
+
+## 7. Figures
+
+After each run, copy its `results_*.txt` into a new folder `results/<run name>/` and run:
+
+```bash
+python make_figures.py results/<run name>
+```
+
+The PNGs go to `figures/<run name>/`. The script draws whatever the folder contains:
+
+| Results file | Figures |
+|---|---|
+| `results_Time.txt` | Start-up history |
+| `results_A.txt` | V, V − V_asym and U against A, with the paper's Fig. 5 values for comparison |
+| `results_eps.txt` | V and U against ε |
