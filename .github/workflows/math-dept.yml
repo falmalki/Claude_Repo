@@ -1,0 +1,49 @@
+name: math-dept
+on:
+  push:
+    branches: [main]
+    paths: ["math-dept/**", ".github/workflows/math-dept.yml"]
+  pull_request:
+    paths: ["math-dept/**", ".github/workflows/math-dept.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: math-dept
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest tests -q
+      - run: python scripts/build_index.py
+      - run: node --test tests/*.test.js
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: math-dept/site
+
+  deploy:
+    # يتطلب تفعيل GitHub Pages مرة واحدة: Settings → Pages → Source: GitHub Actions
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

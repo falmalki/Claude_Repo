@@ -1,0 +1,81 @@
+[
+ {
+  "q": "ما المتطلب السابق لمقرر نظرية الحلقات؟",
+  "expect": "course:2023203-3"
+ },
+ {
+  "q": "What is the prerequisite of Complex Analysis?",
+  "expect": "course:2024102-3"
+ },
+ {
+  "q": "كم عدد ساعات خطة بكالوريوس الرياضيات؟",
+  "expect": [
+   "plan:overview",
+   "programs/bsc-math#0"
+  ]
+ },
+ {
+  "q": "رؤية القسم",
+  "expect": "department#2"
+ },
+ {
+  "q": "متى أنشئ قسم الرياضيات؟",
+  "expect": "department#5"
+ },
+ {
+  "q": "توصيف مقرر التحليل العددي",
+  "expect": "course:2024103-3"
+ },
+ {
+  "q": "2022104",
+  "expect": "course:2022104-4"
+ },
+ {
+  "q": "مقررات المستوى السابع",
+  "expect": "level:7"
+ },
+ {
+  "q": "رسالة برنامج الماجستير في الإحصاء",
+  "expect": "programs/msc-stats#0"
+ },
+ {
+  "q": "مقررات ماجستير الرياضيات التطبيقية",
+  "expect": "programs/msc-applied#1"
+ },
+ {
+  "q": "بريد رئيس القسم",
+  "expect": "department#1"
+ },
+ {
+  "q": "linear algebra credit hours",
+  "expect": "course:2022204-3"
+ },
+ {
+  "q": "تفاضل وتكامل 2",
+  "expect": "course:2022104-4"
+ },
+ {
+  "q": "لجان القسم",
+  "expect": "department#6"
+ },
+ {
+  "q": "Applied mathematics master courses",
+  "expect": "programs/msc-applied#1"
+ },
+ {
+  "q": "Department vision",
+  "expect": "department#2"
+ },
+ {
+  "q": "what courses unlock after Group Theory",
+  "expect": "course:2023106-3"
+ },
+ {
+  "q": "ما سعر تذكرة الطيران إلى جدة؟",
+  "expect": null
+ },
+ {
+  "q": "weather tomorrow",
+  "expect": null
+ }
+]

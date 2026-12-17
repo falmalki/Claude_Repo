@@ -1,0 +1,168 @@
+"""Build the search index for the Math Department assistant.
+
+يقرأ ملفات المحتوى في content/ ويُنتج site/data/index.json الذي تبحث فيه الصفحة داخل المتصفح.
+Reads content/ (Markdown + YAML) and writes site/data/index.json.
+
+Usage:  python scripts/build_index.py
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+OUT = ROOT / "site" / "data" / "index.json"
+ATTACH = "https://www.tu.edu.sa/Attachments/{}_.pdf"
+LEVEL_AR = {1: "الأول", 2: "الثاني", 3: "الثالث", 4: "الرابع", 5: "الخامس", 6: "السادس",
+            7: "السابع", 8: "الثامن", 9: "التاسع", 10: "العاشر", 11: "الأخير والاختياري"}
+
+
+def parse_markdown(path: Path) -> tuple[dict, list[dict]]:
+    raw = path.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, flags=re.S)
+    if not m:
+        raise ValueError(f"{path}: missing front matter")
+    meta = yaml.safe_load(m.group(1))
+    sections = []
+    for block in re.split(r"^## ", m.group(2), flags=re.M)[1:]:
+        title, _, body = block.partition("\n")
+        source = meta["source"]
+        lines = []
+        for line in body.strip().splitlines():
+            if line.startswith("source: "):
+                source = line[len("source: "):].strip()
+            else:
+                lines.append(line)
+        sections.append({"title": title.strip(), "text": "\n".join(lines).strip(), "source": source})
+    return meta, sections
+
+
+def markdown_docs() -> list[dict]:
+    docs = []
+    for path in sorted(CONTENT.rglob("*.md")):
+        meta, sections = parse_markdown(path)
+        slug = path.relative_to(CONTENT).with_suffix("").as_posix()
+        for i, s in enumerate(sections):
+            docs.append({
+                "id": f"{slug}#{i}",
+                "title": s["title"],
+                "text": s["text"],
+                "keywords": f"{meta['title_ar']} {meta['title_en']}",
+                "source": s["source"],
+                "checked": str(meta["checked"]),
+                "status": meta["status"],
+                "type": "page",
+            })
+    return docs
+
+
+def hours(code: str) -> int:
+    return int(code.rsplit("-", 1)[1])
+
+
+def plan_docs(plan: dict) -> tuple[list[dict], list[dict]]:
+    meta, courses = plan["meta"], plan["courses"]
+    by_code = {c["code"]: c for c in courses}
+    unlocks: dict[str, list[str]] = {}
+    for c in courses:
+        for p in c["prereq"]:
+            unlocks.setdefault(p, []).append(c["code"])
+
+    common = {"checked": str(meta["checked"]), "status": meta["status"]}
+    docs, table = [], []
+    for c in courses:
+        h = hours(c["code"])
+        lvl = LEVEL_AR[c["level"]]
+        pre = "، ".join(f"{by_code[p]['ar']} ({p})" for p in c["prereq"]) or "لا يوجد متطلب سابق"
+        pre_en = ", ".join(f"{by_code[p]['en']} ({p})" for p in c["prereq"]) or "none"
+        after = "، ".join(f"{by_code[n]['ar']} ({n})" for n in unlocks.get(c["code"], []))
+        syllabus = ATTACH.format(c["syllabus"]) if c.get("syllabus") else None
+        text = (
+            f"مقرر {c['ar']} ({c['en']})، رمز المقرر {c['code']}، الساعات المعتمدة {h}، "
+            f"يُدرس في المستوى {lvl} (الطبعة {meta['edition']}).\n"
+            f"المتطلب السابق: {pre}.\n"
+            + (f"هذا المقرر متطلب سابق لـ: {after}.\n" if after else "")
+            + (f"توصيف المقرر: {syllabus}\n" if syllabus else "")
+            + f"Course {c['en']} ({c['code']}), {h} credit hours, prerequisite: {pre_en}."
+        )
+        docs.append({
+            "id": f"course:{c['code']}",
+            "title": f"{c['ar']} — {c['en']} ({c['code']})",
+            "text": text,
+            "source": syllabus or meta["source"],
+            "type": "course",
+            **common,
+        })
+        table.append({**{k: c[k] for k in ("code", "ar", "en", "level", "kind", "prereq")},
+                      "hours": h, "syllabus": syllabus})
+
+    for lvl in sorted({c["level"] for c in courses}):
+        cs = [c for c in courses if c["level"] == lvl]
+        total = sum(hours(c["code"]) for c in cs)
+        lines = "\n".join(f"- {c['ar']} ({c['code']}) — {hours(c['code'])} ساعات" for c in cs)
+        docs.append({
+            "id": f"level:{lvl}",
+            "title": f"مقررات المستوى {LEVEL_AR[lvl]} — Level {lvl} courses",
+            "text": f"مقررات المستوى {LEVEL_AR[lvl]} في خطة بكالوريوس الرياضيات، مجموعها {total} ساعة:\n{lines}",
+            "source": meta["source"],
+            "type": "level",
+            **common,
+        })
+
+    math_hours = sum(hours(c["code"]) for c in courses if c["kind"] == "math")
+    leveled = sum(hours(c["code"]) for c in courses if c["level"] <= 10)
+    rest = meta["total_hours"] - leveled
+    docs.append({
+        "id": "plan:overview",
+        "title": "إجمالي ساعات الخطة الدراسية لبكالوريوس الرياضيات — total credit hours",
+        "text": (
+            f"إجمالي ساعات خطة بكالوريوس الرياضيات {meta['total_hours']} ساعة معتمدة في الطبعة {meta['edition']}، "
+            f"موزعة على عشرة مستويات، ويضم ملف الخطة {len(courses)} مقررًا، منها "
+            f"{sum(c['kind'] == 'math' for c in courses)} مقررًا في الرياضيات ({math_hours} ساعة). "
+            f"مقررات المستويات من الأول إلى العاشر مجموعها {leveled} ساعة، ويبقى {rest} ساعة تُختار من "
+            f"مقررات الصفحة الأخيرة في الملف (المقررات الاختيارية والمستوى الأخير)، وتوزيعها الدقيق يحتاج تأكيدًا من القسم. "
+            f"رابط الخطة الدراسية الرسمية: {meta['source']}\n"
+            f"Total credit hours: {meta['total_hours']}."
+        ),
+        "source": meta["source"],
+        "type": "plan",
+        **common,
+    })
+    return docs, table
+
+
+def staff_docs(data: dict) -> list[dict]:
+    meta = data["meta"]
+    docs = []
+    for i, s in enumerate(data.get("staff") or []):
+        text = " ".join(f"{k}: {v}" for k, v in s.items() if v)
+        docs.append({"id": f"staff:{i}", "title": s.get("name_ar", ""), "text": text,
+                     "source": s.get("source", meta["source"]), "checked": str(meta["checked"]),
+                     "status": s.get("status", meta["status"]), "type": "staff"})
+    return docs
+
+
+def build() -> dict:
+    plan = yaml.safe_load((CONTENT / "study-plan-bsc.yaml").read_text(encoding="utf-8"))
+    staff = yaml.safe_load((CONTENT / "staff.yaml").read_text(encoding="utf-8"))
+    pdocs, table = plan_docs(plan)
+    docs = markdown_docs() + pdocs + staff_docs(staff)
+    return {"built_from": "math-dept/content", "docs": docs, "courses": table,
+            "plan": {k: str(v) for k, v in plan["meta"].items()}}
+
+
+def main() -> int:
+    index = build()
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(index['docs'])} docs, {len(index['courses'])} courses")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,90 @@
+# الخطة الدراسية لبرنامج بكالوريوس الرياضيات — جامعة الطائف
+# Study plan, B.Sc. Mathematics — Taif University
+#
+# المصدر: ملف "الخطة الدراسية" المرفق في صفحة البرنامج الرسمية.
+# الطبعة 44 (الأحدث في الملف) — المجموع 138 ساعة.
+# ملاحظة: عدد الساعات مأخوذ من الرقم بعد الشرطة في رمز المقرر (مثل 2022104-4 = 4 ساعات).
+# المستوى "11" يعني صفحة في الملف بلا رقم مستوى (المقررات الأخيرة والاختيارية) — يحتاج تحقق من القسم.
+meta:
+  title_ar: الخطة الدراسية لبرنامج بكالوريوس الرياضيات (الطبعة 44)
+  title_en: B.Sc. Mathematics study plan (edition 44)
+  program: bsc-math
+  major_code: "20201"
+  edition: 44
+  total_hours: 138
+  source: https://www.tu.edu.sa/Attachments/3500f925-3aaf-4716-947d-59966970c902_.pdf
+  source_page: https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21169/برنامج-بكالوريوس-الرياضيات
+  checked: 2026-12-17
+  status: official   # official = منقول من المصدر الرسمي، draft = تقديري يحتاج تحقق
+
+# kind: math = مقرر القسم، science = علوم أساسية، university = متطلب جامعة، english = لغة إنجليزية
+courses:
+  - {code: "202112-3", ar: مقدمة في الرياضيات, en: Introduction to Mathematics, level: 1, kind: math, prereq: [], syllabus: 9941dd30-a2fc-4f22-be34-b71ec9163ff9}
+  - {code: "204101-4", ar: كيمياء عامة (1), en: General Chemistry (1), level: 1, kind: science, prereq: []}
+  - {code: "990111-2", ar: أساسيات الثقافة الإسلامية, en: Fundamentals of Islamic Culture, level: 1, kind: university, prereq: []}
+  - {code: "999801-2", ar: اللغة الإنجليزية للأغراض الأكاديمية (1), en: English for Academic Purposes (1), level: 1, kind: english, prereq: []}
+
+  - {code: "2021204-4", ar: تفاضل وتكامل (1), en: Calculus (1), level: 2, kind: math, prereq: ["202112-3"], syllabus: 398d3602-9c76-4e70-b3b7-eff2983c8c86}
+  - {code: "2031204-4", ar: فيزياء عامة (1), en: General Physics (1), level: 2, kind: science, prereq: []}
+  - {code: "990211-2", ar: مهارات اللغة العربية, en: Arabic Language Skills, level: 2, kind: university, prereq: []}
+  - {code: "999802-2", ar: اللغة الإنجليزية للأغراض الأكاديمية (2), en: English for Academic Purposes (2), level: 2, kind: english, prereq: ["999801-2"]}
+
+  - {code: "201104-4", ar: أحياء عامة, en: General Biology, level: 3, kind: science, prereq: []}
+  - {code: "2051204-3", ar: مقدمة في التقنية الحيوية, en: Introduction to Biotechnology, level: 3, kind: science, prereq: []}
+  - {code: "990311-2", ar: مهارات الدراسة الجامعية, en: University Study Skills, level: 3, kind: university, prereq: []}
+  - {code: "999803-2", ar: اللغة الإنجليزية للأغراض الأكاديمية (3), en: English for Academic Purposes (3), level: 3, kind: english, prereq: ["999802-2"]}
+
+  - {code: "2022103-3", ar: هندسة, en: Geometry, level: 4, kind: math, prereq: ["202112-3"], syllabus: 73703351-baa7-4557-821d-8d1399c78edb}
+  - {code: "2022104-4", ar: تفاضل وتكامل (2), en: Calculus II, level: 4, kind: math, prereq: ["2021204-4"], syllabus: 0e807990-db4a-4305-ae53-8fb055ec85f7}
+  - {code: "2022106-3", ar: نظرية المجموعات, en: Set Theory, level: 4, kind: math, prereq: ["202112-3"], syllabus: 26043d2c-e4d4-4913-bff3-1cfa606842e2}
+  - {code: "999804-2", ar: اللغة الإنجليزية للأغراض الأكاديمية (4), en: English for Academic Purposes (4), level: 4, kind: english, prereq: ["999803-2"]}
+
+  - {code: "2022201-4", ar: معادلات تفاضلية عادية, en: Ordinary Differential Equations, level: 5, kind: math, prereq: ["2022104-4"], syllabus: 5fdb00eb-9aed-489d-8a92-9f39acb7bff1}
+  - {code: "2022202-4", ar: تفاضل وتكامل (3), en: Calculus III, level: 5, kind: math, prereq: ["2022104-4"], syllabus: d8b0b3a4-8828-473d-8785-3f1ca0c834ef}
+  - {code: "990112-2", ar: الثقافة الإسلامية (الأخلاق والقيم), en: Islamic Culture (Morals and Values), level: 5, kind: university, prereq: ["990111-2"]}
+
+  - {code: "105115-2", ar: تاريخ المملكة, en: History of the Kingdom, level: 6, kind: university, prereq: []}
+  - {code: "2022107-4", ar: إحصاء واحتمالات, en: Probability and Statistics, level: 6, kind: math, prereq: ["2021204-4"], syllabus: 83dcb19c-cf08-41b0-affc-61407fb2ecb2}
+  - {code: "2022203-4", ar: ميكانيكا, en: Mechanics, level: 6, kind: math, prereq: ["2022104-4"], syllabus: 528cd316-a8f8-4aad-819d-c0632313002f}
+  - {code: "2022204-3", ar: الجبر الخطي, en: Linear Algebra, level: 6, kind: math, prereq: ["202112-3"], syllabus: 597af42a-333f-4383-8adf-14424ec25022}
+
+  - {code: "2023103-4", ar: المعادلات التفاضلية, en: Differential Equations, level: 7, kind: math, prereq: ["2022201-4"], syllabus: 736c7921-b27c-49c5-a4fe-3555409d525f}
+  - {code: "2023106-3", ar: نظرية الزمر, en: Group Theory, level: 7, kind: math, prereq: ["2022106-3"], syllabus: 76676094-7cc0-4f4d-92c8-d12063a54bff}
+  - {code: "990313-2", ar: الثقافة الإسلامية (النظام الاجتماعي في الإسلام), en: Islamic Culture (The Social System in Islam), level: 7, kind: university, prereq: ["990112-2"]}
+  - {code: "999819-2", ar: اللغة الإنجليزية الخاصة بالعلوم, en: Special English for Science, level: 7, kind: english, prereq: []}
+
+  - {code: "2023101-3", ar: نظرية الإحصاء, en: Theory of Statistics, level: 8, kind: math, prereq: ["2022107-4"], syllabus: 897094d3-217a-4b61-adf6-89c205ed4d33}
+  - {code: "2023102-3", ar: تحليل حقيقي (1), en: Real Analysis (1), level: 8, kind: math, prereq: ["2022104-4"], syllabus: 885954be-ac02-44e9-97a6-e3a4338ab685}
+  - {code: "2023201-4", ar: طرق رياضية, en: Mathematical Methods, level: 8, kind: math, prereq: ["2023103-4"], syllabus: d5ea7c17-3f81-4808-8adf-2a5458ff62ca}
+  - {code: "2023205-2", ar: لغات برمجة, en: Programming Languages, level: 8, kind: math, prereq: [], syllabus: ef40d146-d6ee-4354-9a19-9408d6fa82e0}
+
+  - {code: "2023202-4", ar: تحليل حقيقي (2), en: Real Analysis (2), level: 9, kind: math, prereq: ["2023102-3"], syllabus: a2379565-977d-4874-b2c1-e36d346a39e6}
+  - {code: "2023203-3", ar: نظرية الحلقات, en: Ring Theory, level: 9, kind: math, prereq: ["2023106-3"], syllabus: b3f9cbd3-e551-4778-951c-2713519d37a9}
+  - {code: "2023204-3", ar: ميكانيكا الموائع, en: Fluid Mechanics, level: 9, kind: math, prereq: ["2022203-4"], syllabus: 8b35b9aa-c06b-458d-99ba-abca7b4a42b3}
+  - {code: "990414-2", ar: الثقافة الإسلامية (حقوق الإنسان), en: Islamic Culture (Human Rights), level: 9, kind: university, prereq: ["990313-2"]}
+
+  - {code: "2024101-3", ar: توبولوجي عام, en: General Topology, level: 10, kind: math, prereq: ["2022106-3"], syllabus: 1fe4e18d-b803-43bf-a3f0-25201c3ac00f}
+  - {code: "2024102-3", ar: التحليل المركب, en: Complex Analysis, level: 10, kind: math, prereq: ["2023202-4"], syllabus: 549f91dd-7f57-428d-a156-b7a18b45bf2f}
+  - {code: "2024103-3", ar: تحليل عددي, en: Numerical Analysis, level: 10, kind: math, prereq: ["2022201-4", "2022204-3"], syllabus: 3088fec0-3152-4032-b975-a3326063be4e}
+  - {code: "2024110-3", ar: تطبيقات الجبر, en: Applications of Algebra, level: 10, kind: math, prereq: ["2023203-3"], syllabus: 56dc2ed4-b100-4227-a405-7388711e918f}
+  - {code: "2024111-3", ar: نظرية الأمثلية, en: Optimization Theory, level: 10, kind: math, prereq: ["2022201-4", "2022204-3"], syllabus: 86fbf51b-f1ac-4ea7-b269-db3f857d84a5}
+  - {code: "2024115-3", ar: تحليل دالي, en: Functional Analysis, level: 10, kind: math, prereq: ["2023202-4"], syllabus: d6f13ff6-2b93-41ef-b8eb-12e120395646}
+
+  # صفحة بلا رقم مستوى في الملف (المستوى الأخير والمقررات الاختيارية) — يحتاج تحقق
+  - {code: "2024112-3", ar: العمليات العشوائية التطبيقية, en: Applied Stochastic Processes, level: 11, kind: math, prereq: ["2022107-4"], syllabus: a8a7908d-093b-4fde-b492-187b4a2610b3}
+  - {code: "2024113-3", ar: الرياضيات الحيوية, en: Biomathematics, level: 11, kind: math, prereq: ["2022201-4"], syllabus: c9fc3400-ca70-4236-9800-76cb847663a9}
+  - {code: "2024114-3", ar: ممتدات, en: Tensors, level: 11, kind: math, prereq: ["2022201-4", "2022204-3"], syllabus: b0e98c5b-d120-4b28-bc41-3212ecbd727d}
+  - {code: "2024201-3", ar: المشروع البحثي, en: Research Project, level: 11, kind: math, prereq: [], syllabus: 2912b325-fd45-446b-a2b2-943157225e7e}
+  - {code: "2024202-3", ar: النمذجة الرياضية, en: Mathematical Modeling, level: 11, kind: math, prereq: ["2022201-4", "2022204-3"], syllabus: 42b680bc-cc10-4f7b-a33d-0ad2c4445870}
+  - {code: "2024203-2", ar: الحسابات العلمية, en: Scientific Computations, level: 11, kind: math, prereq: ["2022201-4", "2022204-3"], syllabus: f04125fb-e34d-41cf-9154-5d784f8c4e6b}
+  - {code: "2024204-3", ar: هندسة تفاضلية, en: Differential Geometry, level: 11, kind: math, prereq: ["2022103-3", "2022202-4"], syllabus: f3c67725-7104-4bb2-803c-c6ce907f3cf7}
+  - {code: "2024205-3", ar: الرياضيات المالية, en: Financial Mathematics, level: 11, kind: math, prereq: ["2023101-3"], syllabus: 41460a8a-3eac-4a7d-ab75-6c81c6aecf18}
+  - {code: "2024210-3", ar: الرياضيات المتقطعة, en: Discrete Mathematics, level: 11, kind: math, prereq: ["2022106-3", "2022204-3"], syllabus: b30b9c69-9e1a-4fcf-b0d1-a25e4f634b79}
+  - {code: "2024211-3", ar: ميكانيكا الكم, en: Quantum Mechanics, level: 11, kind: math, prereq: ["2023103-4"], syllabus: b17a55d7-3035-486d-bccb-86938062e238}
+  - {code: "2024212-3", ar: إحصاء حيوي متقدم, en: Advanced Biostatistics, level: 11, kind: math, prereq: ["2023101-3"], syllabus: f4ebd155-6fd5-4991-b90d-2d69b329b8e5}
+  - {code: "990314-2", ar: اللغة الفرنسية, en: French Language, level: 11, kind: university, prereq: []}
+  - {code: "990315-2", ar: اللغة الصينية, en: Chinese Language, level: 11, kind: university, prereq: []}
+  - {code: "999809-2", ar: مهارات العرض والتقديم, en: Presentation Skills, level: 11, kind: english, prereq: []}
+  - {code: "999814-2", ar: التحضير لاختبار IELTS, en: IELTS Preparation, level: 11, kind: english, prereq: []}
+  - {code: "999815-2", ar: الكتابة الأكاديمية, en: Academic Writing, level: 11, kind: english, prereq: []}
+  - {code: "999821-2", ar: الإنجليزية ومهارات القرن الحادي والعشرين, en: English and 21st Century Skills, level: 11, kind: english, prereq: ["999819-2"]}

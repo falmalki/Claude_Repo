@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مساعد قسم الرياضيات والإحصاء — جامعة الطائف</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div>
+      <h1 data-i18n="title">مساعد قسم الرياضيات والإحصاء</h1>
+      <p class="sub" data-i18n="subtitle">كلية العلوم — جامعة الطائف · إجابات من المصادر الرسمية مع رابط كل مصدر</p>
+    </div>
+    <button id="lang" type="button" aria-label="Switch language">English</button>
+  </div>
+  <nav class="wrap tabs" role="tablist">
+    <button role="tab" data-tab="ask" aria-selected="true" data-i18n="tabAsk">اسأل</button>
+    <button role="tab" data-tab="plan" aria-selected="false" data-i18n="tabPlan">الخطة الدراسية</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="ask" class="panel">
+    <form id="form" autocomplete="off">
+      <input id="q" type="search" data-i18n-ph="placeholder" placeholder="اكتب سؤالك… مثال: ما المتطلب السابق لنظرية الحلقات؟">
+      <button type="submit" data-i18n="send">اسأل</button>
+    </form>
+    <div id="chips" class="chips"></div>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <section id="plan" class="panel" hidden>
+    <p class="note" id="planNote"></p>
+    <input id="filter" type="search" data-i18n-ph="filter" placeholder="تصفية المقررات بالاسم أو الرمز">
+    <div id="planBody"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p data-i18n="disclaimer">هذا المساعد مشروع مجاني غير رسمي. المعلومات منقولة من موقع جامعة الطائف مع تاريخ آخر مراجعة؛ ارجع دائمًا إلى المصدر الرسمي قبل أي قرار أكاديمي.</p>
+</footer>
+
+<script src="search.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
