@@ -4,45 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مساعد قسم الرياضيات والإحصاء — جامعة الطائف</title>
+<meta name="claude:search" content="A bilingual Arabic and English question-answering assistant for a university mathematics and statistics department. Students type a question and get an answer with a link to its official source, or browse the study plan by level and the faculty and committees list. A deep teal header with a large search box, answer cards, tables and a people directory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="wrap head">
-    <div>
-      <h1 data-i18n="title">مساعد قسم الرياضيات والإحصاء</h1>
-      <p class="sub" data-i18n="subtitle">كلية العلوم — جامعة الطائف · إجابات من المصادر الرسمية مع رابط كل مصدر</p>
+<header class="hero">
+  <div class="wrap bar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="currentColor" opacity=".14"/><path d="M11 28 L20 11 L29 28 M14.5 22 H25.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="2.2" fill="currentColor"/></svg>
+      <div>
+        <strong data-i18n="brand">قسم الرياضيات والإحصاء</strong>
+        <span data-i18n="brandSub">كلية العلوم · جامعة الطائف · مساعد غير رسمي</span>
+      </div>
     </div>
-    <button id="lang" type="button" aria-label="Switch language">English</button>
+    <button id="lang" class="ghost" type="button">English</button>
   </div>
-  <nav class="wrap tabs" role="tablist">
-    <button role="tab" data-tab="ask" aria-selected="true" data-i18n="tabAsk">اسأل</button>
-    <button role="tab" data-tab="plan" aria-selected="false" data-i18n="tabPlan">الخطة الدراسية</button>
-  </nav>
-</header>
 
-<main class="wrap">
-  <section id="ask" class="panel">
-    <form id="form" autocomplete="off">
-      <input id="q" type="search" data-i18n-ph="placeholder" placeholder="اكتب سؤالك… مثال: ما المتطلب السابق لنظرية الحلقات؟">
+  <div class="wrap intro">
+    <div class="intro-text">
+    <h1 data-i18n="title">اسأل عن خطتك ومقرراتك ولوائح الدراسة</h1>
+    <p class="lede" data-i18n="lede">إجابات من المصادر الرسمية لجامعة الطائف، ومع كل إجابة رابط المصدر وتاريخ آخر مراجعة.</p>
+    <form id="form" class="ask" autocomplete="off" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" data-i18n-ph="placeholder" placeholder="مثال: ما المتطلب السابق لنظرية الحلقات؟" aria-label="السؤال">
       <button type="submit" data-i18n="send">اسأل</button>
     </form>
     <div id="chips" class="chips"></div>
+    </div>
+    <svg class="figure" viewBox="0 0 360 300" aria-hidden="true">
+      <g stroke="currentColor" fill="none" stroke-linecap="round">
+        <g opacity=".16" stroke-width="1">
+          <path d="M20 40H340M20 90H340M20 140H340M20 190H340M20 240H340M60 20V280M120 20V280M180 20V280M240 20V280M300 20V280"/>
+        </g>
+        <path d="M20 240H344M60 284V16" stroke-width="2" opacity=".7"/>
+        <path d="M60 240 C 110 240, 120 90, 180 90 S 250 210, 300 60" stroke-width="4"/>
+        <path d="M120 240 L120 150 C 135 115, 150 92, 180 90 C 205 89, 222 120, 240 160 L240 240 Z" fill="currentColor" stroke="none" opacity=".18"/>
+        <circle cx="180" cy="90" r="6" fill="#fb8c5a" stroke="none"/>
+      </g>
+      <g fill="currentColor" font-family="ui-serif, Georgia, serif" font-style="italic">
+        <text x="150" y="275" font-size="22" opacity=".9">∫ f(x) dx</text>
+        <text x="270" y="40" font-size="18" opacity=".75">f′(x)=0</text>
+        <text x="66" y="34" font-size="16" opacity=".6">y</text>
+        <text x="336" y="262" font-size="16" opacity=".6">x</text>
+      </g>
+    </svg>
+  </div>
+  <div class="wrap"><dl id="stats" class="stats"></dl></div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <div class="wrap">
+    <button role="tab" data-tab="ask" aria-selected="true" data-i18n="tabAsk">الإجابات</button>
+    <button role="tab" data-tab="plan" aria-selected="false" data-i18n="tabPlan">الخطة الدراسية</button>
+    <button role="tab" data-tab="path" aria-selected="false" data-i18n="tabPath">مخطط المسار</button>
+    <button role="tab" data-tab="gpa" aria-selected="false" data-i18n="tabGpa">حاسبة المعدل</button>
+    <button role="tab" data-tab="dept" aria-selected="false" data-i18n="tabDeptShort">الأعضاء واللجان</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="ask" class="panel">
     <div id="result" aria-live="polite"></div>
+    <div id="topics"></div>
   </section>
 
   <section id="plan" class="panel" hidden>
-    <p class="note" id="planNote"></p>
-    <input id="filter" type="search" data-i18n-ph="filter" placeholder="تصفية المقررات بالاسم أو الرمز">
+    <div class="head">
+      <div>
+        <h2 data-i18n="planTitle">خطة بكالوريوس الرياضيات</h2>
+        <p class="note" id="planNote"></p>
+      </div>
+      <input id="filter" class="filter" type="search" data-i18n-ph="filter" placeholder="تصفية بالاسم أو الرمز" aria-label="تصفية المقررات">
+    </div>
+    <div id="levels" class="levels scroll"></div>
     <div id="planBody"></div>
+  </section>
+
+  <section id="path" class="panel" hidden>
+    <div class="head">
+      <div>
+        <h2 data-i18n="pathTitle">مخطط المسار الدراسي</h2>
+        <p class="note" data-i18n="pathLede">حدّد المقررات التي اجتزتها، وسيقترح المساعد ما يمكنك تسجيله الفصل القادم بحسب المتطلبات السابقة.</p>
+      </div>
+      <div class="actions">
+        <label class="field"><span data-i18n="uptoLabel">اجتزت حتى</span>
+          <select id="upto"></select></label>
+        <label class="field"><span data-i18n="loadLabel">ساعات الفصل القادم</span>
+          <input id="load" type="number" min="12" max="24" step="1" value="18" inputmode="numeric"></label>
+        <button id="clearDone" type="button" class="btn-line" data-i18n="clear">مسح التحديد</button>
+      </div>
+    </div>
+    <div class="planner">
+      <aside id="pathSummary" class="summary"></aside>
+      <div id="pathCourses"></div>
+    </div>
+  </section>
+
+  <section id="gpa" class="panel" hidden>
+    <div class="head">
+      <div>
+        <h2 data-i18n="gpaTitle">حاسبة المعدل</h2>
+        <p class="note" data-i18n="gpaLede">المعدل من 4 حسب المادة 28 من لائحة الدراسة والاختبارات بجامعة الطائف. أدخل معدلك الحالي ومقررات هذا الفصل وتقديراتها المتوقعة.</p>
+      </div>
+    </div>
+    <div class="gpa">
+      <div class="gpa-main">
+        <div class="row3">
+          <label class="field"><span data-i18n="curGpa">المعدل التراكمي الحالي</span><input id="curGpa" type="number" min="0" max="4" step="0.01" placeholder="0.00" inputmode="decimal"></label>
+          <label class="field"><span data-i18n="curHrs">الساعات المجتازة</span><input id="curHrs" type="number" min="0" max="200" step="1" placeholder="0" inputmode="numeric"></label>
+          <label class="field"><span data-i18n="target">المعدل المستهدف</span><input id="target" type="number" min="0" max="4" step="0.01" placeholder="3.50" inputmode="decimal"></label>
+        </div>
+        <div class="scroll"><table class="gtable"><thead><tr><th data-i18n="course">المقرر</th><th data-i18n="hours">الساعات</th><th data-i18n="grade">التقدير المتوقع</th><th><span class="sr" data-i18n="remove">حذف</span></th></tr></thead><tbody id="gRows"></tbody></table></div>
+        <div class="btns">
+          <button id="addRow" type="button" class="btn-line" data-i18n="addRow">إضافة مقرر</button>
+          <button id="fromPath" type="button" class="btn-line" data-i18n="fromPath">استيراد مقترح مخطط المسار</button>
+        </div>
+      </div>
+      <aside id="gpaOut" class="summary"></aside>
+    </div>
+    <datalist id="courseList"></datalist>
+  </section>
+
+  <section id="dept" class="panel" hidden>
+    <div class="head">
+      <div>
+        <h2 data-i18n="tabDept">أعضاء هيئة التدريس واللجان</h2>
+        <p class="note" id="deptNote"></p>
+      </div>
+      <input id="deptFilter" class="filter" type="search" data-i18n-ph="deptFilter" placeholder="ابحث باسم عضو أو لجنة" aria-label="بحث في الأعضاء واللجان">
+    </div>
+    <div id="deptBody"></div>
   </section>
 </main>
 
-<footer class="wrap">
-  <p data-i18n="disclaimer">هذا المساعد مشروع مجاني غير رسمي. المعلومات منقولة من موقع جامعة الطائف مع تاريخ آخر مراجعة؛ ارجع دائمًا إلى المصدر الرسمي قبل أي قرار أكاديمي.</p>
+<footer>
+  <div class="wrap">
+    <p data-i18n="disclaimer">مشروع مجاني غير رسمي. المعلومات منقولة من موقع جامعة الطائف مع تاريخ آخر مراجعة، فارجع دائمًا إلى المصدر الرسمي قبل أي قرار أكاديمي.</p>
+  </div>
 </footer>
 
 <script src="search.js"></script>
+<script src="tools.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

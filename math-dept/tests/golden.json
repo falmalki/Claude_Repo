@@ -71,6 +71,66 @@
   "expect": "course:2023106-3"
  },
  {
+  "q": "كم نسبة الحضور المطلوبة حتى لا أحرم من الاختبار؟",
+  "expect": "regulations#1"
+ },
+ {
+  "q": "كم مقرر أقدر أعتذر عنه؟",
+  "expect": "regulations#3"
+ },
+ {
+  "q": "تأجيل الدراسة",
+  "expect": "regulations#4"
+ },
+ {
+  "q": "مرتبة الشرف الأولى",
+  "expect": "regulations#6"
+ },
+ {
+  "q": "الاعتراض على درجة الاختبار النهائي",
+  "expect": "regulations#9"
+ },
+ {
+  "q": "التحويل من تخصص إلى تخصص آخر",
+  "expect": "regulations#10"
+ },
+ {
+  "q": "الحد الأعلى للعبء الدراسي",
+  "expect": "regulations#0"
+ },
+ {
+  "q": "first class honours GPA",
+  "expect": "regulations#6"
+ },
+ {
+  "q": "من رئيس لجنة الإرشاد الأكاديمي؟",
+  "expect": "committee:2"
+ },
+ {
+  "q": "لجنة الجداول الدراسية",
+  "expect": "committee:3"
+ },
+ {
+  "q": "د. مشرفة المالكي",
+  "expect": "person:د. مشرفة المالكي"
+ },
+ {
+  "q": "أعضاء هيئة التدريس في شطر الطالبات",
+  "expect": "faculty:female"
+ },
+ {
+  "q": "من رئيس القسم؟",
+  "expect": "department#1"
+ },
+ {
+  "q": "نموذج رفع حرمان",
+  "expect": "guides#0"
+ },
+ {
+  "q": "لائحة الدراسات العليا",
+  "expect": "guides#2"
+ },
+ {
   "q": "ما سعر تذكرة الطيران إلى جدة؟",
   "expect": null
  },

@@ -47,3 +47,23 @@ def test_every_math_course_has_syllabus():
     for c in PLAN["courses"]:
         if c["kind"] == "math":
             assert c.get("syllabus"), c["code"]
+
+
+COMMITTEES = yaml.safe_load((ROOT / "content" / "committees.yaml").read_text(encoding="utf-8"))
+
+
+def test_committees_well_formed():
+    assert len(COMMITTEES["committees"]) == 25
+    for c in COMMITTEES["committees"]:
+        assert c["name"] and c["chair"] and c["vice"] and c["tasks"], c["name"]
+        for sec in (c.get("members") or {}):
+            assert sec in {"male", "female"}, c["name"]
+
+
+def test_every_person_in_one_section_only():
+    index = build_index.build()
+    people = index["dept"]["people"]
+    names = [p["name"] for p in people]
+    assert len(names) == len(set(names))
+    for p in people:
+        assert re.match(r"^(د\.|أ\.د\.|أ\.) ", p["name"]), p["name"]
