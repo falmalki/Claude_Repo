@@ -111,3 +111,18 @@ For S = 2 (Figs. 11–14), set `Sst = 2`. Then `ystar` = 4/9 and the pinning poi
 * **Extinction fronts (U < 0):** use θ_pin = 0.5 for these too. The edge then sits downstream of the pinning point, as in the right‑hand panels of Fig. 9.
 * **Mesh during sweeps:** an auxiliary sweep keeps the mesh fixed. Build it for the smallest ε in the sweep.
 * **Units:** the model is dimensionless. Unit warnings (orange expressions) are harmless. To silence them, set *Root › Unit system = None*.
+
+## 6. First run: COMSOL 5.4, default settings (β = 10, α = 0.85, S = 1, Le = 1, ε = 0.2)
+
+889k DOFs. Study 1 took 11 min. The whole run (Studies 1 and 2) took 90 min.
+
+| A | V (this model) | V (paper, Fig. 5) | U = V + A (this model) | U (paper, Figs. 6/7, read off) |
+|---|---|---|---|---|
+| 0  | 0.679  | ≈ 0.67 | 0.679 | ≈ 0.68 |
+| 3  | −2.265 | −2.29  | 0.735 | ≈ 0.72 |
+| 5  | −4.176 | −4.24  | 0.824 | ≈ 0.78–0.80 |
+| 10 | −8.826 | −8.95  | 1.174 | ≈ 1.2 (Fig. 6) |
+
+* max ω = 1.007 for every A. The paper reports ω_max = 1.00 at β = 10, A = 10 (Fig. 8).
+* In Study 1, θ at the pinning point converged to 0.5000 and V to 0.67944 by t = 40. There was one small overshoot near t = 4, and then it settled.
+* The paper's values do not quite agree with each other. Its Fig. 5 V values give U = 1.05 at A = 10, while Fig. 6 shows about 1.2. This run lies between them, closer to Fig. 6.
