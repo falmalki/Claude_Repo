@@ -3,7 +3,7 @@
   const T = {
     ar: {
       title: "مساعد قسم الرياضيات والإحصاء",
-      subtitle: "كلية العلوم — جامعة الطائف · إجابات من المصادر الرسمية مع رابط كل مصدر",
+      subtitle: "مساعد غير رسمي لطلاب كلية العلوم بجامعة الطائف · إجابات من المصادر الرسمية مع رابط كل مصدر",
       tabAsk: "اسأل", tabPlan: "الخطة الدراسية", tabDept: "أعضاء هيئة التدريس واللجان", send: "اسأل",
       deptFilter: "ابحث باسم عضو أو لجنة",
       deptNote: m => `من ملف اللجان الأكاديمية للقسم (${m.year}) · رئيس القسم ${m.head} · آخر مراجعة ${m.checked} · صفحة «منسوبو القسم» الرسمية فارغة، لذلك لا تتوفر الرتب والتخصصات بعد · `,
@@ -22,7 +22,7 @@
     },
     en: {
       title: "Math & Statistics Department Assistant",
-      subtitle: "College of Science — Taif University · answers from official sources, each with its link",
+      subtitle: "Unofficial helper for Taif University College of Science students · answers from official sources, each with its link",
       tabAsk: "Ask", tabPlan: "Study plan", tabDept: "Faculty & committees", send: "Ask",
       deptFilter: "Search by member or committee name",
       deptNote: m => `From the department's academic committees file (${m.year}) · head of department ${m.head} · last checked ${m.checked} · the official staff page is empty, so ranks and specialties are not available yet · `,
@@ -41,7 +41,8 @@
     },
   };
   const DEPT = "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21979/كلمة-رئيس-القسم";
-  let lang = localStorage.getItem("lang") || "ar";
+  let lang = "ar";
+  try { lang = localStorage.getItem("lang") || "ar"; } catch (e) { /* storage unavailable */ }
   let data = null, index = null;
   const $ = id => document.getElementById(id);
 
@@ -122,7 +123,7 @@
 
   $("form").addEventListener("submit", e => { e.preventDefault(); ask($("q").value); });
   $("chips").addEventListener("click", e => { if (e.target.tagName === "BUTTON") { $("q").value = e.target.textContent; ask(e.target.textContent); } });
-  $("lang").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("lang", lang); applyLang(); });
+  $("lang").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("lang", lang); } catch (e) { /* ignore */ } applyLang(); });
   $("filter").addEventListener("input", renderPlan);
   $("deptFilter").addEventListener("input", renderDept);
   document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {

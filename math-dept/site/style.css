@@ -1,6 +1,6 @@
 :root { --bg:#f7f7f5; --card:#fff; --ink:#1d2330; --muted:#5b6475; --line:#e3e5ea; --accent:#0b6e4f; --warn:#9a5b00; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#14161b; --card:#1d2027; --ink:#e8eaee; --muted:#a2a9b6; --line:#2d313a; --accent:#4cc79a; --warn:#f0b35a; }
+  :root:not([data-theme=light]) { --bg:#14161b; --card:#1d2027; --ink:#e8eaee; --muted:#a2a9b6; --line:#2d313a; --accent:#4cc79a; --warn:#f0b35a; }
 }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.7 system-ui, "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; }
@@ -41,3 +41,4 @@ h2.section { font-size:1.15rem; margin:22px 0 6px; }
 .people details { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:.92rem; }
 .people summary { cursor:pointer; }
 .people ul { margin:6px 0 0; padding-inline-start:18px; color:var(--muted); font-size:.85rem; }
+:root[data-theme=dark] { --bg:#14161b; --card:#1d2027; --ink:#e8eaee; --muted:#a2a9b6; --line:#2d313a; --accent:#4cc79a; --warn:#f0b35a; }
