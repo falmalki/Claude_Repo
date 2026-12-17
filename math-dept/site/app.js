@@ -4,7 +4,11 @@
     ar: {
       title: "مساعد قسم الرياضيات والإحصاء",
       subtitle: "كلية العلوم — جامعة الطائف · إجابات من المصادر الرسمية مع رابط كل مصدر",
-      tabAsk: "اسأل", tabPlan: "الخطة الدراسية", send: "اسأل",
+      tabAsk: "اسأل", tabPlan: "الخطة الدراسية", tabDept: "أعضاء هيئة التدريس واللجان", send: "اسأل",
+      deptFilter: "ابحث باسم عضو أو لجنة",
+      deptNote: m => `من ملف اللجان الأكاديمية للقسم (${m.year}) · رئيس القسم ${m.head} · آخر مراجعة ${m.checked} · صفحة «منسوبو القسم» الرسمية فارغة، لذلك لا تتوفر الرتب والتخصصات بعد · `,
+      faculty: "أعضاء هيئة التدريس", committees: "اللجان", male: "شطر الطلاب", female: "شطر الطالبات",
+      chair: "الرئيس", vice: "نائبة الرئيس", coord: "المنسق", members: "الأعضاء", tasks: "المهام",
       placeholder: "اكتب سؤالك… مثال: ما المتطلب السابق لنظرية الحلقات؟",
       filter: "تصفية المقررات بالاسم أو الرمز",
       disclaimer: "هذا المساعد مشروع مجاني غير رسمي. المعلومات منقولة من موقع جامعة الطائف مع تاريخ آخر مراجعة؛ ارجع دائمًا إلى المصدر الرسمي قبل أي قرار أكاديمي.",
@@ -14,12 +18,16 @@
       code: "الرمز", course: "المقرر", hours: "الساعات", prereq: "المتطلب السابق", syllabus: "التوصيف", open: "فتح",
       level: n => n === 11 ? "المقررات الاختيارية والمستوى الأخير (يحتاج تحقق)" : `المستوى ${n}`,
       planNote: (p) => `${p.title_ar} · المجموع ${p.total_hours} ساعة · آخر مراجعة ${p.checked} · `,
-      examples: ["ما المتطلب السابق لنظرية الحلقات؟", "كم ساعات خطة البكالوريوس؟", "مقررات المستوى السابع", "رؤية القسم", "برامج الماجستير في الإحصاء", "توصيف مقرر التحليل العددي"],
+      examples: ["ما المتطلب السابق لنظرية الحلقات؟", "كم ساعات خطة البكالوريوس؟", "كم نسبة الحضور المطلوبة؟", "مرتبة الشرف الأولى", "من رئيس لجنة الإرشاد الأكاديمي؟", "توصيف مقرر التحليل العددي"],
     },
     en: {
       title: "Math & Statistics Department Assistant",
       subtitle: "College of Science — Taif University · answers from official sources, each with its link",
-      tabAsk: "Ask", tabPlan: "Study plan", send: "Ask",
+      tabAsk: "Ask", tabPlan: "Study plan", tabDept: "Faculty & committees", send: "Ask",
+      deptFilter: "Search by member or committee name",
+      deptNote: m => `From the department's academic committees file (${m.year}) · head of department ${m.head} · last checked ${m.checked} · the official staff page is empty, so ranks and specialties are not available yet · `,
+      faculty: "Faculty members", committees: "Committees", male: "Male section", female: "Female section",
+      chair: "Chair", vice: "Vice chair", coord: "Coordinator", members: "Members", tasks: "Tasks",
       placeholder: "Ask a question… e.g. What is the prerequisite of Complex Analysis?",
       filter: "Filter courses by name or code",
       disclaimer: "A free, unofficial assistant. Information is copied from Taif University's website with a last-checked date; always confirm with the official source before any academic decision.",
@@ -53,7 +61,7 @@
     document.title = t.title;
     $("lang").textContent = lang === "ar" ? "English" : "العربية";
     $("chips").innerHTML = t.examples.map(q => `<button type="button">${esc(q)}</button>`).join("");
-    if (data) renderPlan();
+    if (data) { renderPlan(); renderDept(); }
   }
 
   function card(hit, main) {
@@ -94,10 +102,29 @@
     }).join("");
   }
 
+  function renderDept() {
+    const t = T[lang], d = data.dept, f = MathSearch.normalize($("deptFilter").value.trim());
+    const hit = s => !f || MathSearch.normalize(s).includes(f);
+    $("deptNote").innerHTML = esc(t.deptNote(d.meta)) + `<a href="${esc(d.meta.source)}" target="_blank" rel="noopener">PDF ↗</a>`;
+    const people = sec => d.people.filter(p => p.section === sec && hit(p.name + " " + p.roles.join(" ")));
+    const list = sec => `<h3 class="level">${t[sec]} (${people(sec).length})</h3><div class="people">` +
+      people(sec).map(p => `<details><summary>${esc(p.name)}</summary><ul>${p.roles.map(r => `<li>${esc(r)}</li>`).join("")}</ul></details>`).join("") + `</div>`;
+    const comms = d.committees.filter(c => hit(c.name + " " + c.chair + " " + c.vice + " " + JSON.stringify(c.members || {}) + JSON.stringify(c.coordinator || {})));
+    const coord = c => Object.values(c.coordinator || {}).join("، ") || "—";
+    const mem = c => [...((c.members || {}).male || []), ...((c.members || {}).female || [])].join("، ") || "—";
+    $("deptBody").innerHTML = `<h2 class="section">${t.faculty}</h2>` + list("male") + list("female") +
+      `<h2 class="section">${t.committees} (${comms.length})</h2>` +
+      comms.map(c => `<article class="card"><h2>${esc(c.name)}</h2><div class="body">
+        <div><b>${t.chair}:</b> ${esc(c.chair)} · <b>${t.vice}:</b> ${esc(c.vice)} · <b>${t.coord}:</b> ${esc(coord(c))}</div>
+        <div><b>${t.members}:</b> ${esc(mem(c))}</div><div><b>${t.tasks}:</b> ${esc(c.tasks)}</div>
+        ${c.note ? `<div><span class="badge">${t.draft}</span> ${esc(c.note)}</div>` : ""}</div></article>`).join("");
+  }
+
   $("form").addEventListener("submit", e => { e.preventDefault(); ask($("q").value); });
   $("chips").addEventListener("click", e => { if (e.target.tagName === "BUTTON") { $("q").value = e.target.textContent; ask(e.target.textContent); } });
   $("lang").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("lang", lang); applyLang(); });
   $("filter").addEventListener("input", renderPlan);
+  $("deptFilter").addEventListener("input", renderDept);
   document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
     document.querySelectorAll(".panel").forEach(p => { p.hidden = p.id !== b.dataset.tab; });
@@ -105,7 +132,7 @@
 
   applyLang();
   fetch("data/index.json").then(r => r.json()).then(j => {
-    data = j; index = MathSearch.buildIndex(j.docs); renderPlan();
+    data = j; index = MathSearch.buildIndex(j.docs); renderPlan(); renderDept();
     const q = new URLSearchParams(location.search).get("q");
     if (q) { $("q").value = q; ask(q); }
   });

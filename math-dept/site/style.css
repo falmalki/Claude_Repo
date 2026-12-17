@@ -36,3 +36,8 @@ h3.level { margin:18px 0 4px; font-size:1rem; }
 footer { color:var(--muted); font-size:.85rem; padding-bottom:30px; }
 code { font-size:.85em; }
 th:nth-child(1) { width:16%; } th:nth-child(2) { width:34%; } th:nth-child(3) { width:9%; } th:nth-child(4) { width:29%; } th:nth-child(5) { width:12%; }
+h2.section { font-size:1.15rem; margin:22px 0 6px; }
+.people { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:6px; align-items:start; }
+.people details { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:.92rem; }
+.people summary { cursor:pointer; }
+.people ul { margin:6px 0 0; padding-inline-start:18px; color:var(--muted); font-size:.85rem; }

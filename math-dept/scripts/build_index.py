@@ -147,12 +147,66 @@ def staff_docs(data: dict) -> list[dict]:
     return docs
 
 
+def committee_docs(data: dict) -> tuple[list[dict], dict]:
+    meta = data["meta"]
+    common = {"checked": str(meta["checked"]), "status": meta["status"], "source": meta["source"]}
+    docs, people = [], {}
+
+    def add(name, section, role, committee):
+        p = people.setdefault(name, {"name": name, "section": section, "roles": []})
+        if p["section"] != section:
+            raise ValueError(f"{name} listed in both sections (check committees.yaml)")
+        p["roles"].append(f"{role} في {committee}")
+
+    for i, c in enumerate(data["committees"]):
+        coord = c.get("coordinator") or {}
+        members = c.get("members") or {}
+        add(c["chair"], "male", "رئيس", c["name"])
+        add(c["vice"], "female", "نائبة الرئيس (شطر الطالبات)", c["name"])
+        for sec, n in coord.items():
+            add(n, sec, "منسق" if sec == "male" else "منسقة", c["name"])
+        for sec, names in members.items():
+            for n in names:
+                add(n, sec, "عضو" if sec == "male" else "عضوة", c["name"])
+        lines = [f"{c['name']} في قسم الرياضيات والإحصاء ({meta['year']}).",
+                 f"رئيس اللجنة: {c['chair']}. نائبة الرئيس في شطر الطالبات: {c['vice']}."]
+        if coord:
+            lines.append("المنسق: " + "، ".join(f"{n} ({'الطلاب' if s == 'male' else 'الطالبات'})" for s, n in coord.items()) + ".")
+        for sec, label in (("male", "أعضاء شطر الطلاب"), ("female", "عضوات شطر الطالبات")):
+            if members.get(sec):
+                lines.append(f"{label}: " + "، ".join(members[sec]) + ".")
+        lines.append(f"مهام اللجنة: {c['tasks']}.")
+        if c.get("note"):
+            lines.append(f"ملاحظة: {c['note']}")
+        docs.append({"id": f"committee:{i + 1}", "title": f"{c['name']} — committee",
+                     "text": "\n".join(lines), "type": "committee", **common})
+
+    roster = sorted(people.values(), key=lambda p: (p["section"], p["name"]))
+    for p in roster:
+        sec = "شطر الطلاب" if p["section"] == "male" else "شطر الطالبات"
+        docs.append({"id": f"person:{p['name']}", "title": f"{p['name']} — عضو هيئة التدريس ({sec})",
+                     "text": f"{p['name']} من منسوبي قسم الرياضيات والإحصاء ({sec}). " + ("مهامه" if p["section"] == "male" else "مهامها") + " في لجان القسم: "
+                             + "؛ ".join(p["roles"]) + ".",
+                     "type": "person", **common})
+    for sec, label in (("male", "شطر الطلاب"), ("female", "شطر الطالبات")):
+        names = [p["name"] for p in roster if p["section"] == sec]
+        docs.append({"id": f"faculty:{sec}", "title": f"أعضاء هيئة التدريس في {label} — faculty members",
+                     "text": f"منسوبو قسم الرياضيات والإحصاء في {label} كما وردوا في ملف لجان القسم "
+                             f"({len(names)}): " + "، ".join(names) + f". رئيس القسم: {meta['head']}.",
+                     "keywords": "قائمة أعضاء هيئة التدريس منسوبو القسم الدكاترة الأساتذة faculty staff members list",
+                     "type": "faculty", **common})
+    return docs, {"meta": {k: str(v) for k, v in meta.items()}, "committees": data["committees"],
+                  "people": roster}
+
+
 def build() -> dict:
     plan = yaml.safe_load((CONTENT / "study-plan-bsc.yaml").read_text(encoding="utf-8"))
     staff = yaml.safe_load((CONTENT / "staff.yaml").read_text(encoding="utf-8"))
+    comm = yaml.safe_load((CONTENT / "committees.yaml").read_text(encoding="utf-8"))
     pdocs, table = plan_docs(plan)
-    docs = markdown_docs() + pdocs + staff_docs(staff)
-    return {"built_from": "math-dept/content", "docs": docs, "courses": table,
+    cdocs, people = committee_docs(comm)
+    docs = markdown_docs() + pdocs + cdocs + staff_docs(staff)
+    return {"built_from": "math-dept/content", "docs": docs, "courses": table, "dept": people,
             "plan": {k: str(v) for k, v in plan["meta"].items()}}
 
 

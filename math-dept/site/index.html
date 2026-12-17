@@ -18,6 +18,7 @@
   <nav class="wrap tabs" role="tablist">
     <button role="tab" data-tab="ask" aria-selected="true" data-i18n="tabAsk">اسأل</button>
     <button role="tab" data-tab="plan" aria-selected="false" data-i18n="tabPlan">الخطة الدراسية</button>
+    <button role="tab" data-tab="dept" aria-selected="false" data-i18n="tabDept">أعضاء هيئة التدريس واللجان</button>
   </nav>
 </header>
 
@@ -35,6 +36,11 @@
     <p class="note" id="planNote"></p>
     <input id="filter" type="search" data-i18n-ph="filter" placeholder="تصفية المقررات بالاسم أو الرمز">
     <div id="planBody"></div>
+  </section>
+  <section id="dept" class="panel" hidden>
+    <p class="note" id="deptNote"></p>
+    <input id="deptFilter" type="search" data-i18n-ph="deptFilter" placeholder="ابحث باسم عضو أو لجنة">
+    <div id="deptBody"></div>
   </section>
 </main>
 
