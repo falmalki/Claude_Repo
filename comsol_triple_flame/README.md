@@ -149,3 +149,57 @@ The PNGs go to `figures/<run name>/`. The script draws whatever the folder conta
 * Leading-edge zone refined from `hfine` = 0.04 to 0.02 and shrunk to x ∈ [−1.5, 3], |y − y_pin| ≤ 2, to keep the run within 16 GB of RAM. Expect about 1.2–1.5M DOFs.
 * Study 1 shortened to t = 0…20. Run 1 had converged by t ≈ 10.
 * A grid export of ω/ω_max and θ for A = 0, 3, 5, 10 is written to `fields_A.txt`, about 10 MB. If COMSOL 5.4 rejects the selection of A values, all 13 are exported instead, about 30 MB.
+
+## 9. Reproducing every figure of the paper
+
+Files:
+
+| File | Role |
+|---|---|
+| `TripleFlamePaper.java` | One model, 19 *cases*. Each case does a start-up and then a chain of continuation sweeps. |
+| `run_paper.ps1` | Runs cases with COMSOL, one folder per case. It skips finished cases, so it can be restarted. |
+| `make_paper_figures.py` | Draws Figs 3–14 from whatever cases are finished. Figs 13–14 are analytical. It also computes the planar flame speed S_L⁰ needed for Fig. 3. |
+
+### Running (Windows, COMSOL 5.4)
+
+From the folder containing these files, in PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass       # allow the script in this window
+.\run_paper.ps1 -List                           # cases, figures, rough run times
+.\run_paper.ps1 -Group core                     # Figs 3, 4, 5 and part of 6, 7, 9, 10 (~14 h)
+.\run_paper.ps1 -Group all                      # everything (~1.5-2.5 days)
+.\run_paper.ps1 -Cases S2,beta15                # any selection
+```
+
+* Progress of the case currently running: `Get-Content .\runs\<case>\run.log -Tail 40 -Wait`.
+* For a COMSOL version other than 5.4, add `-ComsolBin "C:\Program Files\COMSOL\COMSOL63\Multiphysics\bin\win64"`.
+
+### Figures
+
+```powershell
+pip install numpy scipy matplotlib
+python make_paper_figures.py runs paper_figures
+```
+
+Or zip `runs\` without the `.class` files and send it, and the figures are produced from it.
+
+| Paper figure | Cases needed |
+|---|---|
+| 3 (V vs A, ε = 0.1, rescaled) | A_eps0.1 |
+| 4 (V vs ε, A = 1, 0, −1) | eps_A1, eps_A0, eps_A-1 |
+| 5 (ω, θ fields, ε = 0.2) | A_eps0.2 |
+| 6, 10 (U, V vs ε) | eps_A10, eps_A5, eps_A1, eps_A0, eps_A-1, eps_A-5 |
+| 7 (U vs A) | A_eps0.1, A_eps0.2, A_eps0.5, A_eps1, A_eps2, A_eps3, A_eps3.6 |
+| 8 (β = 10–25, A = 10) | A_eps0.2, beta15, beta20, beta25 |
+| 9 (ω grid in ε and A) | the six eps_A* cases |
+| 11 (S = 2) | S2 |
+| 12 (S = 2, β = 10–30) | S2, S2_beta20, S2_beta30 |
+| 13, 14 (analytical, S = 2) | none. Already in `paper_figures/`. The turning point comes out at (4.371, −0.509); the paper gives (4.37, −0.510). |
+
+### Notes
+
+* **Planar flame speed:** S_L⁰ = 0.7926 at β = 10, α = 0.85. Run 1 then gives V/S_L⁰ = 0.857 at A = 0, ε = 0.2, against the asymptotic value of 0.859. That is the rescaling of Fig. 3.
+* **Resolution at ε = 0.1:** the reaction zone there is ε/β = 0.01 thick, which the default mesh (`hfine` = 0.02) resolves only marginally. Check V at ε = 0.1 with `hfine` = 0.01 if it matters.
+* **Large result files:** no `.mph` is kept (`-nosave`, `SAVE_MPH = false`). With 1.3M DOFs and up to 45 stored solutions per case, each one would be about 1 GB. Set `SAVE_MPH = true` in the Java file to keep them.
+* **Expected stops:** sweeps that reach extinction (ε ≈ 3.7) or loss of the leading edge (S = 2, A > 4.37) stop there by design. Every value converged before the stop is still written.
