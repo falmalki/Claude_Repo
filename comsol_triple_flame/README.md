@@ -1,0 +1,113 @@
+# COMSOL model: triple flame against a Poiseuille flow in a porous‑wall channel
+
+This is a COMSOL (5.4 – 6.3) implementation of the thermo‑diffusive model in
+Al‑Malki & Daou, *Combust. Theory Model.* 17(6) (2013) 983–1002, eqs. (1)–(7).
+
+| File | Purpose |
+|---|---|
+| `TripleFlamePoiseuille.java` | Full model through the COMSOL Java API: geometry, mesh, physics, eigenvalue V, three studies, plots and exported tables |
+| `README.md` | How to run it, how to rebuild it in the GUI, and benchmark values |
+
+## 1. Model as implemented
+
+Unknowns are θ, y_F and y_O (fields) and the flame speed **V** (a global scalar, called `Vf` in COMSOL).
+
+```
+(V+u) θ_x  = ε ∇²θ        + ω/ε
+(V+u) yF_x = (ε/LeF) ∇²yF − ω/ε
+(V+u) yO_x = (ε/LeO) ∇²yO − ω/ε
+u(y) = A [1 − ((1−S)/(1+S) + y/β)²]
+ω    = β³/(4 LeF LeO) · yF · yO · exp(β(θ−1)/(1+α(θ−1)))
+```
+
+* **Domain:** x ∈ [−xL, xR], y ∈ [−2β/(1+S), 2βS/(1+S)], which is [−30, 60] × [−10, 10] for β = 10 and S = 1.
+* **Inlet and both porous walls (Dirichlet):** θ = 0, y_F = 1+(1+S)y/2β, y_O = 1−(1+S)y/(2βS).
+* **Outlet:** zero flux, i.e. ∂/∂x = 0.
+* **Fixing V:** the speed is set by a pinning condition θ(0, y_pin) = θ_pin, with defaults y_pin = y* from eq. (12) and θ_pin = 0.5. One global equation does this in both kinds of study:
+
+  ```
+  tauV·dV/dt − (θ_p − θ_pin) − tauD·dθ_p/dt = 0
+  ```
+
+  * In the **time‑dependent** study it acts as a damped controller that moves the frame until the flame sits at the pinning point. With only the integral term it would oscillate without damping, so the `tauD` term is there to damp it.
+  * In the **stationary** studies the time derivatives are zero, so it becomes the exact constraint, and Newton solves for V together with the fields.
+* **Discretisation:** Coefficient Form PDE with quadratic Lagrange elements and the default streamline/crosswind stabilisation. The mesh has three levels: a fine zone around the leading edge (`hfine` = 0.04), the triple‑flame zone (`hmed` = 0.15) and coarse elsewhere.
+* **Initial guess:** a Burke–Schumann (Le = 1) burnt state behind a parabolic front, x = cIC·(y−y_pin)². V starts from the asymptotic formula (17).
+
+### Studies
+1. **Time‑dependent start‑up** (t = 0…40) from that crude initial guess. You need to run it once per new parameter region.
+2. **Stationary, continuation in A** (0 → 10), starting from Study 1. This gives V(A) for Fig. 3 and U(A) for Fig. 7.
+3. **Stationary, continuation in ε** (0.2 → 3.8), starting from Study 1. This gives Figs. 4, 6 and 10. The sweep stops near extinction (ε_ext ≈ 3.7), and the code catches that.
+
+For negative A, edit Study 2's list (e.g. `0 -0.5 -1 -2 -3 -4 -5`). A continuation must always start at the parameter value Study 1 was solved for.
+
+## 2. Running it
+
+```bash
+comsolcompile TripleFlamePoiseuille.java          # creates TripleFlamePoiseuille.class
+comsolbatch -inputfile TripleFlamePoiseuille.class
+# Windows:  comsolcompile.exe ...  /  comsolbatch.exe -inputfile ...
+```
+
+This writes `triple_flame_poiseuille.mph` and `results_Time.txt`, `results_A.txt` (and `results_eps.txt` if Study 3 is on). You can then open the `.mph` in the GUI.
+
+The switches `RUN_STUDY1/2/3` at the top of the class choose what is solved. If you set all of them to `false` you get an unsolved, ready‑to‑use `.mph`.
+
+**Other ways to run it:**
+* **Inside the GUI (6.x):** go to Developer › Model Methods, create a method and paste in the bodies of `build()`, `solve()` and `results()`. The `model` object is already available there.
+* **LiveLink for MATLAB:** the syntax is the same. Drop the Java types and write `model.param.set(...)` and so on.
+
+## 3. Building it by hand in the GUI (same in 5.4 and 6.3)
+
+1. **Global › Parameters:** enter the parameters from `build()`: Ze, alph, Sst, LeF, LeO, eps, A, yFw, yOw, xL, xR, …, V_asym, V0, ypin, theta_pin, tauV, tauD.
+2. **Geometry:**
+   * Rectangle r1 for the channel, and inner rectangles r2 and r3 for mesh control.
+   * A Point at (0, ypin).
+   * Form Union.
+3. **Definitions:**
+   * Integration coupling `pin` on the pinning point.
+   * Maximum coupling `maxop1` on all domains.
+   * Variables `uP`, `yF0`, `yO0`, `om`, `thBS`, `Hic`, `thI`, `yFI`, `yOI`.
+4. **Coefficient Form PDE** with dependent variables theta, yF, yO:
+   * **c:** diagonal eps, eps/LeF, eps/LeO.
+   * **β (convection):** (Vf+uP, 0) on each diagonal entry.
+   * **f:** om/eps, −om/eps, −om/eps.
+   * **d_a:** identity matrix.
+   * **a, e_a, α, γ:** zero.
+   * **Dirichlet:** on inlet + top wall + bottom wall, r = (0, yF0, yO0).
+   * **Initial values:** thI, yFI, yOI.
+5. **Global Equations** (in 6.x: Mathematics › ODE and DAE Interfaces):
+   * Name `Vf`.
+   * Equation `tauV*Vft-(pin(theta)-theta_pin)-tauD*pin(thetat)`.
+   * Initial value `V0`.
+6. **Mesh:** Free Triangular, with Size nodes hmed on r2 and hfine on r3. Add the r3 node last so it takes precedence.
+7. **Studies:**
+   * Time Dependent, range(0,1,40).
+   * Stationary, with Values of dependent variables › Initial values = Solution of Study 1 (last time), and an Auxiliary sweep on A or eps with *Run continuation for* set to that parameter.
+
+## 4. Benchmark values from the paper (β = 10, α = 0.85, S = 1, Le = 1)
+
+| Case | Paper value |
+|---|---|
+| ε = 0.2, A = −5 | V = 5.66 (Fig. 5) |
+| ε = 0.2, A = 0 | V ≈ +0.67 (Fig. 10). Fig. 5 prints "−0.67", which is a sign typo: Fig. 10 and Fig. 6 (U = V+A ≈ 0.7) both give a positive value. |
+| ε = 0.2, A = 3 | V = −2.29 |
+| ε = 0.2, A = 5 | V = −4.24 |
+| ε = 0.2, A = 10 | V = −8.95, with premixed wings concave towards the fresh gas |
+| Extinction | ε_ext ≈ 3.7, independent of A (Figs. 6, 10) |
+| ε ≲ 0.5 | U = V + A ≈ the same for all |A| < 5 (Fig. 6) |
+| Finite‑β offset | Numerical V lies slightly below eq. (17). Rescaling by the computed planar speed S_L⁰ removes the gap (Fig. 3). |
+
+For S = 2 (Figs. 11–14), set `Sst = 2`. Then `ystar` = 4/9 and the pinning point moves to it automatically. The domain becomes y ∈ [−6.67, 13.33].
+
+## 5. Practical notes
+
+* **Grid independence:**
+  * At ε = 0.2 the reaction zone is about ε/β = 0.02 thick. `hfine` = 0.04 with quadratic elements is adequate, but for the ε = 0.1 cases use `hfine` = 0.02, or add Adaptive Mesh Refinement on Study 2/3 with error indicator `om`.
+  * The default mesh gives about 10⁵ triangles, roughly 6·10⁵ DOFs, which is close to the 200,000 grid points the paper reports.
+* **Large A (≥ 5):**
+  * The leading edge may move off y = 0. It can even disappear for S = 2, A > A_c ≈ 4.37, where flame tips form.
+  * The pinning point stays where it is, so the flame simply settles elsewhere. If Newton fails, use smaller A steps or rerun Study 1 at the new A.
+* **Extinction fronts (U < 0):** use θ_pin = 0.5 for these too. The edge then sits downstream of the pinning point, as in the right‑hand panels of Fig. 9.
+* **Mesh during sweeps:** an auxiliary sweep keeps the mesh fixed. Build it for the smallest ε in the sweep.
+* **Units:** the model is dimensionless. Unit warnings (orange expressions) are harmless. To silence them, set *Root › Unit system = None*.
