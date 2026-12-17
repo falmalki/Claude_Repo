@@ -8,6 +8,7 @@ Reads whichever COMSOL tables exist in the run folder:
     results_Time.txt  (Study 1)  -> fig_startup.png
     results_A.txt     (Study 2)  -> fig_V_vs_A.png, fig_U_vs_A.png
     results_eps.txt   (Study 3)  -> fig_V_vs_eps.png, fig_U_vs_eps.png
+    fields_A.txt / fields_eps.txt (grid exports) -> fig_fields_A.png / fig_fields_eps.png
 Each table has columns: parameter, V, U=V+u(y*), V_asym (eq. 17), max(omega), theta_pin.
 """
 import os
@@ -119,6 +120,65 @@ def fig_vs_param(d, out, pname, pxlabel, paper=None, tag=""):
     save(fig, out, f"fig_U_vs_{pname}.png")
 
 
+def load_fields(path):
+    """Parse a COMSOL 'Data' export on a regular grid.
+    Returns x (1D), y (1D), {param_value: {"omN": 2D, "theta": 2D}}."""
+    import re
+    header, rows = "", []
+    for ln in open(path):
+        if ln.lstrip().startswith("%"):
+            header = ln
+        elif ln.strip():
+            rows.append([float(v) if v.lower() != "nan" else np.nan for v in ln.split()])
+    d = np.array(rows)
+    cols = re.findall(r"(omN|theta)\b[^@%]*?@\s*\w+\s*=\s*([-+0-9.eE]+)", header)
+    if not cols:                                  # single solution
+        cols = [(n, "nan") for n in re.findall(r"\b(omN|theta)\b", header)]
+    x, y = np.unique(d[:, 0]), np.unique(d[:, 1])
+    ix = np.searchsorted(x, d[:, 0]); iy = np.searchsorted(y, d[:, 1])
+    out = {}
+    for j, (name, pv) in enumerate(cols):
+        F = np.full((len(y), len(x)), np.nan)
+        F[iy, ix] = d[:, 2 + j]
+        out.setdefault(float(pv), {})[name] = F
+    return x, y, out
+
+
+def fig_fields(path, out, pname, plabel):
+    x, y, F = load_fields(path)
+    keys = sorted(F, reverse=True)
+    n = len(keys)
+    fig, axes = plt.subplots(n, 2, figsize=(9, 1.75 * n + 0.9), squeeze=False,
+                             sharex=True, sharey=True)
+    ext = [x[0], x[-1], y[0], y[-1]]
+    for i, k in enumerate(keys):
+        for j, (name, cmap, lab) in enumerate([("omN", "Blues", r"$\omega/\omega_{max}$"),
+                                                ("theta", "Oranges", r"$\theta$")]):
+            ax = axes[i, j]
+            ax.grid(False)
+            im = ax.imshow(F[k][name], origin="lower", extent=ext, cmap=cmap,
+                           vmin=0, vmax=1, aspect="auto", interpolation="bilinear")
+            ax.text(0.98, 0.9, f"{plabel} = {k:g}", transform=ax.transAxes,
+                    ha="right", va="top", fontsize=9, color=INK,
+                    bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.5))
+            if i == 0:
+                ax.set_title(lab, loc="left", fontsize=10)
+            if i == n - 1:
+                ax.set_xlabel("x")
+            if j == 0:
+                ax.set_ylabel("y")
+        for sp in axes[i].flat:
+            sp.spines[:].set_visible(False)
+    fig.tight_layout()
+    for j, cmap in enumerate(["Blues", "Oranges"]):
+        fig.colorbar(plt.cm.ScalarMappable(cmap=cmap), ax=axes[:, j], shrink=0.6,
+                     pad=0.02, aspect=30)
+    path_out = os.path.join(out, f"fig_fields_{pname}.png")
+    fig.savefig(path_out, dpi=200)
+    plt.close(fig)
+    print("wrote", path_out)
+
+
 def main():
     run = sys.argv[1] if len(sys.argv) > 1 else "results/run1_default"
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join("figures", os.path.basename(run))
@@ -132,6 +192,10 @@ def main():
     if os.path.exists(f("results_eps.txt")):
         fig_vs_param(load(f("results_eps.txt")), out, "eps",
                      r"flame thickness $\varepsilon$")
+    if os.path.exists(f("fields_A.txt")):
+        fig_fields(f("fields_A.txt"), out, "A", "A")
+    if os.path.exists(f("fields_eps.txt")):
+        fig_fields(f("fields_eps.txt"), out, "eps", r"$\varepsilon$")
 
 
 if __name__ == "__main__":

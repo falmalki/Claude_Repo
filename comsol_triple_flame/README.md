@@ -142,3 +142,10 @@ The PNGs go to `figures/<run name>/`. The script draws whatever the folder conta
 | `results_Time.txt` | Start-up history |
 | `results_A.txt` | V, V − V_asym and U against A, with the paper's Fig. 5 values for comparison |
 | `results_eps.txt` | V and U against ε |
+| `fields_A.txt`, `fields_eps.txt` | Fig. 5–style maps of ω/ω_max and θ on the window x ∈ [−5, 10], y ∈ [−4, 4] (grid exports) |
+
+## 8. Run 2 settings (mesh check + field maps)
+
+* Leading-edge zone refined from `hfine` = 0.04 to 0.02 and shrunk to x ∈ [−1.5, 3], |y − y_pin| ≤ 2, to keep the run within 16 GB of RAM. Expect about 1.2–1.5M DOFs.
+* Study 1 shortened to t = 0…20. Run 1 had converged by t ≈ 10.
+* A grid export of ω/ω_max and θ for A = 0, 3, 5, 10 is written to `fields_A.txt`, about 10 MB. If COMSOL 5.4 rejects the selection of A values, all 13 are exported instead, about 30 MB.

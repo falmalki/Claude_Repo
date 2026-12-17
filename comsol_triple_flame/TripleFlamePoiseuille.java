@@ -101,10 +101,10 @@ public class TripleFlamePoiseuille {
     model.param().set("xR",     "60",    "Downstream length (x = +xR)");
     model.param().set("x1L",    "6",     "Refined zone: upstream extent");
     model.param().set("x1R",    "25",    "Refined zone: downstream extent");
-    model.param().set("x2L",    "2.5",   "Fine zone (leading edge): upstream extent");
-    model.param().set("x2R",    "5",     "Fine zone (leading edge): downstream extent");
-    model.param().set("y2",     "3",     "Fine zone half-height about y_pin");
-    model.param().set("hfine",  "0.04",  "Max element size, leading-edge zone");
+    model.param().set("x2L",    "1.5",   "Fine zone (leading edge): upstream extent");
+    model.param().set("x2R",    "3",     "Fine zone (leading edge): downstream extent");
+    model.param().set("y2",     "2",     "Fine zone half-height about y_pin");
+    model.param().set("hfine",  "0.02",  "Max element size, leading-edge zone");
     model.param().set("hmed",   "0.15",  "Max element size, triple-flame zone");
     model.param().set("hcoarse","0.8",   "Max element size, elsewhere");
 
@@ -263,7 +263,7 @@ public class TripleFlamePoiseuille {
     model.study().create("std1");
     model.study("std1").label("1 - Time-dependent start-up");
     model.study("std1").create("time", "Transient");
-    model.study("std1").feature("time").set("tlist", "range(0,1,40)");
+    model.study("std1").feature("time").set("tlist", "range(0,1,20)");
     trySet(model.study("std1").feature("time"), "rtolactive", "on");
     trySet(model.study("std1").feature("time"), "rtol", "1e-3");
 
@@ -403,6 +403,11 @@ public class TripleFlamePoiseuille {
       }
     }
 
+    // Field maps (omega/max(omega) and theta) on a regular grid for Fig. 5/9-style plots.
+    // Exported for selected solutions of Study 2 (A = 0, 3, 5, 10) and Study 3.
+    if (RUN_STUDY2) fieldExport(model, "fldA",   "dA",   "fields_A.txt",   "1,6,8,13");
+    if (RUN_STUDY3) fieldExport(model, "fldEps", "dEps", "fields_eps.txt", null);
+
     // V versus A (Fig. 3) and U versus eps (Fig. 6) as 1D plots from tables
     model.result().create("pgVA", "PlotGroup1D");
     model.result("pgVA").label("Flame speed V versus A (Fig. 3)");
@@ -423,6 +428,37 @@ public class TripleFlamePoiseuille {
   // =========================================================================
   //  HELPERS
   // =========================================================================
+  /** Export omN and theta on the grid x in [-5,10], y in [-4,4] (step 0.04). */
+  static void fieldExport(Model model, String tag, String dset, String file, String indices) {
+    try {
+      model.result().export().create(tag, "Data");
+      model.result().export(tag).set("data", dset);
+      model.result().export(tag).set("expr", new String[]{"omN", "theta"});
+      model.result().export(tag).set("descr", new String[]{"omega/max(omega)", "theta"});
+      model.result().export(tag).set("location", "grid");
+      model.result().export(tag).set("gridx2", "range(-5,0.04,10)");
+      model.result().export(tag).set("gridy2", "range(ypin-4,0.04,ypin+4)");
+      model.result().export(tag).set("filename", file);
+      boolean done = false;
+      if (indices != null) {
+        try {   // only the selected parameter values
+          model.result().export(tag).set("looplevelinput", new String[]{"manualindices"});
+          model.result().export(tag).set("looplevelindices", new String[]{indices});
+          model.result().export(tag).run();
+          done = true;
+        } catch (Exception e) {
+          System.out.println("Selected-value export failed, exporting all values: " + e.getMessage());
+          try { model.result().export(tag).set("looplevelinput", new String[]{"all"}); }
+          catch (Exception e2) { /* keep default */ }
+        }
+      }
+      if (!done) model.result().export(tag).run();
+      System.out.println("Wrote " + file);
+    } catch (Exception e) {
+      System.out.println("Field export " + file + " failed: " + e.getMessage());
+    }
+  }
+
   /** Component-level box selection (expressions may contain parameters). */
   static void box(ModelNode comp, String tag, int dim,
                   String xmin, String xmax, String ymin, String ymax) {
