@@ -208,20 +208,18 @@ public class TripleFlamePoiseuille {
 
     String[] D  = {"eps", "eps/LeF", "eps/LeO"};
     String[] fS = {"om/eps", "-om/eps", "-om/eps"};
-    PhysicsFeature eq = comp.physics("c").feature("cfeq1");
-    eq.set("c",  tensorDiag(D));                          // diffusion
-    eq.set("a",  scalarMat(new String[]{"0", "0", "0"}));
-    eq.set("f",  vec(fS));                                // +-omega/eps
-    eq.set("ea", scalarMat(new String[]{"0", "0", "0"}));
-    eq.set("da", scalarMat(new String[]{"1", "1", "1"}));  // d/dt (time study)
-    eq.set("al", vec2Mat(new String[]{"0", "0", "0"}, "0"));
-    eq.set("be", vec2Mat(new String[]{"Vf+uP", "Vf+uP", "Vf+uP"}, "0")); // (V+u) d/dx
-    eq.set("ga", new String[][]{{"0", "0"}, {"0", "0"}, {"0", "0"}});
+    comp.physics("c").feature("cfeq1").set("c",  tensorDiag(D));                          // diffusion
+    comp.physics("c").feature("cfeq1").set("a",  scalarMat(new String[]{"0", "0", "0"}));
+    comp.physics("c").feature("cfeq1").set("f",  vec(fS));                                // +-omega/eps
+    comp.physics("c").feature("cfeq1").set("ea", scalarMat(new String[]{"0", "0", "0"}));
+    comp.physics("c").feature("cfeq1").set("da", scalarMat(new String[]{"1", "1", "1"}));  // d/dt (time study)
+    comp.physics("c").feature("cfeq1").set("al", vec2Mat(new String[]{"0", "0", "0"}, "0"));
+    comp.physics("c").feature("cfeq1").set("be", vec2Mat(new String[]{"Vf+uP", "Vf+uP", "Vf+uP"}, "0")); // (V+u) d/dx
+    comp.physics("c").feature("cfeq1").set("ga", new String[][]{{"0", "0"}, {"0", "0"}, {"0", "0"}});
 
-    PhysicsFeature ini = comp.physics("c").feature("init1");
-    ini.set("theta", "thI");
-    ini.set("yF",    "yFI");
-    ini.set("yO",    "yOI");
+    comp.physics("c").feature("init1").set("theta", "thI");
+    comp.physics("c").feature("init1").set("yF",    "yFI");
+    comp.physics("c").feature("init1").set("yO",    "yOI");
 
     comp.physics("c").create("dir1", "DirichletBoundary", 1);
     comp.physics("c").feature("dir1").selection().named("selDir");
@@ -232,12 +230,11 @@ public class TripleFlamePoiseuille {
     // ---------------------------------------------------------------- V (global)
     comp.physics().create("ge", "GlobalEquations", "geom1");
     comp.physics("ge").label("Flame speed eigenvalue V");
-    PhysicsFeature ge = comp.physics("ge").feature("ge1");
-    ge.setIndex("name",          "Vf", 0, 0);
-    ge.setIndex("equation",      "tauV*Vft-(pin(theta)-theta_pin)-tauD*pin(thetat)", 0, 0);
-    ge.setIndex("initialValueU", "V0", 0, 0);
-    ge.setIndex("initialValueUt","0",  0, 0);
-    ge.setIndex("description",   "Flame speed V", 0, 0);
+    comp.physics("ge").feature("ge1").setIndex("name",          "Vf", 0, 0);
+    comp.physics("ge").feature("ge1").setIndex("equation",      "tauV*Vft-(pin(theta)-theta_pin)-tauD*pin(thetat)", 0, 0);
+    comp.physics("ge").feature("ge1").setIndex("initialValueU", "V0", 0, 0);
+    comp.physics("ge").feature("ge1").setIndex("initialValueUt","0",  0, 0);
+    comp.physics("ge").feature("ge1").setIndex("description",   "Flame speed V", 0, 0);
 
     // ---------------------------------------------------------------- mesh
     comp.mesh().create("mesh1");
