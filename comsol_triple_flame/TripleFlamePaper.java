@@ -60,23 +60,18 @@ public class TripleFlamePaper {
   static final String T_PERT    = "range(0,0.25,30)";  // output times of that test
 
   // ---------------------------------------------------------------- case data
-  static class Step {
-    String tag, parent, par, list, fixedPar, fixedVal, fields, stab = "";
-    Step(String tag, String parent, String par, String list,
-         String fixedPar, String fixedVal, String fields) {
-      this.tag = tag; this.parent = parent; this.par = par; this.list = list;
-      this.fixedPar = fixedPar; this.fixedVal = fixedVal; this.fields = fields;
-    }
-  }
-  static class Case {
-    String s = "1", ze = "10", leF = "1", leO = "1";
-    List<Step> steps = new ArrayList<Step>();
-    Step add(String tag, String parent, String par, String list,
-             String fixedPar, String fixedVal, String fields) {
-      Step st = new Step(tag, parent, par, list, fixedPar, fixedVal, fields);
-      steps.add(st);
-      return st;
-    }
+  // Case data as plain static fields and String arrays: comsolbatch loads only the
+  // main .class file, so this file must not contain nested or anonymous classes.
+  static final int TAG = 0, PARENT = 1, PAR = 2, LIST = 3, FPAR = 4, FVAL = 5, FIELDS = 6, STAB = 7;
+  static String cS = "1", cZe = "10", cLeF = "1", cLeO = "1";
+  static List<String[]> STEPS = new ArrayList<String[]>();
+
+  /** One continuation step; returns the row so that a stability list can be set. */
+  static String[] add(String tag, String parent, String par, String list,
+                      String fixedPar, String fixedVal, String fields) {
+    String[] st = {tag, parent, par, list, fixedPar, fixedVal, fields, ""};
+    STEPS.add(st);
+    return st;
   }
 
   /** Numbers a, a+h, ..., b (inclusive), printed without round-off noise. */
@@ -108,60 +103,58 @@ public class TripleFlamePaper {
     return lin(0, 0.5 * sg, 3 * sg) + " " + lin(4 * sg, sg, to);
   }
 
-  static Case defineCase(String name) {
-    Case c = new Case();
+  static void defineCase(String name) {
     String epsDown = "0.2 0.175 0.15 0.125 0.1";
     if (name.equals("A_eps0.2")) {
-      c.add("Ap", "std1", "A", aList(10), "eps", "0.2", "0 3 5 10");
-      c.add("Am", "std1", "A", aList(-5), "eps", "0.2", "-5");
+      add("Ap", "std1", "A", aList(10), "eps", "0.2", "0 3 5 10");
+      add("Am", "std1", "A", aList(-5), "eps", "0.2", "-5");
     } else if (name.equals("A_eps0.1")) {
-      c.add("E",  "std1", "eps", epsDown, "A", "0", "0.1");
-      c.add("Ap", "E", "A", aList(5), "eps", "0.1", "");
-      c.add("Am", "E", "A", aList(-5), "eps", "0.1", "");
+      add("E",  "std1", "eps", epsDown, "A", "0", "0.1");
+      add("Ap", "E", "A", aList(5), "eps", "0.1", "");
+      add("Am", "E", "A", aList(-5), "eps", "0.1", "");
     } else if (name.startsWith("A_eps")) {
       double e = Double.parseDouble(name.substring(5));
-      c.add("E",  "std1", "eps", epsUp(e), "A", "0", "");
+      add("E",  "std1", "eps", epsUp(e), "A", "0", "");
       String es = name.substring(5);
-      c.add("Ap", "E", "A", lin(0, 1, 5), "eps", es, "");
-      c.add("Am", "E", "A", lin(0, -1, -5), "eps", es, "");
+      add("Ap", "E", "A", lin(0, 1, 5), "eps", es, "");
+      add("Am", "E", "A", lin(0, -1, -5), "eps", es, "");
     } else if (name.startsWith("eps_A")) {
       double a = Double.parseDouble(name.substring(5));
       String as = name.substring(5);
       String par = "std1";
       if (a != 0) {
-        c.add("A", "std1", "A", aList(a), "eps", "0.2", "");
+        add("A", "std1", "A", aList(a), "eps", "0.2", "");
         par = "A";
       }
-      c.add("Ed", par, "eps", epsDown, "A", as, "0.1");
-      c.add("Eu", par, "eps", epsUp(3.8), "A", as, "1 2.4 3.5");
+      add("Ed", par, "eps", epsDown, "A", as, "0.1");
+      add("Eu", par, "eps", epsUp(3.8), "A", as, "1 2.4 3.5");
     } else if (name.startsWith("beta")) {
-      c.ze = name.substring(4);
-      c.add("Ap", "std1", "A", aList(10), "eps", "0.2", "10");
+      cZe = name.substring(4);
+      add("Ap", "std1", "A", aList(10), "eps", "0.2", "10");
     } else if (name.equals("S2")) {
-      c.s = "2";
-      c.add("Ap", "std1", "A", aList(10), "eps", "0.2", "0 1 2 3 5 10");
-      c.add("Am", "std1", "A", aList(-10), "eps", "0.2", "-1 -2 -3 -5 -10");
+      cS = "2";
+      add("Ap", "std1", "A", aList(10), "eps", "0.2", "0 1 2 3 5 10");
+      add("Am", "std1", "A", aList(-10), "eps", "0.2", "-1 -2 -3 -5 -10");
     } else if (name.startsWith("S2_beta")) {
-      c.s = "2";
-      c.ze = name.substring(7);
-      c.add("Ap", "std1", "A", aList(5), "eps", "0.2", "5");
-      c.add("Am", "std1", "A", aList(-5), "eps", "0.2", "-5");
+      cS = "2";
+      cZe = name.substring(7);
+      add("Ap", "std1", "A", aList(5), "eps", "0.2", "5");
+      add("Am", "std1", "A", aList(-5), "eps", "0.2", "-5");
     } else if (name.equals("stab_A")) {
-      c.add("Ap", "std1", "A", aList(10), "eps", "0.2", "").stab = "0 5 10";
-      c.add("Am", "std1", "A", aList(-5), "eps", "0.2", "").stab = "-5";
+      add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "0 5 10";
+      add("Am", "std1", "A", aList(-5), "eps", "0.2", "")[STAB] = "-5";
     } else if (name.equals("stab_eps")) {
-      c.add("Eu", "std1", "eps", epsUp(3.8), "A", "0", "").stab = "0.2 1 2 3 3.5 3.7";
+      add("Eu", "std1", "eps", epsUp(3.8), "A", "0", "")[STAB] = "0.2 1 2 3 3.5 3.7";
     } else if (name.equals("stab_S2")) {
-      c.s = "2";
-      c.add("Ap", "std1", "A", aList(5), "eps", "0.2", "").stab = "0 3 5";
-      c.add("Am", "std1", "A", aList(-5), "eps", "0.2", "").stab = "-5";
+      cS = "2";
+      add("Ap", "std1", "A", aList(5), "eps", "0.2", "")[STAB] = "0 3 5";
+      add("Am", "std1", "A", aList(-5), "eps", "0.2", "")[STAB] = "-5";
     } else if (name.equals("stab_Le2_eps")) {
-      c.leF = "2"; c.leO = "2";
-      c.add("Eu", "std1", "eps", epsUp(3.8), "A", "0", "1").stab = "0.2 0.6 1 1.4 1.8 2.2 2.6 3";
+      cLeF = "2"; cLeO = "2";
+      add("Eu", "std1", "eps", epsUp(3.8), "A", "0", "1")[STAB] = "0.2 0.6 1 1.4 1.8 2.2 2.6 3";
     } else {
       throw new RuntimeException("Unknown case: " + name);
     }
-    return c;
   }
 
   // ---------------------------------------------------------------- main
@@ -171,12 +164,12 @@ public class TripleFlamePaper {
   }
 
   public static Model run() {
-    Case c = defineCase(CASE);
-    System.out.println("=== Case " + CASE + " : S = " + c.s + ", beta = " + c.ze
-        + ", LeF = " + c.leF + ", LeO = " + c.leO + " ===");
+    defineCase(CASE);
+    System.out.println("=== Case " + CASE + " : S = " + cS + ", beta = " + cZe
+        + ", LeF = " + cLeF + ", LeO = " + cLeO + " ===");
     Model model = ModelUtil.create("Model");
     model.label(CASE + ".mph");
-    build(model, c);
+    build(model);
 
     // start-up
     model.study().create("std1");
@@ -195,32 +188,32 @@ public class TripleFlamePaper {
     Map<String, String> studyOf = new HashMap<String, String>();
     studyOf.put("std1", "std1");
     int k = 1;
-    for (Step s : c.steps) {
+    for (String[] s : STEPS) {
       k++;
       String std = "std" + k, sol = "sol" + k;
-      studyOf.put(s.tag, std);
+      studyOf.put(s[TAG], std);
       model.study().create(std);
-      model.study(std).label(s.tag + ": " + s.par + " = " + s.list + " (" + s.fixedPar + " = " + s.fixedVal + ")");
+      model.study(std).label(s[TAG] + ": " + s[PAR] + " = " + s[LIST] + " (" + s[FPAR] + " = " + s[FVAL] + ")");
       model.study(std).create("stat", "Stationary");
       StudyFeature f = model.study(std).feature("stat");
       trySet(f, "useinitsol", "on");
       trySet(f, "initmethod", "sol");
-      trySet(f, "initstudy", studyOf.get(s.parent));
+      trySet(f, "initstudy", studyOf.get(s[PARENT]));
       trySet(f, "solnum", "last");
       f.set("useparam", "on");
       f.set("sweeptype", "filled");
-      f.set("pname",    new String[]{s.fixedPar, s.par});
-      f.set("plistarr", new String[]{s.fixedVal, s.list});
+      f.set("pname",    new String[]{s[FPAR], s[PAR]});
+      f.set("plistarr", new String[]{s[FVAL], s[LIST]});
       f.set("punit",    new String[]{"", ""});
       trySet(f, "pcontinuationmode", "manual");
-      trySet(f, "pcontinuation", s.par);
+      trySet(f, "pcontinuation", s[PAR]);
       makeSolver(model, std, sol, true);
-      datasetsAndEval(model, std, sol, s.tag);
-      solve(model, sol, s.tag);               // keeps converged values on failure
-      writeTable(model, s.tag);
-      if (s.fields != null && s.fields.length() > 0)
-        fieldExport(model, s.tag, indicesOf(s.list, s.fields));
-      if (s.stab != null && s.stab.trim().length() > 0)
+      datasetsAndEval(model, std, sol, s[TAG]);
+      solve(model, sol, s[TAG]);               // keeps converged values on failure
+      writeTable(model, s[TAG]);
+      if (s[FIELDS] != null && s[FIELDS].length() > 0)
+        fieldExport(model, s[TAG], indicesOf(s[LIST], s[FIELDS]));
+      if (s[STAB] != null && s[STAB].trim().length() > 0)
         stabilityTests(model, s, std, sol);
     }
 
@@ -236,22 +229,22 @@ public class TripleFlamePaper {
   }
 
   // ---------------------------------------------------------------- stability
-  /** Eigenvalue study and perturbation test at each value of s.stab. */
-  static void stabilityTests(Model model, Step s, String std, String sol) {
-    for (String v : s.stab.trim().split("\\s+")) {
-      String idx = indicesOf(s.list, v);
+  /** Eigenvalue study and perturbation test at each value of s[STAB]. */
+  static void stabilityTests(Model model, String[] s, String std, String sol) {
+    for (String v : s[STAB].trim().split("\\s+")) {
+      String idx = indicesOf(s[LIST], v);
       if (idx.length() == 0) { System.out.println("Stability value " + v + " not in list"); continue; }
-      if (!converged(model, s.tag, s.par, v)) {
-        System.out.println("Skipping stability at " + s.par + " = " + v + " (not reached)");
+      if (!converged(model, s[TAG], s[PAR], v)) {
+        System.out.println("Skipping stability at " + s[PAR] + " = " + v + " (not reached)");
         continue;
       }
-      String id = s.tag + "_" + v.replace("-", "m").replace(".", "p");
-      String base = CASE + "__stab_" + s.tag + "_" + v;
+      String id = s[TAG] + "_" + v.replace("-", "m").replace(".", "p");
+      String base = CASE + "__stab_" + s[TAG] + "_" + v;
 
       // (a) linear stability: eigenvalues about the steady solution, V fixed
       String se = "stdE_" + id, so = "solE_" + id;
       model.study().create(se);
-      model.study(se).label("Eigenvalues at " + s.par + " = " + v + " (" + s.fixedPar + " = " + s.fixedVal + ")");
+      model.study(se).label("Eigenvalues at " + s[PAR] + " = " + v + " (" + s[FPAR] + " = " + s[FVAL] + ")");
       model.study(se).create("eig", "Eigenvalue");
       StudyFeature f = model.study(se).feature("eig");
       trySet(f, "neigsactive", "on");
@@ -268,8 +261,8 @@ public class TripleFlamePaper {
       trySet(f, "solnum", idx);
       f.set("useparam", "on");
       f.set("sweeptype", "filled");
-      f.set("pname",    new String[]{"eigm", s.fixedPar, s.par});
-      f.set("plistarr", new String[]{"1", s.fixedVal, v});
+      f.set("pname",    new String[]{"eigm", s[FPAR], s[PAR]});
+      f.set("plistarr", new String[]{"1", s[FVAL], v});
       f.set("punit",    new String[]{"", "", ""});
       makeSolver(model, se, so, false);
       try {   // linearisation point also on the solver's dependent-variables node
@@ -280,7 +273,7 @@ public class TripleFlamePaper {
         model.sol(so).feature("v1").set("notsol", sol);
         model.sol(so).feature("v1").set("notsolnum", idx);
       } catch (Exception e) { System.out.println("v1 linearisation settings: " + e.getMessage()); }
-      if (solve(model, so, "eigenvalues at " + s.par + " = " + v)) {
+      if (solve(model, so, "eigenvalues at " + s[PAR] + " = " + v)) {
         String ds = "ds_E_" + id, tb = "tbl_E_" + id, ge = "gev_E_" + id;
         model.result().dataset().create(ds, "Solution");
         model.result().dataset(ds).set("solution", so);
@@ -302,7 +295,7 @@ public class TripleFlamePaper {
       if (!PERT_TEST) continue;
       String sp = "stdP_" + id, sop = "solP_" + id;
       model.study().create(sp);
-      model.study(sp).label("Perturbation test at " + s.par + " = " + v);
+      model.study(sp).label("Perturbation test at " + s[PAR] + " = " + v);
       model.study(sp).create("time", "Transient");
       StudyFeature t = model.study(sp).feature("time");
       t.set("tlist", T_PERT);
@@ -314,13 +307,13 @@ public class TripleFlamePaper {
       trySet(t, "solnum", idx);
       t.set("useparam", "on");
       t.set("sweeptype", "filled");
-      t.set("pname",    new String[]{s.fixedPar, s.par});
-      t.set("plistarr", new String[]{s.fixedVal, v});
+      t.set("pname",    new String[]{s[FPAR], s[PAR]});
+      t.set("plistarr", new String[]{s[FVAL], v});
       t.set("punit",    new String[]{"", ""});
       makeSolver(model, sp, sop, false);
       try { model.sol(sop).feature("t1").set("maxstep", "0.1"); }  // resolve the pulse
       catch (Exception e) { System.out.println("maxstep not set: " + e.getMessage()); }
-      solve(model, sop, "perturbation test at " + s.par + " = " + v);
+      solve(model, sop, "perturbation test at " + s[PAR] + " = " + v);
       String ds = "ds_P_" + id, tb = "tbl_P_" + id, ge = "gev_P_" + id;
       model.result().dataset().create(ds, "Solution");
       model.result().dataset(ds).set("solution", sop);
@@ -482,15 +475,15 @@ public class TripleFlamePaper {
   // =========================================================================
   //  MODEL DEFINITION (geometry, physics, mesh) - same as TripleFlamePoiseuille
   // =========================================================================
-  public static void build(Model model, Case c) {
+  public static void build(Model model) {
 
     // ---------------------------------------------------------------- params
     // physical / chemical parameters (paper default values, Section 4.1)
-    model.param().set("Ze",     c.ze,    "Zeldovich number beta");
+    model.param().set("Ze",     cZe,    "Zeldovich number beta");
     model.param().set("alph",   "0.85",  "Heat release parameter alpha=(Tad-Tu)/Tad");
-    model.param().set("Sst",    c.s,     "Normalised stoichiometric coefficient S");
-    model.param().set("LeF",    c.leF,   "Fuel Lewis number");
-    model.param().set("LeO",    c.leO,   "Oxidiser Lewis number");
+    model.param().set("Sst",    cS,     "Normalised stoichiometric coefficient S");
+    model.param().set("LeF",    cLeF,   "Fuel Lewis number");
+    model.param().set("LeO",    cLeO,   "Oxidiser Lewis number");
     model.param().set("eps",    "0.2",   "Flame thickness / (L/beta)");
     model.param().set("A",      "0",     "Flow amplitude A = A~/SL0");
 
