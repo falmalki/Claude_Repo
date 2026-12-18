@@ -115,9 +115,9 @@ def load_modes(path):
     return x, y, modes
 
 
-def main():
-    runs = sys.argv[1] if len(sys.argv) > 1 else "runs"
-    out = sys.argv[2] if len(sys.argv) > 2 else "stability_figures"
+def analyse(runs="runs", out="stability_figures", quiet=False):
+    """Analyse every stability point under runs/, write the CSV and figures to out/.
+    Returns (pts, summary): pts[(case, step, value)] holds the parsed results."""
     os.makedirs(out, exist_ok=True)
     pts = {}
     for p in glob.glob(os.path.join(runs, "*", "*__stab_*__*.txt")):
@@ -126,8 +126,9 @@ def main():
             key = (m["case"], m["step"], float(m["val"]))
             pts.setdefault(key, {})[m["kind"]] = p
     if not pts:
-        print("no stability results found under", runs)
-        return
+        if not quiet:
+            print("no stability results found under", runs)
+        return pts, []
 
     summary = []
     for key in sorted(pts):
@@ -158,12 +159,21 @@ def main():
     with open(os.path.join(out, "stability_summary.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(summary[0]))
         w.writeheader(); w.writerows(summary)
+    if not quiet:
+        print_table(summary)
+    make_figures(pts, out, quiet)
+    return pts, summary
+
+
+def print_table(summary):
     print(f"{'case':14s} {'pt':>12s} {'sigma_lead':>11s} {'eig':>9s} {'sigma_pert':>11s} {'pert':>9s} agree")
     for r in summary:
         print(f"{r['case']:14s} {r['parameter']+'='+format(r['value'],'g'):>12s} {r['sigma_lead']:>11s} "
               f"{r['eig_verdict']:>9s} {r['sigma_pert']:>11s} {r['pert_verdict']:>9s} {r['agree']}"
               + (f"   [{r['notes']}]" if r["notes"] else ""))
 
+
+def make_figures(pts, out, quiet=False):
     for case in sorted({k[0] for k in pts}):
         keys = sorted(k for k in pts if k[0] == case)
         par = PAR.get(keys[0][1], "?")
@@ -256,7 +266,13 @@ def main():
                          x=0.02, ha="left", fontsize=10)
             fig.tight_layout()
             fig.savefig(os.path.join(out, f"{case}_modes.png"), dpi=200); plt.close(fig)
-        print("figures for", case)
+        if not quiet:
+            print("figures for", case)
+
+
+def main():
+    analyse(sys.argv[1] if len(sys.argv) > 1 else "runs",
+            sys.argv[2] if len(sys.argv) > 2 else "stability_figures")
 
 
 if __name__ == "__main__":
