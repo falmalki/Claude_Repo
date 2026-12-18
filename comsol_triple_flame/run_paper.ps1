@@ -6,7 +6,8 @@
     .\run_paper.ps1 -Cases A_eps0.2             # one case
     .\run_paper.ps1 -Cases A_eps0.2,S2          # several cases
     .\run_paper.ps1 -Group core                 # a predefined group
-    .\run_paper.ps1 -Group all                  # everything (1.5-2.5 days)
+    .\run_paper.ps1 -Group all                  # every paper figure (1.5-2.5 days)
+    .\run_paper.ps1 -Group stab                 # stability tests (extension, ~1 day)
 
   Finished cases (those with <case>__DONE.txt) are skipped, so the script can be
   stopped and restarted. Use -Force to recompute a finished case.
@@ -14,7 +15,7 @@
 #>
 param(
   [string[]]$Cases,
-  [ValidateSet("core", "fig7", "eps", "beta", "S2", "all")][string]$Group,
+  [ValidateSet("core", "fig7", "eps", "beta", "S2", "stab", "all")][string]$Group,
   [string]$ComsolBin = "C:\Program Files\COMSOL\COMSOL54\Multiphysics\bin\win64",
   [string]$RunRoot = (Join-Path $PSScriptRoot "runs"),
   [switch]$List,
@@ -41,6 +42,10 @@ $catalog = [ordered]@{
   "S2"        = "S = 2, A = -10..10          -> Fig 11                        ~3 h"
   "S2_beta20" = "S = 2, beta = 20, A = +-5   -> Fig 12                        ~2 h"
   "S2_beta30" = "S = 2, beta = 30, A = +-5   -> Fig 12                        ~2.5 h"
+  "stab_A"    = "STABILITY at A = -5,0,5,10, eps = 0.2 (eigen + kick)       ~4 h"
+  "stab_eps"  = "STABILITY at eps = 0.2..3.7, A = 0 (eigen + kick)         ~6 h"
+  "stab_S2"   = "STABILITY, S = 2, A = -5,0,3,5 (eigen + kick)             ~4 h"
+  "stab_Le2_eps" = "STABILITY, Le = 2 (exploratory), eps = 0.2..3       ~8 h"
 }
 $groups = @{
   "core" = @("A_eps0.2", "A_eps0.1", "eps_A0", "eps_A1", "eps_A-1")
@@ -48,7 +53,8 @@ $groups = @{
   "eps"  = @("eps_A0", "eps_A1", "eps_A-1", "eps_A5", "eps_A10", "eps_A-5")
   "beta" = @("beta15", "beta20", "beta25")
   "S2"   = @("S2", "S2_beta20", "S2_beta30")
-  "all"  = @($catalog.Keys)
+  "stab" = @("stab_A", "stab_eps", "stab_S2", "stab_Le2_eps")
+  "all"  = @($catalog.Keys | Where-Object { -not $_.StartsWith("stab_") })
 }
 
 if ($List -or (-not $Cases -and -not $Group)) {

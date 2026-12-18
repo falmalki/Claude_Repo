@@ -29,6 +29,18 @@
  *   beta15, beta20, beta25  A = 0..10, eps = 0.2               (Fig 8)
  *   S2                    S = 2, A = -10..10                   (Fig 11)
  *   S2_beta20, S2_beta30  S = 2, A = -5..5                     (Fig 12)
+ *
+ * Stability cases (extension, not in the paper): at selected points of a branch
+ *   (a) an Eigenvalue study linearised about the steady solution, V held fixed:
+ *       perturbations ~ exp(-lambda t), so growth rate sigma = -Re(lambda);
+ *       one eigenvalue ~ 0 is the neutral translation mode of the flame;
+ *   (b) a time-dependent run from the steady solution, kicked by a short hot
+ *       spot ahead of the leading edge, recording V(t), theta_pin(t), max omega.
+ *   stab_A        S = 1, eps = 0.2, A = -5..10, tests at A = -5, 0, 5, 10
+ *   stab_eps      S = 1, A = 0, eps = 0.2..3.8, tests at eps = 0.2, 1, 2, 3, 3.5, 3.7
+ *   stab_S2       S = 2, eps = 0.2, tests at A = -5, 0, 3, 5
+ *   stab_Le2_eps  LeF = LeO = 2 (exploratory), A = 0, eps sweep, tests along it
+ *   Outputs: <CASE>__stab_<step>_<value>__eig.txt, __modes.txt, __pert.txt
  * ---------------------------------------------------------------------------
  */
 
@@ -41,9 +53,15 @@ public class TripleFlamePaper {
   static String CASE = "A_eps0.2";      // <-- set by run_paper.ps1
   static final boolean SAVE_MPH = false; // true: also save <CASE>.mph (large files)
 
+  // stability tests
+  static final int    NEIGS     = 12;     // eigenvalues computed per test point
+  static final String EIG_SHIFT = "0";    // search for eigenvalues closest to this value
+  static final boolean PERT_TEST = true;  // also run the time-dependent perturbation test
+  static final String T_PERT    = "range(0,0.25,30)";  // output times of that test
+
   // ---------------------------------------------------------------- case data
   static class Step {
-    String tag, parent, par, list, fixedPar, fixedVal, fields;
+    String tag, parent, par, list, fixedPar, fixedVal, fields, stab = "";
     Step(String tag, String parent, String par, String list,
          String fixedPar, String fixedVal, String fields) {
       this.tag = tag; this.parent = parent; this.par = par; this.list = list;
@@ -51,11 +69,13 @@ public class TripleFlamePaper {
     }
   }
   static class Case {
-    String s = "1", ze = "10";
+    String s = "1", ze = "10", leF = "1", leO = "1";
     List<Step> steps = new ArrayList<Step>();
-    void add(String tag, String parent, String par, String list,
+    Step add(String tag, String parent, String par, String list,
              String fixedPar, String fixedVal, String fields) {
-      steps.add(new Step(tag, parent, par, list, fixedPar, fixedVal, fields));
+      Step st = new Step(tag, parent, par, list, fixedPar, fixedVal, fields);
+      steps.add(st);
+      return st;
     }
   }
 
@@ -126,6 +146,18 @@ public class TripleFlamePaper {
       c.ze = name.substring(7);
       c.add("Ap", "std1", "A", aList(5), "eps", "0.2", "5");
       c.add("Am", "std1", "A", aList(-5), "eps", "0.2", "-5");
+    } else if (name.equals("stab_A")) {
+      c.add("Ap", "std1", "A", aList(10), "eps", "0.2", "").stab = "0 5 10";
+      c.add("Am", "std1", "A", aList(-5), "eps", "0.2", "").stab = "-5";
+    } else if (name.equals("stab_eps")) {
+      c.add("Eu", "std1", "eps", epsUp(3.8), "A", "0", "").stab = "0.2 1 2 3 3.5 3.7";
+    } else if (name.equals("stab_S2")) {
+      c.s = "2";
+      c.add("Ap", "std1", "A", aList(5), "eps", "0.2", "").stab = "0 3 5";
+      c.add("Am", "std1", "A", aList(-5), "eps", "0.2", "").stab = "-5";
+    } else if (name.equals("stab_Le2_eps")) {
+      c.leF = "2"; c.leO = "2";
+      c.add("Eu", "std1", "eps", epsUp(3.8), "A", "0", "1").stab = "0.2 0.6 1 1.4 1.8 2.2 2.6 3";
     } else {
       throw new RuntimeException("Unknown case: " + name);
     }
@@ -140,7 +172,8 @@ public class TripleFlamePaper {
 
   public static Model run() {
     Case c = defineCase(CASE);
-    System.out.println("=== Case " + CASE + " : S = " + c.s + ", beta = " + c.ze + " ===");
+    System.out.println("=== Case " + CASE + " : S = " + c.s + ", beta = " + c.ze
+        + ", LeF = " + c.leF + ", LeO = " + c.leO + " ===");
     Model model = ModelUtil.create("Model");
     model.label(CASE + ".mph");
     build(model, c);
@@ -187,6 +220,8 @@ public class TripleFlamePaper {
       writeTable(model, s.tag);
       if (s.fields != null && s.fields.length() > 0)
         fieldExport(model, s.tag, indicesOf(s.list, s.fields));
+      if (s.stab != null && s.stab.trim().length() > 0)
+        stabilityTests(model, s, std, sol);
     }
 
     if (SAVE_MPH) {
@@ -198,6 +233,150 @@ public class TripleFlamePaper {
     } catch (Exception e) { System.out.println("Could not write DONE marker: " + e.getMessage()); }
     System.out.println("=== Case " + CASE + " finished ===");
     return model;
+  }
+
+  // ---------------------------------------------------------------- stability
+  /** Eigenvalue study and perturbation test at each value of s.stab. */
+  static void stabilityTests(Model model, Step s, String std, String sol) {
+    for (String v : s.stab.trim().split("\\s+")) {
+      String idx = indicesOf(s.list, v);
+      if (idx.length() == 0) { System.out.println("Stability value " + v + " not in list"); continue; }
+      if (!converged(model, s.tag, s.par, v)) {
+        System.out.println("Skipping stability at " + s.par + " = " + v + " (not reached)");
+        continue;
+      }
+      String id = s.tag + "_" + v.replace("-", "m").replace(".", "p");
+      String base = CASE + "__stab_" + s.tag + "_" + v;
+
+      // (a) linear stability: eigenvalues about the steady solution, V fixed
+      String se = "stdE_" + id, so = "solE_" + id;
+      model.study().create(se);
+      model.study(se).label("Eigenvalues at " + s.par + " = " + v + " (" + s.fixedPar + " = " + s.fixedVal + ")");
+      model.study(se).create("eig", "Eigenvalue");
+      StudyFeature f = model.study(se).feature("eig");
+      trySet(f, "neigsactive", "on");
+      trySet(f, "neigs", String.valueOf(NEIGS));
+      trySet(f, "shiftactive", "on");
+      trySet(f, "shift", EIG_SHIFT);
+      trySet(f, "linpmethod", "sol");             // linearisation point = steady solution
+      trySet(f, "linpstudy", std);
+      trySet(f, "linpsol", sol);
+      trySet(f, "linpsolnum", idx);
+      trySet(f, "useinitsol", "on");
+      trySet(f, "initmethod", "sol");
+      trySet(f, "initstudy", std);
+      trySet(f, "solnum", idx);
+      f.set("useparam", "on");
+      f.set("sweeptype", "filled");
+      f.set("pname",    new String[]{"eigm", s.fixedPar, s.par});
+      f.set("plistarr", new String[]{"1", s.fixedVal, v});
+      f.set("punit",    new String[]{"", "", ""});
+      makeSolver(model, se, so, false);
+      try {   // linearisation point also on the solver's dependent-variables node
+        model.sol(so).feature("v1").set("initmethod", "sol");
+        model.sol(so).feature("v1").set("initsol", sol);
+        model.sol(so).feature("v1").set("solnum", idx);
+        model.sol(so).feature("v1").set("notsolmethod", "sol");
+        model.sol(so).feature("v1").set("notsol", sol);
+        model.sol(so).feature("v1").set("notsolnum", idx);
+      } catch (Exception e) { System.out.println("v1 linearisation settings: " + e.getMessage()); }
+      if (solve(model, so, "eigenvalues at " + s.par + " = " + v)) {
+        String ds = "ds_E_" + id, tb = "tbl_E_" + id, ge = "gev_E_" + id;
+        model.result().dataset().create(ds, "Solution");
+        model.result().dataset(ds).set("solution", so);
+        model.result().table().create(tb, "Table");
+        model.result().numerical().create(ge, "EvalGlobal");
+        model.result().numerical(ge).set("data", ds);
+        model.result().numerical(ge).set("expr", new String[]{
+            "real(lambda)", "imag(lambda)", "-real(lambda)",
+            "pin(abs(theta))/maxop1(abs(theta))", "intop1(abs(d(theta,x))^2)/intop1(abs(theta)^2)"});
+        model.result().numerical(ge).set("descr", new String[]{
+            "Re lambda", "Im lambda", "growth rate sigma = -Re lambda",
+            "mode amplitude at pin / max", "mean x-wavenumber^2 of mode"});
+        model.result().numerical(ge).set("table", tb);
+        exportTable(model, ge, tb, base + "__eig.txt");
+        modeExport(model, ds, id, base + "__modes.txt");
+      }
+
+      // (b) nonlinear check: hot-spot kick, then free evolution (V controller active)
+      if (!PERT_TEST) continue;
+      String sp = "stdP_" + id, sop = "solP_" + id;
+      model.study().create(sp);
+      model.study(sp).label("Perturbation test at " + s.par + " = " + v);
+      model.study(sp).create("time", "Transient");
+      StudyFeature t = model.study(sp).feature("time");
+      t.set("tlist", T_PERT);
+      trySet(t, "rtolactive", "on");
+      trySet(t, "rtol", "1e-4");
+      trySet(t, "useinitsol", "on");
+      trySet(t, "initmethod", "sol");
+      trySet(t, "initstudy", std);
+      trySet(t, "solnum", idx);
+      t.set("useparam", "on");
+      t.set("sweeptype", "filled");
+      t.set("pname",    new String[]{s.fixedPar, s.par});
+      t.set("plistarr", new String[]{s.fixedVal, v});
+      t.set("punit",    new String[]{"", ""});
+      makeSolver(model, sp, sop, false);
+      try { model.sol(sop).feature("t1").set("maxstep", "0.1"); }  // resolve the pulse
+      catch (Exception e) { System.out.println("maxstep not set: " + e.getMessage()); }
+      solve(model, sop, "perturbation test at " + s.par + " = " + v);
+      String ds = "ds_P_" + id, tb = "tbl_P_" + id, ge = "gev_P_" + id;
+      model.result().dataset().create(ds, "Solution");
+      model.result().dataset(ds).set("solution", sop);
+      model.result().table().create(tb, "Table");
+      model.result().numerical().create(ge, "EvalGlobal");
+      model.result().numerical(ge).set("data", ds);
+      model.result().numerical(ge).set("expr", new String[]{"t", "Vf", "pin(theta)", "maxop1(om)"});
+      model.result().numerical(ge).set("descr", new String[]{"time", "V", "theta at pin", "max omega"});
+      model.result().numerical(ge).set("table", tb);
+      exportTable(model, ge, tb, base + "__pert.txt");
+    }
+  }
+
+  /** True if the step's sweep produced a solution at par = v (from its table). */
+  static boolean converged(Model model, String tag, String par, String v) {
+    try {
+      double[][] r = model.result().table("tbl_" + tag).getReal();
+      int col = par.equals("A") ? r[0].length - 9 : r[0].length - 8;   // A, eps columns
+      for (double[] row : r) if (Math.abs(row[col] - Double.parseDouble(v)) < 1e-9) return true;
+      return false;
+    } catch (Exception e) {
+      return true;   // cannot tell: try anyway
+    }
+  }
+
+  static void exportTable(Model model, String gev, String tbl, String file) {
+    try {
+      model.result().numerical(gev).setResult();
+      String ex = "x_" + tbl;
+      model.result().export().create(ex, "Table");
+      model.result().export(ex).set("table", tbl);
+      model.result().export(ex).set("filename", file);
+      model.result().export(ex).run();
+      System.out.println("Wrote " + file);
+    } catch (Exception e) {
+      System.out.println("Table " + file + " not written: " + e.getMessage());
+    }
+  }
+
+  /** Real part of theta for every eigenmode, normalised, on a coarse grid. */
+  static void modeExport(Model model, String ds, String id, String file) {
+    String ex = "m_" + id;
+    try {
+      model.result().export().create(ex, "Data");
+      model.result().export(ex).set("data", ds);
+      model.result().export(ex).set("expr", new String[]{"real(theta)/maxop1(abs(theta))"});
+      model.result().export(ex).set("descr", new String[]{"mode"});
+      model.result().export(ex).set("location", "grid");
+      model.result().export(ex).set("gridx2", "range(-5,0.08,10)");
+      model.result().export(ex).set("gridy2", "range(-4,0.08,4)");
+      model.result().export(ex).set("filename", file);
+      model.result().export(ex).run();
+      System.out.println("Wrote " + file);
+    } catch (Exception e) {
+      System.out.println("Mode export " + file + " failed: " + e.getMessage());
+    }
   }
 
   // ---------------------------------------------------------------- solving
@@ -310,8 +489,8 @@ public class TripleFlamePaper {
     model.param().set("Ze",     c.ze,    "Zeldovich number beta");
     model.param().set("alph",   "0.85",  "Heat release parameter alpha=(Tad-Tu)/Tad");
     model.param().set("Sst",    c.s,     "Normalised stoichiometric coefficient S");
-    model.param().set("LeF",    "1",     "Fuel Lewis number");
-    model.param().set("LeO",    "1",     "Oxidiser Lewis number");
+    model.param().set("LeF",    c.leF,   "Fuel Lewis number");
+    model.param().set("LeO",    c.leO,   "Oxidiser Lewis number");
     model.param().set("eps",    "0.2",   "Flame thickness / (L/beta)");
     model.param().set("A",      "0",     "Flow amplitude A = A~/SL0");
 
@@ -349,6 +528,15 @@ public class TripleFlamePaper {
     model.param().set("theta_pin", "0.5",   "Temperature imposed at pinning point");
     model.param().set("tauV",      "1",     "Controller integral time (time study only)");
     model.param().set("tauD",      "1",     "Controller damping time (time study only)");
+
+    // stability tests
+    model.param().set("eigm",   "0",    "1 in eigenvalue studies: V held fixed (dV = 0)");
+    model.param().set("pertAmp","0.25", "Hot-spot pulse amplitude (perturbation test)");
+    model.param().set("pertX",  "-1",   "Hot-spot x (ahead of the leading edge)");
+    model.param().set("pertY",  "ypin", "Hot-spot y");
+    model.param().set("pertR",  "0.5",  "Hot-spot radius");
+    model.param().set("pertT1", "0.5",  "Pulse start time");
+    model.param().set("pertT2", "1.5",  "Pulse end time");
 
     // initial guess shape
     model.param().set("cIC",    "0.15",          "Curvature of initial front x = cIC*(y-ypin)^2");
@@ -432,7 +620,11 @@ public class TripleFlamePaper {
     comp.physics("c").label("Thermo-diffusive equations (1)-(3)");
 
     String[] D  = {"eps", "eps/LeF", "eps/LeO"};
-    String[] fS = {"om/eps", "-om/eps", "-om/eps"};
+    // 'pert' is zero at t = 0, hence in all stationary and eigenvalue studies
+    comp.variable("var1").set("pert",
+        "pertAmp*(t>pertT1)*(t<pertT2)*sin(pi*(t-pertT1)/(pertT2-pertT1))^2"
+        + "*exp(-((x-pertX)^2+(y-pertY)^2)/pertR^2)", "Hot-spot pulse (perturbation test)");
+    String[] fS = {"om/eps+pert", "-om/eps", "-om/eps"};
     comp.physics("c").feature("cfeq1").set("c",  tensorDiag(D));                          // diffusion
     comp.physics("c").feature("cfeq1").set("a",  scalarMat(new String[]{"0", "0", "0"}));
     comp.physics("c").feature("cfeq1").set("f",  vec(fS));                                // +-omega/eps
@@ -456,7 +648,7 @@ public class TripleFlamePaper {
     comp.physics().create("ge", "GlobalEquations", "geom1");
     comp.physics("ge").label("Flame speed eigenvalue V");
     comp.physics("ge").feature("ge1").setIndex("name",          "Vf", 0, 0);
-    comp.physics("ge").feature("ge1").setIndex("equation",      "tauV*Vft-(pin(theta)-theta_pin)-tauD*pin(thetat)", 0, 0);
+    comp.physics("ge").feature("ge1").setIndex("equation",      "(1-eigm)*(tauV*Vft-(pin(theta)-theta_pin)-tauD*pin(thetat))+eigm*Vf", 0, 0);
     comp.physics("ge").feature("ge1").setIndex("initialValueU", "V0", 0, 0);
     comp.physics("ge").feature("ge1").setIndex("initialValueUt","0",  0, 0);
     comp.physics("ge").feature("ge1").setIndex("description",   "Flame speed V", 0, 0);

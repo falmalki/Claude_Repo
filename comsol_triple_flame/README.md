@@ -203,3 +203,45 @@ Or zip `runs\` without the `.class` files and send it, and the figures are produ
 * **Resolution at ε = 0.1:** the reaction zone there is ε/β = 0.01 thick, which the default mesh (`hfine` = 0.02) resolves only marginally. Check V at ε = 0.1 with `hfine` = 0.01 if it matters.
 * **Large result files:** no `.mph` is kept (`-nosave`, `SAVE_MPH = false`). With 1.3M DOFs and up to 45 stored solutions per case, each one would be about 1 GB. Set `SAVE_MPH = true` in the Java file to keep them.
 * **Expected stops:** sweeps that reach extinction (ε ≈ 3.7) or loss of the leading edge (S = 2, A > 4.37) stop there by design. Every value converged before the stop is still written.
+
+## 10. Stability of the steady triple flames (extension)
+
+The paper only computes steady solutions. The `stab_*` cases test whether those solutions are stable, with two independent tests at each selected point of a branch.
+
+**(a) Linear stability (COMSOL Eigenvalue study).**
+- **Setup:** the equations are linearised about the converged steady solution, and the flame speed V is held at its steady value. The switch `eigm = 1` turns the V-equation into δV = 0.
+- **Output:** the `NEIGS` = 12 eigenvalues λ closest to `EIG_SHIFT` = 0.
+- **Sign convention:** COMSOL writes perturbations as e^(−λt), so the growth rate is σ = −Re λ, and σ > 0 means unstable. The perturbation test below checks this sign.
+- **Translation mode:** one eigenvalue sits at about 0. This is the neutral sideways shift of the flame, present because V is fixed, and it is excluded from the verdict. If it is missing, the linearisation point was not the steady flame, and the summary flags this.
+
+**(b) Nonlinear check (time-dependent kick).**
+- **Setup:** starting from the steady solution, a hot-spot heat pulse (`pertAmp`, radius `pertR`, centred one unit ahead of the leading edge, applied for 0.5 < t < 1.5) kicks the flame. It then evolves freely until t = 30, with the V controller active.
+- **Measurement:** the growth or decay rate of the response is fitted to the envelope of V(t) − V_steady.
+
+| Case | Branch | Test points |
+|---|---|---|
+| `stab_A` | S = 1, ε = 0.2 | A = −5, 0, 5, 10 |
+| `stab_eps` | S = 1, A = 0 | ε = 0.2, 1, 2, 3, 3.5, 3.7 (towards extinction) |
+| `stab_S2` | S = 2, ε = 0.2 | A = −5, 0, 3, 5 |
+| `stab_Le2_eps` | Le_F = Le_O = 2 (exploratory) | ε = 0.2 … 3 |
+
+The Le = 1 cases are expected to be stable, so they serve as the check of the method. `stab_Le2_eps` explores whether a Lewis number above 1 destabilises the flame near extinction. Edge flames with Le > 1 are known to oscillate under some conditions, but nothing is assumed here.
+
+Run and analyse:
+
+```powershell
+.\run_paper.ps1 -Group stab              # or -Cases stab_eps
+python make_stability_figures.py runs stability_figures
+```
+
+Outputs per case:
+- `stability_summary.csv`: σ_lead and σ_pert, a verdict from each test, and whether they agree.
+- `<case>_spectra.png`: eigenvalues in the (σ, frequency) plane.
+- `<case>_growth_rate.png`: σ along the branch from both tests.
+- `<case>_perturbation.png`: V(t) and ω_max(t) after the kick.
+- `<case>_modes.png`: the leading mode shape.
+
+Notes:
+* **Memory:** the eigenvalue solve factorises a complex matrix of the same size as the steady problem, about twice the memory of a stationary step. If 16 GB is not enough, set `hfine` to 0.03 or `NEIGS` to 6.
+* **Limitation:** perturbations are two-dimensional and confined to the channel. Three-dimensional modes are not captured.
+* **Untested parts:** `make_stability_figures.py` was checked on synthetic data with known growth rates, including an oscillatory instability, and recovers them to three digits. The COMSOL side has not yet run in COMSOL 5.4.
