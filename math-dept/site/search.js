@@ -36,6 +36,8 @@
       if (t.startsWith(p) && t.length - p.length >= 3) { t = t.slice(p.length); break; }
     }
     if (t.length > 4 && t.startsWith("و")) t = t.slice(1);
+    // مصدر على وزن افتعال/انفعال/استفعال → الفعل: اعتذار ← اعتذر، انسحاب ← انسحب
+    if (t.length >= 6 && t[0] === "ا" && t[t.length - 2] === "ا") t = t.slice(0, -2) + t[t.length - 1];
     for (const suf of ["ات", "ين", "ون", "ه"]) {
       if (t.endsWith(suf) && t.length - suf.length >= 3) { t = t.slice(0, -suf.length); break; }
     }
@@ -58,8 +60,8 @@
     const tf = [], df = new Map();
     let total = 0;
     for (const d of docs) {
-      // العنوان يُكرر لزيادة وزنه
-      const toks = tokenize(d.title + " " + d.title + " " + (d.keywords || "") + " " + d.text);
+      // العنوان يُكرر ثلاث مرات لزيادة وزنه
+      const toks = tokenize(d.title + " " + d.title + " " + d.title + " " + (d.keywords || "") + " " + d.text);
       const counts = new Map();
       for (const t of toks) counts.set(t, (counts.get(t) || 0) + 1);
       for (const t of counts.keys()) df.set(t, (df.get(t) || 0) + 1);

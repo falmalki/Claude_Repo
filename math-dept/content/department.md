@@ -10,9 +10,9 @@ status: official
 قسم الرياضيات والإحصاء أحد أقسام كلية العلوم بجامعة الطائف، ومن أقدم أقسام الجامعة. يقدم القسم برنامجًا واحدًا للبكالوريوس (بكالوريوس الرياضيات) وثلاثة برامج ماجستير: الرياضيات البحتة، والرياضيات التطبيقية، والإحصاء الرياضي. ويدرّس القسم مقررات الرياضيات والإحصاء لأقسام كلية العلوم وكلية علوم الحاسب وتقنية المعلومات وكلية الهندسة وكلية العلوم الطبية.
 Department of Mathematics and Statistics, College of Science, Taif University. One bachelor program (B.Sc. Mathematics) and three master programs: pure mathematics, applied mathematics, and mathematical statistics.
 
-## التواصل مع رئيس القسم
-يستقبل رئيس القسم الآراء والمقترحات على البريد الإلكتروني alnoufaey@tu.edu.sa (كما ورد في كلمة رئيس القسم على الموقع الرسمي).
-Head of department contact email: alnoufaey@tu.edu.sa
+## رئيس القسم والتواصل معه
+رئيس قسم الرياضيات والإحصاء هو د. خالد النفيعي. يستقبل رئيس القسم الآراء والمقترحات على البريد الإلكتروني alnoufaey@tu.edu.sa (كما ورد في كلمة رئيس القسم على الموقع الرسمي).
+Head of department: Dr. Khaled Al Noufaey, email alnoufaey@tu.edu.sa
 
 ## رؤية القسم
 source: https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21108/الرؤية

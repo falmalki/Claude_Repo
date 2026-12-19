@@ -1,0 +1,605 @@
+{
+ "updated": "2026-12-19",
+ "note": "Baseline taken from a browser in Saudi Arabia (the build container cannot reach tu.edu.sa).",
+ "sources": {
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21105/الأهداف": {
+   "kind": "page",
+   "sha256": "d3d67a1b1a76e4422517dbdd262db902a6d8b7401f119d4a662266056c65a153",
+   "cited_in": "content/department.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21106/الرسالة": {
+   "kind": "page",
+   "sha256": "be90f42089194a442c346e9c145b3aa54af977c5665c14cb315526ab27c89a99",
+   "cited_in": "content/department.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21108/الرؤية": {
+   "kind": "page",
+   "sha256": "8dcaa2efc4f545986ad5fa11b8c80670008dd2ba4ec78fb409d7231be0fe09d6",
+   "cited_in": "content/department.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21109/النشأة": {
+   "kind": "page",
+   "sha256": "51f43cbe7cbad996cf5e133d9c13f172a0db3dffd37052fb23d8949e5333d1b9",
+   "cited_in": "content/department.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21169/برنامج-بكالوريوس-الرياضيات": {
+   "kind": "page",
+   "sha256": "fd747805da0cad18a6cdecc46a5aabb9d0f1a56ef1753f2b74ad7ffdcddd326c",
+   "cited_in": "content/programs/bsc-math.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21370/منسوبو-القسم": {
+   "kind": "page",
+   "sha256": "421b04e49f659729c623e52757cfbf43f2dc65bd67cbd6ae07cf1f3fa376e09a",
+   "cited_in": "content/staff.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21979/كلمة-رئيس-القسم": {
+   "kind": "page",
+   "sha256": "98060713b8ba1edaf43d87d1ef58d0db57c877d5c03420dfb217f149b2bfada0",
+   "cited_in": "content/department.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/23378/برنامج-الماجستير-في-الرياضيات-البحتة": {
+   "kind": "page",
+   "sha256": "f36a2c7e360f3ebfb592345d4366f144ac30cb9db833d858c0b18ab82c11b4e1",
+   "cited_in": "content/msc-plans.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/23382/برنامج-الماجستير-في-الاحصاء": {
+   "kind": "page",
+   "sha256": "753bfe5d6a74edf3c47d774373d3e2bab3ba758d8122147aeee36e3b59e26414",
+   "cited_in": "content/msc-plans.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/23383/برنامج-الماجستير-في-الرياضيات-التطبيقية": {
+   "kind": "page",
+   "sha256": "910414c33cbf644ca55d24c614f9a372d258351b162e7c340f876726818bea0f",
+   "cited_in": "content/msc-plans.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/23517/لجان-القسم": {
+   "kind": "page",
+   "sha256": "87ad4bdc360f950fe5d4f6f633cdbb1ade9091380c059c31f0847a276b429612",
+   "cited_in": "content/committees.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/كلية-العلوم/97/Pages/20855/وحدة-الارشاد-الأكاديمي": {
+   "kind": "page",
+   "sha256": "b0f2243a79ed5224da04fa702889d853aab9a381e53d9dd2844265e7d69db50c",
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://tu.edu.sa/Ar/كلية-العلوم/97/Pages/23095/قواعد-السلوك-والانضباط-الطلابي": {
+   "kind": "page",
+   "sha256": "6809ba1411c534b77cd9673305e36cc6be958d53a192ff9c99bc3180064f61c7",
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/0e807990-db4a-4305-ae53-8fb055ec85f7_.pdf": {
+   "kind": "file",
+   "sha256": "c2f67ba84467ee5444c49eadea86ab619c6bf71dc6f8b9ae711807530005f8cf",
+   "bytes": 453637,
+   "cited_in": "content/study-plan-bsc.yaml (2022104-4)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/1fe4e18d-b803-43bf-a3f0-25201c3ac00f_.pdf": {
+   "kind": "file",
+   "sha256": "bfd8dcad09be610207449484ade57c5e98b8da95626f585a1fbef9ad4ebbc01c",
+   "bytes": 529991,
+   "cited_in": "content/study-plan-bsc.yaml (2024101-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/209941bf-b7ad-4562-9696-1b68aeb05ea2_.pdf": {
+   "kind": "file",
+   "sha256": "9ae6f7cbf36e069f04cf76edbd339f378aa1697f6588eec009a58fccb47cce50",
+   "bytes": 200392,
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/26043d2c-e4d4-4913-bff3-1cfa606842e2_.pdf": {
+   "kind": "file",
+   "sha256": "c098c0b80e618dd74cce5967157ddb4daee151bd5e003af97fd18b4a95dadf76",
+   "bytes": 584685,
+   "cited_in": "content/study-plan-bsc.yaml (2022106-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/2912b325-fd45-446b-a2b2-943157225e7e_.pdf": {
+   "kind": "file",
+   "sha256": "84323a393b39da3d40624132c899f5c6941f0d52d3590f4a25272a174db9c98c",
+   "bytes": 458331,
+   "cited_in": "content/study-plan-bsc.yaml (2024201-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/2b50e0c2-0fbd-4b82-b3d6-9a8c34b354b0_.pdf": {
+   "kind": "file",
+   "sha256": "ff2043a95eceee35c2a9fd76a610c40eee568e22fe913e7b2fa0ee8bed37d046",
+   "bytes": 1208339,
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/3088fec0-3152-4032-b975-a3326063be4e_.pdf": {
+   "kind": "file",
+   "sha256": "b2b81edbd15f125cbfc651f103b2752d7e7e54e2fb699617d62942427fe118ab",
+   "bytes": 644899,
+   "cited_in": "content/study-plan-bsc.yaml (2024103-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/33ccbb46-05c6-4996-bd5a-26b4b62d15fb_.pdf": {
+   "kind": "file",
+   "sha256": "3113636b700d09122f346a4e4e444ce53747bba63b7d896a522a5ad90b02d8fd",
+   "bytes": 988055,
+   "cited_in": "content/programs/msc-applied.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/3500f925-3aaf-4716-947d-59966970c902_.pdf": {
+   "kind": "file",
+   "sha256": "92b3096683a40b4378eb0ea9759d40b6f3ab705ea55878ae84a20569e8bae84c",
+   "bytes": 159393,
+   "cited_in": "content/programs/bsc-math.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/398d3602-9c76-4e70-b3b7-eff2983c8c86_.pdf": {
+   "kind": "file",
+   "sha256": "b6469d2e533a5b2fb3c0d05b2847ac5d04d3e7b868ed54095c4e8f80f936a32a",
+   "bytes": 531699,
+   "cited_in": "content/study-plan-bsc.yaml (2021204-4)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/3a80f34d-aec6-4bb9-ba0d-518160632d53_.pdf": {
+   "kind": "file",
+   "sha256": "d90dce0d31fa8d7761874d63a882b1358516677def53d38a430b553d1effdbb8",
+   "bytes": 881804,
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/41460a8a-3eac-4a7d-ab75-6c81c6aecf18_.pdf": {
+   "kind": "file",
+   "sha256": "391c64d72bc6b100c4964774db6a31d598b7878abe70501fda289983c7172b10",
+   "bytes": 571501,
+   "cited_in": "content/study-plan-bsc.yaml (2024205-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/42b680bc-cc10-4f7b-a33d-0ad2c4445870_.pdf": {
+   "kind": "file",
+   "sha256": "08efa1ca4a7e916d0c6bb140045284b080861357422e01f03017a81b745c2e6d",
+   "bytes": 458071,
+   "cited_in": "content/study-plan-bsc.yaml (2024202-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/4735e734-6202-49ab-b683-fd0548aa1f1d_.pdf": {
+   "kind": "file",
+   "sha256": "5e157a9141ce88d4946561c1615503da0ebad50d70fd1a27500775f63b685a4c",
+   "bytes": 781223,
+   "cited_in": "content/programs/msc-stats.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/50ef76a3-0f56-4620-9c6e-e9afd74ef008_.pdf": {
+   "kind": "file",
+   "sha256": "eef657953ff374e4e46da4518e37f4c306e9ceaae53f8297e404d3e3848b4a11",
+   "bytes": 630468,
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/518f4cf8-d340-43e9-bbde-7728421f8985_.pdf": {
+   "kind": "file",
+   "sha256": "94681843bac5bb6d9f7c9d7b5bde053dcb503904d0e47cf5df6a3bfddadecac9",
+   "bytes": 3106876,
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/528cd316-a8f8-4aad-819d-c0632313002f_.pdf": {
+   "kind": "file",
+   "sha256": "c2aeb8ed12ed1acf423321d404d6327975e0e217cec914e1d7783c3ef6e6a4c9",
+   "bytes": 532272,
+   "cited_in": "content/study-plan-bsc.yaml (2022203-4)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/549f91dd-7f57-428d-a156-b7a18b45bf2f_.pdf": {
+   "kind": "file",
+   "sha256": "ef82807f6057a7d71495eb5f490ac2d303dfb9eced8074d013ed725e33b17084",
+   "bytes": 550829,
+   "cited_in": "content/study-plan-bsc.yaml (2024102-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/56dc2ed4-b100-4227-a405-7388711e918f_.pdf": {
+   "kind": "file",
+   "sha256": "eacb6fb8119f74e082e33b8d73a06b828bf69bffd8c1470b9988f1cf0c4a6854",
+   "bytes": 455452,
+   "cited_in": "content/study-plan-bsc.yaml (2024110-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/597af42a-333f-4383-8adf-14424ec25022_.pdf": {
+   "kind": "file",
+   "sha256": "4382376d04bc2d403a1a293dd5afcb0b2b95343587841927e5871d6df3a204c6",
+   "bytes": 560160,
+   "cited_in": "content/study-plan-bsc.yaml (2022204-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/599399c3-93da-42f9-a94d-19f643688883_.pdf": {
+   "kind": "file",
+   "sha256": "dce0400073202805e653b84e7844ac1a561f34ab66817a2bedae4d61147795ec",
+   "bytes": 902448,
+   "cited_in": "content/programs/msc-applied.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/5fdb00eb-9aed-489d-8a92-9f39acb7bff1_.pdf": {
+   "kind": "file",
+   "sha256": "ba198b3f312f7c2bfa137d5b3196c826b3b76c4f04d7c44af4c109327d1fc11c",
+   "bytes": 531661,
+   "cited_in": "content/study-plan-bsc.yaml (2022201-4)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/736c7921-b27c-49c5-a4fe-3555409d525f_.pdf": {
+   "kind": "file",
+   "sha256": "ccda65fdc9ed90967859b1030587f53fd8675a7ba66481d1942df1bd5009da7f",
+   "bytes": 539137,
+   "cited_in": "content/study-plan-bsc.yaml (2023103-4)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/73703351-baa7-4557-821d-8d1399c78edb_.pdf": {
+   "kind": "file",
+   "sha256": "517ddde344ba63c1c88b6e7cc85a643ffeb559e2e840430f85e4cc78b3760bcb",
+   "bytes": 540353,
+   "cited_in": "content/study-plan-bsc.yaml (2022103-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/75bdb934-5348-4d9e-ad67-c69ff1ca74a1_.pdf": {
+   "kind": "file",
+   "sha256": "ad7222b69f15161802393ed48ffb2cb2ff14baa772c9ecd88344c992d6740ba0",
+   "bytes": 236915,
+   "cited_in": "content/msc-plans.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/76676094-7cc0-4f4d-92c8-d12063a54bff_.pdf": {
+   "kind": "file",
+   "sha256": "47d60737c62276d0a283773650311dac50fc5d4b03bb348af769bb386a362a53",
+   "bytes": 583794,
+   "cited_in": "content/study-plan-bsc.yaml (2023106-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/83dcb19c-cf08-41b0-affc-61407fb2ecb2_.pdf": {
+   "kind": "file",
+   "sha256": "3ae2f69edb80845ef940f66e3b3ef365ba9af9497db014a1fb9ebba711aa92ee",
+   "bytes": 591429,
+   "cited_in": "content/study-plan-bsc.yaml (2022107-4)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/86fbf51b-f1ac-4ea7-b269-db3f857d84a5_.pdf": {
+   "kind": "file",
+   "sha256": "98d0abeab4258041dfd77eff3f42565f70c4163a2a60777155ffce64e2dea1f9",
+   "bytes": 717235,
+   "cited_in": "content/study-plan-bsc.yaml (2024111-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/885954be-ac02-44e9-97a6-e3a4338ab685_.pdf": {
+   "kind": "file",
+   "sha256": "c0047d11f5ad2d2663dad544f7ecf5aedf38ddb083a242d4620ea97fee1c98a1",
+   "bytes": 907838,
+   "cited_in": "content/study-plan-bsc.yaml (2023102-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/897094d3-217a-4b61-adf6-89c205ed4d33_.pdf": {
+   "kind": "file",
+   "sha256": "24f3f4bb0b42127e08ee15f5237efcbf96eea897e94fbfa49c6561db9d526284",
+   "bytes": 590896,
+   "cited_in": "content/study-plan-bsc.yaml (2023101-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/8b35b9aa-c06b-458d-99ba-abca7b4a42b3_.pdf": {
+   "kind": "file",
+   "sha256": "213401d11c9ba38c036d029d0b868a7b1726e3f0ec3cd5e98a7d7ba3c9d8d9ed",
+   "bytes": 539788,
+   "cited_in": "content/study-plan-bsc.yaml (2023204-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/8c958141-43e0-422a-8e5d-a52834bf030f_.pdf": {
+   "kind": "file",
+   "sha256": "2894f81ca06fa9e53a68bbdae6e3d8139520495408795f7738a84e92d99d61f3",
+   "bytes": 709421,
+   "cited_in": "content/committees.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/9941dd30-a2fc-4f22-be34-b71ec9163ff9_.pdf": {
+   "kind": "file",
+   "sha256": "34055ff97cc6ca148fd576ae003b3f9a4487188540eb20490c9d647cf5a232ba",
+   "bytes": 655039,
+   "cited_in": "content/study-plan-bsc.yaml (202112-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/a2379565-977d-4874-b2c1-e36d346a39e6_.pdf": {
+   "kind": "file",
+   "sha256": "3b57a64a4432e6bcbdc2f07dffdb2964de721289d157e3a23b4dcced737fd120",
+   "bytes": 617533,
+   "cited_in": "content/study-plan-bsc.yaml (2023202-4)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/a8a7908d-093b-4fde-b492-187b4a2610b3_.pdf": {
+   "kind": "file",
+   "sha256": "3a1566cdccd3d680e366f8644f75c8305979790d303364da41564cc3aa071de4",
+   "bytes": 452540,
+   "cited_in": "content/study-plan-bsc.yaml (2024112-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/b0e98c5b-d120-4b28-bc41-3212ecbd727d_.pdf": {
+   "kind": "file",
+   "sha256": "7f0440234d853f8f2305ee6f3c52481fb3075965f535687f7d2f564256d673d0",
+   "bytes": 572972,
+   "cited_in": "content/study-plan-bsc.yaml (2024114-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/b17a55d7-3035-486d-bccb-86938062e238_.pdf": {
+   "kind": "file",
+   "sha256": "c7b729c5c79a52098c803c174c31e7ba2d97e3e371e36cee7fd82b9e98ccbe5b",
+   "bytes": 512882,
+   "cited_in": "content/study-plan-bsc.yaml (2024211-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/b30b9c69-9e1a-4fcf-b0d1-a25e4f634b79_.pdf": {
+   "kind": "file",
+   "sha256": "b9a363589eee40aa440690307ea877cb81e356955bb47f42062355b3cf38bd7b",
+   "bytes": 524078,
+   "cited_in": "content/study-plan-bsc.yaml (2024210-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/b3f9cbd3-e551-4778-951c-2713519d37a9_.pdf": {
+   "kind": "file",
+   "sha256": "e0a8846269a8f2f8376a0b63f1a2d238eaa50e6d0ce4cd51f44a1e587a749a68",
+   "bytes": 460696,
+   "cited_in": "content/study-plan-bsc.yaml (2023203-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/be67125a-8eb5-4c40-91ee-a7880859b1f9_.pdf": {
+   "kind": "file",
+   "sha256": "034db51e5b0517f052d38870d69d399983f148d0de67877ac59941e288e688a1",
+   "bytes": 3220107,
+   "cited_in": "content/msc-plans.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/c9fc3400-ca70-4236-9800-76cb847663a9_.pdf": {
+   "kind": "file",
+   "sha256": "5832fc7e866f0ee849191c1b394b97769f3e2484ff1417f1faa640672ffbe1f2",
+   "bytes": 810825,
+   "cited_in": "content/study-plan-bsc.yaml (2024113-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/cb987829-8ede-4eeb-9353-723aeab6d2a1_.pdf": {
+   "kind": "file",
+   "sha256": "1efb3ba8111f8ab7ca70c1f18d5339f28fa6ed1f8982f48645a87306881d2120",
+   "bytes": 12307294,
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/cc60036d-5221-4a20-be46-5ccdb8b456b3_.docx": {
+   "kind": "file",
+   "sha256": "31771b476b18e523d2144181e31207d0c37dc973847dcaf2fb20981097eeea81",
+   "bytes": 65696,
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/d5ea7c17-3f81-4808-8adf-2a5458ff62ca_.pdf": {
+   "kind": "file",
+   "sha256": "acbc89c24e23f815bd6ef24e26a9262f66867b04eccf225127df0c4f9f57a7c9",
+   "bytes": 559420,
+   "cited_in": "content/study-plan-bsc.yaml (2023201-4)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/d6f13ff6-2b93-41ef-b8eb-12e120395646_.pdf": {
+   "kind": "file",
+   "sha256": "34f37f82d9c1212b58d006ec5527bde8223b1ceddeae27ce659af766d296e453",
+   "bytes": 580703,
+   "cited_in": "content/study-plan-bsc.yaml (2024115-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/d8b0b3a4-8828-473d-8785-3f1ca0c834ef_.pdf": {
+   "kind": "file",
+   "sha256": "95ff24b27b7b0432a3bac7981bcb83aa7b5e5e129f9d01676f7e82746128378d",
+   "bytes": 456607,
+   "cited_in": "content/study-plan-bsc.yaml (2022202-4)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/da7ee7e7-02d4-4922-a7da-c68cfa63a71b_.pdf": {
+   "kind": "file",
+   "sha256": "06215919e7c8e599d5e813f5506eb918420b35b7554f2ad5df8070b4a7331e47",
+   "bytes": 2799587,
+   "cited_in": "content/regulations.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/dbd439d6-e06a-41c9-9db7-99adfb6cccb2_.pdf": {
+   "kind": "file",
+   "sha256": "bad9f31b40ef135cc7513e90a4573afaca594bbeebf78f09829140854f08fa37",
+   "bytes": 821168,
+   "cited_in": "content/msc-plans.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/e4938be0-ebe1-49c4-a243-09e881edf0e8_.pdf": {
+   "kind": "file",
+   "sha256": "1980b7f84626704f0856aaf009696411b61b13e1acec4c945760059073786b7d",
+   "bytes": 108796,
+   "cited_in": "content/msc-plans.yaml",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/ec0f9e05-fdb7-40c2-88db-d510156c6c52_.docx": {
+   "kind": "file",
+   "sha256": "b32a81a96efc7d5d8a7f6ef9d2b7cbfa4602c43471b0bed524a4e45baa8e5545",
+   "bytes": 66221,
+   "cited_in": "content/guides.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/ef40d146-d6ee-4354-9a19-9408d6fa82e0_.pdf": {
+   "kind": "file",
+   "sha256": "7508b9d7978b5ae7d0219a089bbee1f0e9eccde5939daf8fe548c514d20accd2",
+   "bytes": 3301607,
+   "cited_in": "content/study-plan-bsc.yaml (2023205-2)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/f04125fb-e34d-41cf-9154-5d784f8c4e6b_.pdf": {
+   "kind": "file",
+   "sha256": "e374175f5260067b0133550f7286ece2791920f1f4dcb45b15aa09a13716922b",
+   "bytes": 654217,
+   "cited_in": "content/study-plan-bsc.yaml (2024203-2)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/f0b2c102-ccec-4af6-8a1d-73cbd3548724_.pdf": {
+   "kind": "file",
+   "sha256": "783e4be2a7c8aee34aed52855b6c179dd27de7a531430b318eaf0bf565a33cdf",
+   "bytes": 1046148,
+   "cited_in": "content/programs/bsc-math.md",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/f3c67725-7104-4bb2-803c-c6ce907f3cf7_.pdf": {
+   "kind": "file",
+   "sha256": "0ab0f2bf6695a5b11fe4f3202416022c9eb8a15862cec95e1f5d6073e6444aaf",
+   "bytes": 612916,
+   "cited_in": "content/study-plan-bsc.yaml (2024204-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  },
+  "https://www.tu.edu.sa/Attachments/f4ebd155-6fd5-4991-b90d-2d69b329b8e5_.pdf": {
+   "kind": "file",
+   "sha256": "e9c352005681c4b383aadd387e28dbea4209f6c4682aae9f9204056476f7e4aa",
+   "bytes": 564667,
+   "cited_in": "content/study-plan-bsc.yaml (2024212-3)",
+   "checked": "2026-12-19",
+   "baseline": "2026-12-19",
+   "method": "browser"
+  }
+ }
+}

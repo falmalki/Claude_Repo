@@ -1,0 +1,42 @@
+# M.Sc. study plans (الخطط التدريسية لبرامج الماجستير), read from the official plan PDFs
+# linked on each program page. Levels are semesters. Course names in the pure-math
+# electives list are Arabic-only in the source; English names are translations.
+meta:
+  checked: 2026-12-19
+  note_ar: "توزيع المقررات على المستويات مأخوذ من جدول الخطة؛ بعض خلايا الجدول غير واضحة في الملف، فتأكد من الخطة الرسمية."
+  note_en: "Level placement is read from the plan table; some cells are unclear in the file, so confirm with the official plan."
+programs:
+  msc-pure:
+    ar: الماجستير في الرياضيات البحتة
+    en: M.Sc. in Pure Mathematics
+    page: "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/23378/برنامج-الماجستير-في-الرياضيات-البحتة"
+    plan: https://www.tu.edu.sa/Attachments/dbd439d6-e06a-41c9-9db7-99adfb6cccb2_.pdf
+    spec: https://www.tu.edu.sa/Attachments/be67125a-8eb5-4c40-91ee-a7880859b1f9_.pdf
+    levels:
+      1: [[202504-3, نظرية المعادلات التفاضلية, Theory of Differential Equations], [202617-3, هندسة تفاضلية, Differential Geometry], [202508-3, الجبر المجرد, Abstract Algebra]]
+      2: [[202510-3, التوبولوجي الجبري, Algebraic Topology], [202581-3, تحليل دالي (1), Functional Analysis (1)], [202582-3, نظرية الحلقات, Ring Theory]]
+      3: [[E1, مقرر اختياري (1), Elective (1)], [E2, مقرر اختياري (2), Elective (2)], [E3, مقرر اختياري (3), Elective (3)]]
+      4: [[202699-10, الرسالة, Thesis]]
+    electives: [[202651-3, تحليل دالي (2), Functional Analysis (2)], [202652-3, التحليل الدالي غير الخطي, Nonlinear Functional Analysis], [202653-3, تحليل مركب, Complex Analysis], [202654-3, الدوال المعممة, Generalized Functions], [202655-3, نظرية الطيف, Spectral Theory], [202656-3, مجموعة الحزم الرياضية الجاهزة, Mathematical Software Packages], [202657-3, نظرية التقريب, Approximation Theory], [202658-3, نظرية استقرار المعادلات التفاضلية, Stability Theory of Differential Equations], [202659-3, المعادلات التفاضلية الجزئية, Partial Differential Equations], [202700-3, المعادلات التكاملية, Integral Equations]]
+  msc-applied:
+    ar: الماجستير في الرياضيات التطبيقية
+    en: M.Sc. in Applied Mathematics
+    page: "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/23383/برنامج-الماجستير-في-الرياضيات-التطبيقية"
+    plan: https://www.tu.edu.sa/Attachments/e4938be0-ebe1-49c4-a243-09e881edf0e8_.pdf
+    levels:
+      1: [[202517-3, الميكانيكا التحليلية, Analytic Mechanics], [202606-3, المعادلات التفاضلية الجزئية, Partial Differential Equations], [202516-3, نظرية المرونة, Theory of Elasticity]]
+      2: [[202620-3, ميكانيكا الكم, Quantum Mechanics], [202610-3, الحل العددي للمعادلات التفاضلية الجزئية, Numerical Solution of PDEs], [202619-3, ميكانيكا الموائع, Fluid Mechanics]]
+      3: [[202615-3, البرمجة الرياضية, Mathematical Programming], [E1, مقرر اختياري (1), Elective (1)], [E2, مقرر اختياري (2), Elective (2)]]
+      4: [[202699-10, الرسالة, Thesis]]
+    electives: [[202650-3, نظرية التقريب ومسائل القيم الحدية, Approximation Theory and BVPs], [202605-3, نظرية المجال, Field Theory], [202613-3, الاستقرار, Stability], [202601-3, المرونة الحرارية, Thermoelasticity], [202602-3, موضوعات في ميكانيكا الموائع, Topics in Fluid Mechanics], [202612-3, موضوعات في ميكانيكا الكم, Topics in Quantum Mechanics]]
+  msc-stats:
+    ar: الماجستير في الإحصاء
+    en: M.Sc. in Statistics
+    page: "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/23382/برنامج-الماجستير-في-الاحصاء"
+    plan: https://www.tu.edu.sa/Attachments/75bdb934-5348-4d9e-ad67-c69ff1ca74a1_.pdf
+    levels:
+      1: [[202590-3, نظرية الإحصاء (1), Theory of Statistics (1)], [202592-3, الإحصاء البيزي, Bayesian Statistics], [202593-3, مقدمة في البرمجة الإحصائية, Introduction to Statistical Programming]]
+      2: [[202594-3, نظرية الإحصاء (2), Theory of Statistics (2)], [202595-3, تحليل الانحدار, Regression Analysis], [202596-3, خوارزميات إحصائية متقدمة, Advanced Statistical Algorithms]]
+      3: [[202597-3, العمليات العشوائية, Stochastic Processes], [E1, مقرر اختياري (1), Elective (1)], [E2, مقرر اختياري (2), Elective (2)]]
+      4: [[202699-10, الرسالة, Thesis], [E3, مقرر اختياري (3), Elective (3)]]
+    electives: [[202661-3, تحليل المتغيرات المتعددة, Multivariate Statistical Analysis], [202662-3, نظرية العينات, Sampling Theory], [202663-3, الموثوقية, Reliability], [202665-3, الإحصاء اللابارامتري, Non-Parametric Statistics], [202666-3, الإحصاءات المرتبة, Order Statistics], [202667-3, تحليل السلاسل الزمنية, Time Series Analysis], [202668-3, موضوعات مختارة في الإحصاء, Selected Topics in Statistics], [202672-3, طرق تقييم النماذج الإحصائية, Methods of Assessing Statistical Models], [202673-3, تحليل البقاء, Survival Analysis], [202674-3, تحليل التباين, Analysis of Variance]]
