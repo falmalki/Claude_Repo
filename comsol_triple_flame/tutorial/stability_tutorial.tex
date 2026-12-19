@@ -1,0 +1,544 @@
+\documentclass[11pt,a4paper]{article}
+%PANDOC-SKIP-BEGIN
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\parskip}{4pt}
+\definecolor{keyc}{RGB}{11,79,138}
+\definecolor{warnc}{RGB}{193,18,31}
+\newcounter{exno}
+\newenvironment{keyidea}{\par\smallskip\noindent\color{keyc}\textbf{Key idea.}\ \color{black}}{\par\smallskip}
+\newenvironment{warning}{\par\smallskip\noindent\textcolor{warnc}{\textbf{Pitfall.}}\ }{\par\smallskip}
+\newenvironment{exercise}{\par\medskip\refstepcounter{exno}\noindent\textbf{Question \theexno.}\ }{\par}
+\newenvironment{solution}{\par\noindent\textit{Solution.}\ \small}{\par\normalsize\medskip}
+\newenvironment{testcard}{\par\medskip\noindent}{\par}
+%PANDOC-SKIP-END
+
+\title{Stability of steady flames\\[4pt]\large A self-contained tutorial, from first principles to the triple flame\\ in a Poiseuille channel, with every test used in our COMSOL study}
+\author{Companion to the COMSOL reproduction of Al-Malki \& Daou (2013)}
+\date{19 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A steady flame computed by a numerical solver is only physically meaningful if small disturbances of it die out. This tutorial explains how to decide whether they do. Part~I builds the ideas from scratch: linearisation, normal modes, spectra, turning points and Hopf bifurcations, the far field of convection--diffusion problems, the neutral translation mode of travelling fronts, transient growth, and the classical diffusive--thermal instabilities of premixed flames. Part~II applies them to a triple flame propagating against Poiseuille flow in a channel with porous walls, the problem of Al-Malki \& Daou (2013), and explains how the stability problem is set up and solved in COMSOL. Part~III is a catalogue of every test we considered, what each should show, and what our runs actually showed so far, including the tests that failed. Part~IV is an examination with worked solutions. All numbers quoted were computed for this document or taken from our runs.
+\end{abstract}
+
+\tableofcontents
+
+\section*{How to read this tutorial}
+Readers new to stability should read Part~I in order; each section ends with a short worked example. Readers who know dynamical systems can skim Sections~1--4 and start at Section~5 (convection--diffusion), which is where flame problems differ from textbook examples. Readers who only want to run or judge the COMSOL study can go straight to Parts~II and~III.
+
+\textbf{Notation.} $t$ is time, $(x,y)$ are coordinates along and across the channel, $\theta$ is the reduced temperature, $Y_F$, $Y_O$ are reduced mass fractions, $\omega$ is the reaction rate, $\varepsilon$ the flame thickness relative to the mixing-layer thickness, $\beta$ the Zeldovich number, $Le$ a Lewis number, $V$ the flame speed in the laboratory frame and $u(y)$ the Poiseuille flow of amplitude $A$. A disturbance behaves like $e^{\sigma t}$: \textbf{$\sigma$ is the growth rate}, and $\operatorname{Re}\sigma>0$ means growth. COMSOL reports $\lambda$ with $e^{-\lambda t}$, so $\sigma=-\lambda$.
+
+%======================================================================
+\part{Foundations}
+%======================================================================
+
+\section{What ``stable'' means}
+
+Let a system evolve by $\partial_t \mathbf{u} = \mathcal{F}(\mathbf{u};\mu)$, where $\mathbf{u}$ collects the unknown fields and $\mu$ the parameters. A \emph{steady state} $\mathbf{U}$ satisfies $\mathcal{F}(\mathbf{U};\mu)=0$. Steady solvers (Newton's method, continuation) find such states whether they are stable or not; they say nothing about whether nature would ever show them.
+
+Write $\mathbf{u}=\mathbf{U}+\mathbf{u}'$ with $\mathbf{u}'$ small. Three notions are used.
+\begin{itemize}
+\item \textbf{Lyapunov stable}: solutions that start close stay close for all time.
+\item \textbf{Asymptotically stable}: in addition, $\mathbf{u}'\to 0$ as $t\to\infty$.
+\item \textbf{Orbitally stable} (stable up to symmetry): $\mathbf{u}$ returns to the family of states obtained by applying a symmetry to $\mathbf{U}$, for example a shifted copy of a front. This is the right notion for flames, which can be displaced without cost (Section~6).
+\end{itemize}
+
+\subsection{Linearisation}
+Inserting $\mathbf{U}+\mathbf{u}'$ and keeping first-order terms gives the linearised problem
+\begin{equation}
+\partial_t \mathbf{u}' = \mathcal{L}\,\mathbf{u}', \qquad \mathcal{L}=\mathcal{F}'(\mathbf{U}) ,
+\end{equation}
+where $\mathcal{L}$ is the Jacobian (Fr\'echet derivative) of $\mathcal{F}$ at $\mathbf{U}$. In a discretised model it is literally the Jacobian matrix that Newton's method builds, evaluated at the converged steady state. Evaluating it anywhere else gives the stability of a state that is not the one you computed; we return to this pitfall in Part~III.
+
+\begin{keyidea}
+The \emph{principle of linearised stability}: if every point of the spectrum of $\mathcal{L}$ has $\operatorname{Re}\sigma\le -\gamma<0$, the steady state is asymptotically stable; if some part has $\operatorname{Re}\sigma>0$, it is unstable. When the largest $\operatorname{Re}\sigma$ is exactly zero, linear theory is inconclusive and either a symmetry or nonlinear terms decide.
+\end{keyidea}
+
+\subsection{Worked example: a scalar equation}
+For $\dot x = x(1-x)$ the steady states are $0$ and $1$. The linearisation $\dot x' = (1-2X)x'$ gives $\sigma=1$ at $X=0$ (unstable) and $\sigma=-1$ at $X=1$ (stable). In combustion terms, $X=0$ is the unburnt state that ignites if disturbed and $X=1$ the burning state.
+
+\section{Normal modes and spectra}
+
+Because $\mathcal{L}$ does not depend on time, separable solutions $\mathbf{u}'=e^{\sigma t}\boldsymbol{\phi}$ exist, with
+\begin{equation}
+\sigma\,\mathsf{M}\boldsymbol{\phi} = \mathcal{L}\boldsymbol{\phi} .
+\end{equation}
+This is a \emph{generalised eigenvalue problem}: $\mathsf{M}$ is the ``mass'' operator multiplying time derivatives. For pure evolution equations $\mathsf{M}$ is the identity; when the model also contains algebraic constraints (such as a condition fixing the flame position) $\mathsf{M}$ is singular in those rows, and the constraint removes modes instead of adding them.
+
+\begin{itemize}
+\item A \textbf{real} $\sigma$ means monotone growth or decay.
+\item A \textbf{complex pair} $\sigma=\sigma_r\pm i\omega$ means oscillation with angular frequency $\omega$ (period $2\pi/\omega$) inside an envelope $e^{\sigma_r t}$.
+\item The \textbf{leading eigenvalue} is the one with the largest real part. It decides stability and the late-time behaviour of any disturbance.
+\end{itemize}
+
+\subsection{Point spectrum and essential spectrum}
+On a bounded domain the spectrum consists of isolated eigenvalues. On an unbounded domain there is in addition an \emph{essential} (continuous) spectrum, associated with disturbances that extend to infinity, typically waves in the far field. A flame computed on a truncated domain inherits a \emph{discretised version} of that continuous spectrum: a dense family of eigenvalues whose eigenfunctions live far from the flame and whose positions depend on the domain length and the boundary conditions. We call them \emph{channel modes}. They are real features of the truncated problem, but they say nothing about the flame. Learning to tell them apart from flame modes is the most important practical skill in this subject (Section~5).
+
+\subsection{Sign conventions}
+Texts and codes disagree. COMSOL's eigenvalue solver writes the time dependence as $e^{-\lambda t}$, so its eigenvalues are $\lambda=-\sigma$ and ``stable'' means $\operatorname{Re}\lambda>0$. Before trusting a verdict, confirm the convention with a time-dependent run (Test~T15).
+
+\section{Turning points: how a steady branch loses stability by a real eigenvalue}
+
+The normal form $\dot x=\mu-x^2$ has two steady states $X_\pm=\pm\sqrt{\mu}$ for $\mu>0$ and none for $\mu<0$. Linearising gives $\sigma=-2X$, so the upper branch is stable ($\sigma=-2\sqrt\mu$) and the lower one unstable. At $\mu=0$ the branches merge in a \emph{turning point} (saddle-node, fold) and $\sigma$ passes through zero (Figure~\ref{fig:fold}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\textwidth]{figs/t1_fold.png}
+\caption{Turning point. Left: the two steady branches. Right: their growth rates. The stable branch loses its stability margin as $\sqrt{\mu}$.}\label{fig:fold}
+\end{figure}
+
+\textbf{Combustion meaning.} The response of a flame to a parameter such as the Damk\"ohler number, the strain rate or, in our problem, $\varepsilon$ is the classical S-shaped or C-shaped curve. Extinction is a turning point: the fast-burning branch meets an intermediate branch and both disappear. Near it the leading eigenvalue of the burning branch is real and tends to zero like $\sqrt{\mu_c-\mu}$. Disturbances then decay ever more slowly (\emph{critical slowing down}), which is an excellent diagnostic: a kick near extinction takes a long time to die out. In the paper's problem the steady branch $V(\varepsilon)$ ends near $\varepsilon\approx3.7$--$3.8$, which is why our case \texttt{stab\_eps} sweeps towards it.
+
+\begin{keyidea}
+At a turning point the eigenvalue that crosses zero is real, and the crossing happens exactly where the steady branch folds. So stability changes can be read from the shape of the bifurcation diagram, provided the other eigenvalues are known to be negative.
+\end{keyidea}
+
+\section{Hopf bifurcation: how a branch loses stability by oscillation}
+
+The other generic route is a complex pair crossing the imaginary axis. The normal form is
+\[
+\dot z = (\mu + i\omega_0) z - c|z|^2 z, \qquad z\in\mathbb{C}.
+\]
+The steady state $z=0$ has $\sigma=\mu\pm i\omega_0$. For $\mu>0$ it is unstable and, if $\operatorname{Re}c>0$, a limit cycle of amplitude $\sqrt{\mu/\operatorname{Re}c}$ appears (supercritical Hopf). With $\operatorname{Re}c<0$ the bifurcation is subcritical and the system jumps to a distant state.
+
+\textbf{Combustion meaning.} Premixed flames whose fuel diffuses much more slowly than heat ($Le$ well above~1) can \emph{pulsate}: the flame speed oscillates in time. Section~7 shows the threshold. In a kick test a Hopf instability shows up as a response that keeps oscillating with a growing envelope; just below the threshold it oscillates with a slowly decaying envelope.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\textwidth]{figs/t2_hopf.png}
+\caption{The pulsating instability of a planar premixed flame (near-equidiffusional model of Section~7, $k=0$). Left: growth rate against the reduced Lewis number $l$. Right: the eigenvalue pair in the complex plane, crossing the imaginary axis at $l_c=4(1+\sqrt3)$.}
+\end{figure}
+
+\section{Convection--diffusion: the far field and why it matters}\label{sec:cd}
+
+Away from the reaction zone, each of our equations reduces to
+\begin{equation}
+\partial_t \phi + W\,\partial_x\phi = \varepsilon\nabla^2\phi, \qquad W=V+u(y),
+\end{equation}
+where $W$ is the velocity of the gas \emph{relative to the flame}. Its spectrum controls how fast disturbances left far from the flame disappear.
+
+\subsection{On an infinite line}
+With $\phi=e^{\sigma t+ikx}$ and constant $W$: $\sigma=-ikW-\varepsilon k^2$. The spectrum touches $\sigma=0$ at $k=0$: a long, flat disturbance does not decay in the ordinary sense; it is simply carried away. Such a system is \emph{convectively} stable: at any fixed point the disturbance passes and leaves. Measured in a norm that discounts what has left the domain (an exponentially weighted norm), the essential spectrum moves into the left half plane.
+
+\subsection{On a finite interval}
+Now take $0<x<L$ with $\phi=0$ at both ends. The substitution $\phi=e^{Wx/2\varepsilon}\psi$ removes the convection term:
+\[
+\partial_t\psi=\varepsilon\psi_{xx}-\frac{W^2}{4\varepsilon}\psi,\qquad \psi(0)=\psi(L)=0,
+\]
+so the eigenvalues are real and
+\begin{equation}
+\sigma_n=-\frac{W^2}{4\varepsilon}-\varepsilon\left(\frac{n\pi}{L}\right)^2,\qquad n=1,2,\dots\label{eq:cdbox}
+\end{equation}
+Three lessons follow (Figure~\ref{fig:cd}).
+\begin{enumerate}
+\item \textbf{The truncated domain turns a continuous spectrum into a dense ladder of real eigenvalues.} Doubling $L$ roughly doubles their density. These are channel modes.
+\item \textbf{There is a uniform decay bound} $-\sigma\ge W^2/4\varepsilon$: far-field disturbances decay at least this fast, whatever $L$. Replacing the outlet condition by a zero-gradient one does not break the bound (Question~4).
+\item \textbf{The eigenvalues are real.} An isolated complex eigenvalue whose mode lives in a pure convection--diffusion region is a warning sign: either the reaction region is involved after all, or the discretisation (for example streamline stabilisation) has changed the operator.
+\end{enumerate}
+
+For the paper's flame at $A=0$, $\varepsilon=0.2$: $V=0.6794$ and the bound is $V^2/4\varepsilon=0.577$.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{figs/t4_convdiff.png}
+\caption{Left: spectrum of the convection--diffusion operator with $W=0.6794$, $\varepsilon=0.2$ on an infinite line (grey) and in boxes of length 30 and 90 (dots). Right: the slowest far-field decay rate $\min_y (V+u)^2/4\varepsilon$ in the Poiseuille channel. It vanishes once the near-wall flow reverses, at $A\approx0.68$.}\label{fig:cd}
+\end{figure}
+
+\subsection{Reversed flow: when the bound disappears}
+In the channel $W(y)=V+u(y)$ varies across the width. When the flame is pushed downstream ($V<0$) the gas in the slow layers next to the walls moves the \emph{other} way relative to the flame, and somewhere $W(y)=0$. On that line there is no convection at all, and disturbances can only diffuse away, along the full channel length. The bound collapses to zero and slow modes with rates of order $\varepsilon/L^2$, or (as we found for this problem) of order $|V|/L_c$ with a relaxation length $L_c$ of hundreds of units, appear. In our runs this happens for $A>0.68$. It explains why the eigenvalues found at $A=5$ and $A=10$ are so slow (Part~III).
+
+\section{Travelling fronts and the translation mode}\label{sec:trans}
+
+\subsection{Why a zero eigenvalue must exist}
+Consider any front $U(\xi)$, $\xi=x-ct$, of a reaction--diffusion equation $\partial_t u = u_{xx} + f(u)$. In the moving frame $\partial_t u + (-c)\partial_\xi u = u_{\xi\xi}+f(u)$ and $U$ satisfies $U''+cU'+f(U)=0$. Differentiating this with respect to $\xi$,
+\[
+(U')''+c(U')'+f'(U)\,U'=0\quad\Longleftrightarrow\quad \mathcal{L}U'=0 .
+\]
+So $U'$ is an eigenfunction with $\sigma=0$. Its meaning is simple: $U(\xi+\delta)\approx U+\delta U'$ is the same front shifted by $\delta$, and a shifted front is still a solution. The same argument applies in two dimensions to our triple flame, with $\partial_x$ of the steady fields $(\Theta,Y_F,Y_O)$, provided the flame speed is held fixed and the boundary conditions do not depend on $x$.
+
+\begin{keyidea}
+The translation mode is the most valuable check of a stability computation. It is known exactly ($\boldsymbol\phi=\partial_x\mathbf{U}$, $\sigma=0$), it lives on the flame, and it only appears if the operator really is the linearisation about the computed steady flame. Missing it means the eigenvalue problem is not the one you think.
+\end{keyidea}
+
+\subsection{Fixed speed versus free speed}
+There are two equivalent ways to set up the linear problem.
+\begin{itemize}
+\item \textbf{Speed held fixed} ($V'=0$). The translation mode is present with $\sigma=0$. Stability means: all other eigenvalues have $\operatorname{Re}\sigma<0$ (orbital stability).
+\item \textbf{Speed free, position pinned.} $V$ is an unknown and the condition $\theta(0,y^*)=\tfrac12$ is kept. Linearised: $\theta'(0,y^*)=0$ together with an extra term $V'\,\partial_x\mathbf{U}$. The constraint forbids shifts, so the translation mode is removed; the other eigenvalues are unchanged. The mass matrix is singular in the constraint row, so the problem is a generalised eigenproblem.
+\end{itemize}
+The two must give the same non-zero spectrum. Comparing them is an independent check (Test~T7).
+
+\subsection{When the symmetry is only approximate}
+On a truncated domain with a fixed inlet state, shifting the flame changes its distance to the inlet. If disturbances are convected away from the inlet quickly, this matters only through terms like $e^{-WL/\varepsilon}$; at $A=0$ in our problem $V x_L/\varepsilon\approx 100$, so the translation eigenvalue should be zero to many digits. If the near-wall flow is reversed (Section~5), the flame position is felt at the inlet through the slow layers, and the translation mode becomes a slowly decaying real mode. Its rate should then shrink as the domain grows; Test~T8 checks exactly this.
+
+\section{Diffusive--thermal instabilities of premixed flames}\label{sec:dt}
+
+Our model is \emph{thermo-diffusive}: density, and therefore the flow, is not affected by heat release. This removes the hydrodynamic (Darrieus--Landau) instability and leaves the instabilities caused by the competition between heat diffusion and reactant diffusion.
+
+\subsection{Equal diffusivities ($Le=1$) give no instability}
+When the Lewis numbers are one, $H=\theta+Y$ (for a single deficient reactant) satisfies a reaction-free equation $\partial_t H + W\partial_x H = \varepsilon\nabla^2 H$ with fixed boundary values, so $H$ relaxes to its steady value at the far-field rates of Section~5. The flame then obeys a single reaction--diffusion--convection equation for $\theta$, whose fronts are stable in the usual sense. For a planar premixed flame in the near-equidiffusional limit this gives $\sigma=-k^2$ (in flame units): all wrinkles decay. This is the theoretical reason to expect the paper's $Le=1$ flames to be stable, which is our first prediction.
+
+\subsection{The near-equidiffusional dispersion relation}
+For large $\beta$ with $Le-1=O(1/\beta)$, the deviation is measured by the reduced Lewis number $l=\beta(Le-1)$. Linearising about the planar flame (lengths in flame thicknesses, times in flame transit times), a wrinkle $e^{\sigma t+iky}$ has
+\begin{equation}
+2\Gamma^2(\Gamma-1)+l\,(\Gamma-1-2\sigma)=0,\qquad \Gamma=\sqrt{1+4\sigma+4k^2},\ \operatorname{Re}\Gamma>0.\label{eq:nef}
+\end{equation}
+\begin{itemize}
+\item $l=0$: $\Gamma=1$, so $\sigma=-k^2$.
+\item $l<-2$ ($Le<1$): a band of wavenumbers near $k=0$ grows with real $\sigma$: the \textbf{cellular} instability.
+\item $l>l_c$ ($Le>1$): a complex pair crosses: the \textbf{pulsating} instability. For planar disturbances ($k=0$), $l_c=4(1+\sqrt3)\approx10.93$ exactly (Question~8). Allowing wrinkles, we find numerically from~\eqref{eq:nef} that onset first occurs at $l\approx10.67$ with $k\approx0.2$ and frequency $\omega\approx0.78$.
+\end{itemize}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.66\textwidth]{figs/t3_dispersion.png}
+\caption{Largest growth rate from~\eqref{eq:nef} for four reduced Lewis numbers. $l=10$ is the value for $Le=2$, $\beta=10$, our exploratory case: just inside the stable range.}\label{fig:nef}
+\end{figure}
+
+\textbf{Consequence for our study.} With $Le=2$ and $\beta=10$, $l=10$, just below onset for a planar flame. Edge and triple flames, and flames near extinction, are generally less stable than planar ones, so the $Le=2$ triple flame near its extinction limit is a natural place to look for pulsations. This is case \texttt{stab\_Le2\_eps}. With $Le=0.8$, $l=-2$ sits exactly at the cellular threshold.
+
+\section{Edge flames and triple flames}
+A triple flame is an edge flame: a premixed front of finite extent, bending into two premixed wings, with a diffusion flame trailing behind it. Its propagation speed relative to the gas, $U=V+u(y^*)$, can be larger or smaller than the planar speed $S_L$ and can even become negative near extinction (retreating edges, ``failure waves''). Three facts from the edge-flame literature frame what to look for.
+\begin{enumerate}
+\item With $Le=1$ edge flames are generally stable wherever they exist; stability is lost at turning points of the speed curve.
+\item With $Le$ sufficiently above one, edge flames can oscillate, most readily near extinction, where the stable branch ends.
+\item With $Le$ sufficiently below one, the edge can break into cells or flame tubes.
+\end{enumerate}
+Our model adds two ingredients not covered by these classical results: a shear flow that changes sign relative to the flame near the walls, and walls that hold the frozen composition. Part~II is about their consequences.
+
+\section{Beyond eigenvalues: transient growth, pseudospectra, nonlinearity}
+
+\subsection{Non-normality and transient growth}
+Eigenvalues give the long-time behaviour. When the eigenvectors are far from orthogonal (the operator is \emph{non-normal}), a disturbance can grow by a large factor before it decays, even if every eigenvalue is negative. The two-variable example
+\[
+\dot{\mathbf{x}}=\begin{pmatrix}-1 & c\\ 0 & -2\end{pmatrix}\mathbf{x},\qquad \mathbf{x}(0)=(0,1)
+\]
+has eigenvalues $-1$ and $-2$, but $x_1(t)=c\,(e^{-t}-e^{-2t})$ peaks at $c/4$ at $t=\ln2$: an amplification of $c/4$ (Figure~\ref{fig:tg}). Convection--dominated operators such as ours are strongly non-normal. A kick test that first grows and then decays is therefore not a sign of instability; we report this \emph{transient amplification} separately (Test~T11). The \emph{pseudospectrum}, the set of $z$ where $\|(\mathcal{L}-z)^{-1}\|$ is large, quantifies how much a non-normal operator can amplify.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.62\textwidth]{figs/t5_transient.png}
+\caption{Transient growth in a stable but non-normal system.}\label{fig:tg}
+\end{figure}
+
+\subsection{Nonlinear stability}
+Linear stability says that small enough disturbances decay. How small is ``small enough'' is a separate question: a large kick can extinguish a flame that is linearly stable, or ignite another state. Repeating a kick test at several amplitudes (Test~T18) probes the size of the basin of attraction.
+
+\subsection{Convective and absolute instability}
+In flows, a disturbance can grow while being carried away (convective instability) or grow in place (absolute instability). Only the latter changes what a fixed observer sees in the long run. For a flame held at a fixed position by a controller or by the pinning condition, the relevant notion is absolute instability of the global mode, which is what the eigenvalue problem on the finite domain measures, provided the domain is long enough (Test~T8).
+
+%======================================================================
+\part{The triple flame in a Poiseuille channel}
+%======================================================================
+
+\section{The model}
+In a frame attached to the flame, which moves at speed $-V$ in the laboratory frame, the paper's thermo-diffusive model with a time derivative restored reads
+\begin{align}
+\partial_t\theta + (V+u)\,\partial_x\theta &= \varepsilon\nabla^2\theta + \omega/\varepsilon,\\
+\partial_t Y_F + (V+u)\,\partial_x Y_F &= \tfrac{\varepsilon}{Le_F}\nabla^2 Y_F - \omega/\varepsilon,\\
+\partial_t Y_O + (V+u)\,\partial_x Y_O &= \tfrac{\varepsilon}{Le_O}\nabla^2 Y_O - \omega/\varepsilon,
+\end{align}
+with
+\[
+\omega=\frac{\beta^3}{4Le_F Le_O}\,Y_F Y_O \exp\!\left(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\right),\qquad u(y)=A\left[1-\left(\frac{1-S}{1+S}+\frac{y}{\beta}\right)^2\right].
+\]
+The porous walls at $y=2\beta S/(1+S)$ and $y=-2\beta/(1+S)$ and the inlet $x=-x_L$ carry the frozen state ($\theta=0$, linear mixture-fraction profiles); the outlet $x=x_R$ has zero normal gradients. The speed $V$ is an unknown, fixed by $\theta(0,y^*)=\tfrac12$ at the stoichiometric point. The paper uses $\alpha=0.85$, $\beta=10$, $S=1$, $Le_F=Le_O=1$ unless stated, and our domain is $-30<x<60$.
+
+\section{The linearised problem}
+Write $(\theta,Y_F,Y_O,V)=(\Theta,\mathcal{Y}_F,\mathcal{Y}_O,V_0)+(\theta',Y_F',Y_O',V')$. The perturbation equations are
+\begin{align*}
+\partial_t\theta' + (V_0+u)\,\partial_x\theta' + V'\,\partial_x\Theta &= \varepsilon\nabla^2\theta' + (\omega_\theta\theta'+\omega_F Y_F'+\omega_O Y_O')/\varepsilon,
+\end{align*}
+and similarly for $Y_F'$, $Y_O'$, where $\omega_\theta,\omega_F,\omega_O$ are the partial derivatives of $\omega$ at the steady state. The perturbations vanish on the inlet and walls and have zero gradient at the outlet. Either $V'=0$ (speed fixed) or $\theta'(0,y^*)=0$ (position fixed), as in Section~6.
+
+\subsection{What the spectrum should look like}
+\begin{center}
+\begin{tabular}{p{3.4cm}p{5.6cm}p{5.2cm}}
+\toprule
+Family & Expected position & How to recognise it\\
+\midrule
+Translation mode & $\sigma=0$ if $V'=0$; absent if position fixed & mode $\approx\partial_x\Theta$, concentrated on the flame\\
+Flame modes ($Le=1$) & $\operatorname{Re}\sigma<0$, order one in flame units & large near the leading edge and wings\\
+Fresh-side channel modes & $\sigma\le -\min_y W^2/4\varepsilon$, real, dense & small at the flame, large upstream\\
+Trailing-flame modes & damped, possibly complex & along the trailing diffusion flame\\
+Reversed-layer modes ($A>0.68$) & slow, real, rates $\sim |V|/L_c$ & in the layer where $V+u\approx0$, along the channel\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Solving it in COMSOL}
+\begin{enumerate}
+\item \textbf{Equations.} Coefficient Form PDE with $d_a=1$ (time-derivative coefficient), convection $\beta=(V+u,0)$, diffusion $c=\operatorname{diag}(\varepsilon,\varepsilon/Le_F,\varepsilon/Le_O)$ and source $\pm\omega/\varepsilon$. $V$ is a Global Equation.
+\item \textbf{One equation for $V$ that serves three studies.} The global equation is $(1-m)\,[\tau_V\dot V-(\theta_{\rm pin}-\tfrac12)-\tau_D\dot\theta_{\rm pin}]+m\,V=0$ with a switch $m$. In time-dependent runs ($m=0$) it is a proportional--integral controller that steers $V$ until the front sits at the pin; in stationary runs it reduces to the pinning condition; in the eigenvalue study ($m=1$) its linearisation is $V'=0$, so the speed is held fixed.
+\item \textbf{Eigenvalue study.} COMSOL linearises the model and solves $-\lambda d_a\mathbf{u}'=\dots$, i.e.\ $e^{-\lambda t}$, for the eigenvalues nearest a chosen shift. We request 30 eigenvalues near $\lambda=0$ (later $0.05$, to avoid a singular factorisation at the translation mode).
+\item \textbf{Linearisation point.} The Jacobian must be evaluated at the converged steady flame for the same parameter values. In COMSOL~5.4 this is controlled by the initial values of the eigenvalue solver (the ``Dependent Variables'' node) rather than by a dedicated linearisation-point setting; the dedicated settings of newer versions are rejected as unknown. This is the prime suspect in our failed translation-mode check (Part~III).
+\item \textbf{Classifying modes.} For each eigenvector we export its size at the leading edge divided by its maximum. Values near one mean a flame mode; values like $10^{-8}$ mean a channel mode.
+\end{enumerate}
+
+\subsection{The time-domain alternative: the kick test}
+A time-dependent run starts from the steady flame, adds a short heat pulse ahead of the leading edge, and follows the evolution. It needs no linearisation and no eigenvalue solver, so it checks both. Its pitfalls:
+\begin{itemize}
+\item the late-time decay rate is the leading eigenvalue only if the run lasts several times $1/|\sigma|$; for $\sigma=-0.0064$ that is several hundred time units;
+\item if $V$ is steered by the controller, the controller's own dynamics are part of the response; holding $V$ fixed instead (Test~T6) isolates the flame;
+\item the kick also shifts the flame; the shift dominates $\theta-\Theta$ unless it is removed by aligning each snapshot with the steady flame (Test~T11).
+\end{itemize}
+
+%======================================================================
+\part{Catalogue of tests, and what our runs showed}
+%======================================================================
+
+Each test lists its purpose, what a pass looks like and its status on 19 December 2026. Cases named in \texttt{typewriter} are cases of \texttt{run\_paper.ps1}.
+
+\begin{testcard}
+\textbf{T1. Eigenvalue test.} Purpose: leading eigenvalues of the linearised problem at each point. Pass: a converged set of 30 eigenvalues with a clear leading one. Status: done for \texttt{stab\_A} ($A=-5,0,5,10$) and \texttt{stab\_check}. Leading $\sigma=-0.357,-0.283,-0.0099,-0.0064$. All negative.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T2. Translation-mode check.} Purpose: confirm the operator is the linearisation about the computed flame (Section~6). Pass: one eigenvalue with $|\lambda|<0.05$ whose mode is $\partial_x\Theta$. Status: \textbf{failed} at every point. At $A\le0$ none of the 30 eigenvalues is near zero, and none of their modes sits on the flame.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T3. Shifted search} (\texttt{stab\_check}). Purpose: rule out that the zero eigenvalue was missed because the search started exactly at a singular point. Pass: translation mode appears. Status: \textbf{no change}. $A=10$ reproduced the earlier eigenvalues to four digits, so the eigenvalue solver is deterministic and the search is not the problem.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T4. Mode localisation.} Purpose: separate flame modes from channel modes. Pass: flame modes have size at the leading edge comparable to their maximum. Status: at $A\le0$ all 30 modes have relative size $10^{-8}$--$10^{-10}$ at the flame; at $A=5,10$, 28 of 30 are on the flame.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T5. Kick test with the speed controller.} Purpose: an independent, linearisation-free decay rate. Pass: sign agrees with T1; rate agrees within the run's resolution. Status: done. Late decay $\sigma=-0.611$ ($A=0$), $-0.088$ ($A=5$), $-0.227$ ($A=10$). Signs agree; sizes do not, and the runs (to $t=30$) are too short for rates like $0.006$.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T6. Kick test with $V$ fixed} (proposed, \texttt{stab\_diag}). Purpose: remove the controller, run long enough ($t=200$ at $A=10$) and watch whether the flame position drifts (free translation) or returns (broken translation). Status: proposed.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T7. Swap the linearisation point} (proposed, \texttt{stab\_diag}). Purpose: compute the spectrum about the steady flame and, deliberately, about the start-up guess. Pass: the spectra differ. If they are identical, COMSOL is ignoring the steady solution, which would explain T2. Also compare speed-fixed and position-fixed formulations (Section~6). Status: proposed.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T8. Domain length} (\texttt{stab\_dom\_A10}). Purpose: test whether the slow modes at large $A$ are broken translation modes of the reversed-flow channel. Prediction: rate of order $|V|/L_c\approx0.014$ at $A=10$ (observed $0.0064$, same order), shrinking roughly by half when $x_L$ doubles from 30 to 60. Status: running.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T9. Mesh.} Purpose: show that flame-mode eigenvalues do not depend on the mesh. Pass: change below a few per cent between meshes. Status: only the coarse smoke test so far; to be done with \texttt{stab\_diag}.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T10. Smoke test} (\texttt{stab\_smoke}). Purpose: exercise every feature on a coarse mesh in minutes before a long run. Status: passed (3 minutes), apart from two known COMSOL~5.4 warnings.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T11. Replay: shape versus shift.} Purpose: show how a kicked flame recovers. The best-fit shift $d(t)$ minimising $\sum(\theta-\Theta(x-d))^2$ is removed before plotting. Reported: peak disturbance, transient amplification (peak over the value when the kick ends), late decay rate, largest shift. Status: works; smoke test showed the raw disturbance at $t=3$ was mostly shift.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T12. Approach to extinction} (\texttt{stab\_eps}). Prediction: leading $\sigma$ real and rising towards zero as $\varepsilon\to3.7$ (Section~3). Status: not started.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T13. Pulsating instability for $Le=2$} (\texttt{stab\_Le2\_eps}). Prediction: possibly a complex pair crossing near extinction (Section~7). Status: not started.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T14. Asymmetric mixture} (\texttt{stab\_S2}, $S=2$). Prediction: stable, as for $S=1$. Status: not started.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T15. Sign convention.} Purpose: confirm $\sigma=-\lambda$. Pass: kick and eigenvalue tests agree in sign. Status: agree at all points with both results.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T16. Far-field bound.} Purpose: check that channel modes respect $-\sigma\ge\min_y W^2/4\varepsilon$ (0.577 at $A=0$) and are real. Status: \textbf{violated} at $A=0$: modes away from the flame decay at 0.28--0.36 with non-zero frequencies. Either they are trailing-diffusion-flame modes, or numerical, or the operator is not what we think (see T7).
+\end{testcard}
+
+\begin{testcard}
+\textbf{T17. Pseudospectra / optimal transient growth.} Purpose: quantify non-normal amplification. Status: idea; the kick amplification of T11 is a crude version.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T18. Kick amplitude and location.} Purpose: nonlinear stability; whether the response depends on where the flame is disturbed (leading edge, wings, trailing flame). Status: idea.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T19. Animated eigenmodes.} Purpose: visualise $\operatorname{Re}(\boldsymbol\phi e^{\sigma t})$ to see what each mode does. Status: idea.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T20. Stability map.} Purpose: leading $\sigma$ over the $(A,\varepsilon)$ plane. Status: after T2 is resolved.
+\end{testcard}
+
+\begin{testcard}
+\textbf{T21. Residual of the translation mode.} Purpose: a direct check of the Jacobian without the eigenvalue solver: evaluate $\|\mathcal{L}\,\partial_x\Theta\|/\|\partial_x\Theta\|$, which must be small. Status: idea; it is the most direct test of the linearisation point.
+\end{testcard}
+
+\section*{Results so far}
+\begin{figure}[h]\centering
+\includegraphics[width=0.66\textwidth]{figs/t6_results.png}
+\caption{Decay rates from the eigenvalue and kick tests in \texttt{stab\_A}.}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+Point & $\sigma$ eigen & $\sigma$ kick & flame modes & comment\\
+\midrule
+$A=-5$ & $-0.357$ & -- & 0 of 30 & kick free evolution not saved\\
+$A=0$ & $-0.283$ & $-0.611$ & 0 of 30 & no translation mode\\
+$A=5$ & $-0.0099$ & $-0.088$ & 28 of 30 & reversed near-wall flow\\
+$A=10$ & $-0.0064$ & $-0.227$ & 28 of 30 & same in \texttt{stab\_check}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Honest reading.} No test has shown growth anywhere. The kick tests are the more reliable evidence for now: they say ``stable'' at $A=0,5,10$, and at $A=0$ the late decay ($0.61$) matches the far-field bound ($0.58$). The eigenvalue test is not yet trustworthy because it fails its own check (T2) and breaks the far-field bound (T16). At $A\ge5$ the slow flame-attached modes are plausibly broken translation modes of the reversed-flow channel, which T8 will test. The next step is T6/T7 (\texttt{stab\_diag}).
+
+%======================================================================
+\part{Examination, with worked solutions}
+%======================================================================
+
+\begin{exercise}
+Find the steady states of $\dot x = x(1-x)(x-a)$ with $0<a<1$ and their stability. What does $a$ represent in a combustion model?
+\end{exercise}
+\begin{solution}
+$X=0,a,1$. $f'(x)=(1-x)(x-a)-x(x-a)+x(1-x)$, so $f'(0)=-a<0$, $f'(a)=a(1-a)>0$, $f'(1)=-(1-a)<0$. Zero and one are stable, $a$ unstable: $a$ is an ignition threshold separating the basins of the unburnt and burnt states, the simplest example of a finite basin of attraction (Test~T18).
+\end{solution}
+
+\begin{exercise}
+For $\dot x=\mu-x^2$ show that the decay time of the stable branch diverges at the fold, and state how a kick test would reveal an approaching extinction.
+\end{exercise}
+\begin{solution}
+$\sigma=-2\sqrt\mu$, so the decay time $1/|\sigma|=1/(2\sqrt\mu)\to\infty$ as $\mu\to0$. Kicks take ever longer to decay and the late decay rate shrinks like the square root of the distance to extinction (critical slowing down).
+\end{solution}
+
+\begin{exercise}
+COMSOL reports $\lambda=0.2832-0.0407i$. Give $\sigma$, the angular frequency, the period and the verdict. Would the oscillation be visible in a kick test?
+\end{exercise}
+\begin{solution}
+$\sigma=-\lambda=-0.2832+0.0407i$: decaying, $\omega=0.0407$, period $2\pi/0.0407\approx154$. The amplitude falls by $e$ every $3.5$ time units, i.e.\ by $e^{-44}$ within one period, so no oscillation would be visible.
+\end{solution}
+
+\begin{exercise}
+Show that the bound $-\sigma\ge W^2/4\varepsilon$ also holds with $\phi=0$ at $x=0$ and $\phi_x=0$ at $x=L$.
+\end{exercise}
+\begin{solution}
+With $\phi=e^{Wx/2\varepsilon}\psi$, $\phi_x=0$ becomes $\psi_x+\frac{W}{2\varepsilon}\psi=0$ at $x=L$. Multiply $\sigma\psi=\varepsilon\psi_{xx}-\frac{W^2}{4\varepsilon}\psi$ by $\psi$ and integrate: $\sigma\!\int\!\psi^2=-\varepsilon\!\int\!\psi_x^2-\frac{W}{2}\psi(L)^2-\frac{W^2}{4\varepsilon}\!\int\!\psi^2$. For $W>0$ the boundary term is negative, so $\sigma\le-W^2/4\varepsilon$. (The problem is self-adjoint after the substitution, so $\sigma$ is real.)
+\end{solution}
+
+\begin{exercise}
+Compute the far-field bound at $A=0$, $\varepsilon=0.2$, $V=0.6794$, and say what you conclude from leading eigenvalues $-0.28$ to $-0.36$ whose modes are $10^{-8}$ of their maximum at the flame and have non-zero frequencies.
+\end{exercise}
+\begin{solution}
+$V^2/4\varepsilon=0.577$. Modes that decay more slowly than this, away from the flame, and oscillate cannot be fresh-gas convection--diffusion modes (those are real and decay at least at 0.577). They must involve the reaction zone of the trailing flame, be numerical (mesh, stabilisation), or come from a linearisation about the wrong state. Plotting the modes and Test~T7 discriminate.
+\end{solution}
+
+\begin{exercise}
+For $u_t=u_{xx}+f(u)$ with a front $U(x-ct)$, prove that $U'$ is an eigenfunction with eigenvalue zero. What happens to it if $c$ is an unknown fixed by $u(0)=\tfrac12$?
+\end{exercise}
+\begin{solution}
+Differentiate $U''+cU'+f(U)=0$ to get $\mathcal{L}U'=0$ with $\mathcal{L}=\partial_\xi^2+c\partial_\xi+f'(U)$. With $c$ free and $u(0)=\tfrac12$ imposed, perturbations satisfy $u'(0)=0$ and an extra term $c'U'$ appears; $U'(0)\ne0$, so $U'$ is no longer admissible and the zero eigenvalue disappears, leaving the other eigenvalues unchanged.
+\end{solution}
+
+\begin{exercise}
+With $Le=1$, show that $H=\theta+Y_F$ obeys a reaction-free equation in our model, and explain why this rules out diffusive--thermal instability.
+\end{exercise}
+\begin{solution}
+Adding the $\theta$ and $Y_F$ equations with $Le_F=1$ cancels $\pm\omega/\varepsilon$: $\partial_t H+W\partial_xH=\varepsilon\nabla^2H$, with fixed boundary values. $H$ relaxes to its steady profile at far-field rates, after which $\theta$ obeys a scalar reaction--diffusion--convection equation, for which steady fronts are stable apart from the translation mode. The cellular and pulsating mechanisms both need heat and reactant to diffuse at different rates.
+\end{solution}
+
+\begin{exercise}
+From~\eqref{eq:nef} with $k=0$, derive $l_c=4(1+\sqrt3)$ and the frequency at onset.
+\end{exercise}
+\begin{solution}
+With $k=0$, $\sigma=(\Gamma^2-1)/4$, and~\eqref{eq:nef} becomes $(\Gamma-1)\,[2\Gamma^2-\tfrac{l}{2}(\Gamma-1)]=0$. $\Gamma=1$ is the translation mode. Otherwise $4\Gamma^2-l\Gamma+l=0$, $\Gamma=\big(l\pm i\sqrt{16l-l^2}\big)/8$ for $l<16$. Then $\operatorname{Re}\sigma=\frac{(\operatorname{Re}\Gamma)^2-(\operatorname{Im}\Gamma)^2-1}{4}=\frac{2l^2-16l-64}{256}$, zero when $l^2-8l-32=0$: $l_c=4+4\sqrt3$. There $\operatorname{Im}\sigma=\operatorname{Re}\Gamma\operatorname{Im}\Gamma/2=l\sqrt{16l-l^2}/128\approx0.64$.
+\end{solution}
+
+\begin{exercise}
+Compute $l$ for ($Le=2$, $\beta=10$) and ($Le=0.8$, $\beta=10$) and classify planar flames.
+\end{exercise}
+\begin{solution}
+$l=10$: below the pulsating onset ($10.67$ for wrinkles, $10.93$ planar), so stable but close. $l=-2$: exactly at the cellular threshold, marginal.
+\end{solution}
+
+\begin{exercise}
+A kick test gives $\|\theta-\Theta\|=10^{-2}$ at $t=10$ and $10^{-3}$ at $t=40$. Estimate $\sigma$. How long must the run be to measure $\sigma=-0.0064$ through one decade of decay?
+\end{exercise}
+\begin{solution}
+$\sigma=\ln(10^{-3}/10^{-2})/30=-0.077$. One decade at $\sigma=-0.0064$ takes $\ln10/0.0064\approx360$ time units, so the 30-unit runs could not resolve it.
+\end{solution}
+
+\begin{exercise}
+At $A=10$, $V=-8.83$ and the relaxation length of the reversed near-wall stream is $L_c\approx636$. Estimate the rate of the slow modes and predict the effect of doubling $x_L$.
+\end{exercise}
+\begin{solution}
+$|V|/L_c\approx0.014$, the same order as the computed $0.0064$. If the mode is the translation mode made slightly damped by the finite domain, its rate scales with the inverse domain length over which the reversed layer communicates with the inlet, so doubling $x_L$ should roughly halve it (to about $0.003$). If it does not change, the mode belongs to the flame itself.
+\end{solution}
+
+\begin{exercise}
+For $\dot{\mathbf{x}}=\begin{pmatrix}-1&c\\0&-2\end{pmatrix}\mathbf{x}$, $\mathbf{x}(0)=(0,1)$, find the maximum of $x_1$. Why does this matter for interpreting kick tests?
+\end{exercise}
+\begin{solution}
+$x_2=e^{-2t}$, $x_1=c(e^{-t}-e^{-2t})$, maximal at $t=\ln2$ where $x_1=c/4$. A stable system can amplify a disturbance by a large factor before it decays; a growing kick response is not by itself evidence of instability. The late slope is.
+\end{solution}
+
+\begin{exercise}
+(Diagnosis.) An eigenvalue computation of a travelling flame returns 30 eigenvalues, all stable, none near zero, all localised away from the flame. List the possible causes in order of likelihood and the cheapest test for each.
+\end{exercise}
+\begin{solution}
+(i) Wrong linearisation point: swap the linearisation point and compare spectra (T7), or compute $\|\mathcal{L}\,\partial_x\Theta\|$ (T21). (ii) The speed is not actually fixed, or the position is fixed by mistake, so the translation mode is removed: check the global equation in the eigenvalue study, and compare both formulations. (iii) Shift and count: too few eigenvalues near a poorly chosen shift: increase the count, move the shift (T3). (iv) Symmetry genuinely broken by the domain: lengthen the domain (T8). (v) Mesh too coarse near the flame: refine (T9).
+\end{solution}
+
+\begin{exercise}
+Why does a domain-length test answer a physical question here and not only a numerical one?
+\end{exercise}
+\begin{solution}
+With reversed near-wall flow, the flame communicates with the inlet through slow layers that need hundreds of units to relax. Quantities set by that communication (the steady speed $V$, and slow modes) depend on the channel length physically: they describe a finite channel. Reporting them requires stating the length; an infinite-channel limit may not be reachable at practical lengths.
+\end{solution}
+
+%======================================================================
+\appendix
+\section{Glossary}
+\begin{description}
+\item[Growth rate $\sigma$] Real part of the exponent of a normal mode; positive means growth.
+\item[Leading eigenvalue] Eigenvalue with the largest real part.
+\item[Channel mode] Eigenvalue of the truncated far field; depends on domain length, not on the flame.
+\item[Flame mode] Eigenvector concentrated on the reaction zone.
+\item[Translation mode] $\partial_x\Theta$ with $\sigma=0$ when $V$ is held fixed.
+\item[Turning point] Fold of a steady branch; a real eigenvalue crosses zero.
+\item[Hopf bifurcation] A complex pair crosses the imaginary axis; oscillations appear.
+\item[Reduced Lewis number] $l=\beta(Le-1)$.
+\item[Non-normal] Operator with non-orthogonal eigenvectors; allows transient growth.
+\item[Kick test] Time-dependent run from the steady state with a short local disturbance.
+\end{description}
+
+\section{Checklist for an eigenvalue computation in COMSOL}
+\begin{enumerate}
+\item Converge the steady solution; record $V$ and $\theta(0,y^*)$.
+\item In the eigenvalue step, take the initial values (COMSOL~5.4) or linearisation point (newer versions) from that solution and solution number.
+\item Decide: speed fixed (expect $\lambda\approx0$) or position fixed (expect none).
+\item Choose a shift near the expected leading eigenvalue and ask for enough eigenvalues (30 or more).
+\item Check the translation mode, the far-field bound, mode localisation and mesh independence.
+\item Confirm the sign with a kick test.
+\end{enumerate}
+
+\section*{References}
+\begin{enumerate}
+\item S.~H. Al-Malki and J.~Daou, Triple-flame propagation against a Poiseuille flow in a channel with porous walls, \emph{Combust. Theory Model.} 17 (2013) 983--1002.
+\item J.~Daou and M.~Matalon, Flame propagation in Poiseuille flow under adiabatic conditions, \emph{Combust. Flame} 124 (2001) 337--349.
+\item G.~I. Sivashinsky, Diffusional-thermal theory of cellular flames, \emph{Combust. Sci. Technol.} 15 (1977) 137--145.
+\item B.~J. Matkowsky and G.~I. Sivashinsky, An asymptotic derivation of two models in flame theory associated with the constant density approximation, \emph{SIAM J. Appl. Math.} 37 (1979) 686--699.
+\item J.~D. Buckmaster and G.~S.~S. Ludford, \emph{Theory of Laminar Flames}, Cambridge University Press, 1982.
+\item J.~Buckmaster, Edge-flames, \emph{Prog. Energy Combust. Sci.} 28 (2002) 435--475.
+\item M.~Matalon, Intrinsic flame instabilities in premixed and nonpremixed combustion, \emph{Annu. Rev. Fluid Mech.} 39 (2007) 163--191.
+\item B.~Sandstede, Stability of travelling waves, in \emph{Handbook of Dynamical Systems}, vol.~2, Elsevier, 2002, 983--1055.
+\item T.~Kapitula and K.~Promislow, \emph{Spectral and Dynamical Stability of Nonlinear Waves}, Springer, 2013.
+\item L.~N. Trefethen and M.~Embree, \emph{Spectra and Pseudospectra}, Princeton University Press, 2005.
+\item P.~Huerre and P.~A. Monkewitz, Local and global instabilities in spatially developing flows, \emph{Annu. Rev. Fluid Mech.} 22 (1990) 473--537.
+\end{enumerate}
+
+\end{document}

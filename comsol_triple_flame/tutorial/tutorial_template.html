@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stability of steady flames: a tutorial</title>
+<meta name="claude:search" content="A self-contained tutorial on the stability of steady flames, from linearisation and normal modes to turning points, Hopf bifurcations, convection-diffusion spectra, translation modes, diffusive-thermal instabilities, transient growth and COMSOL eigenvalue studies, applied to a triple flame in a Poiseuille channel. Includes a catalogue of stability tests with their current status, interactive dispersion-relation and transient-growth demos, and an examination with worked solutions. A textbook chapter and study guide in one page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111,#e9ecf5);--mut:light-dark(#555,#9aa3b8);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#d9def0,#252d4a);--cob:#1240e0;--acc:light-dark(#1240e0,#8aa4ff);--bad:light-dark(#c4161c,#ff6b6b);--ok:light-dark(#0b7a3b,#4cd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.15}
+html{scroll-padding-top:20px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{background:var(--cob);color:#fff;padding:26px 0 28px}
+header .kick{font-size:14px;opacity:.85;margin:0 0 8px}
+header .kick a{color:#fff}
+header h1{font-size:clamp(30px,5.4vw,48px);margin:0;max-width:20ch}
+header .sub{font-size:18px;opacity:.92;margin:12px 0 0;max-width:62ch}
+header .dl{margin-top:16px;font-size:15px;opacity:.95}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px}
+@media(min-width:1000px){.grid{grid-template-columns:250px minmax(0,1fr)}nav.toc{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+nav.toc{font-size:14px;padding:18px 0}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc li.l1{margin-top:12px;font-weight:600}
+nav.toc li.l2{padding-left:10px}
+nav.toc a{color:var(--acc);text-decoration:none;display:block;padding:3px 0}
+@media(max-width:999px){nav.toc{border-bottom:1px solid var(--line)}nav.toc details summary{font-weight:600;cursor:pointer;min-height:44px;padding-top:10px}}
+main{padding-bottom:40px}
+.abstract{background:var(--zone);padding:14px 16px;border-radius:8px;margin:22px 0 4px}
+.abstract p{margin:0}
+main h1{font-size:clamp(26px,4vw,36px);margin:46px 0 4px;padding-top:18px;border-top:3px solid var(--cob)}
+main h1 .pn{display:block;font-size:15px;color:var(--acc);margin-bottom:4px}
+main h2{font-size:clamp(21px,3vw,26px);margin:34px 0 8px}
+main h3{font-size:18px;margin:24px 0 6px}
+.sn{color:var(--acc);margin-right:.5em}
+main p,main li{max-width:74ch}
+.math.display{display:block;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+figure{margin:18px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;max-width:860px}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:10px 12px;font-size:14px;color:#2a2f3a;background:#eef2ff;line-height:1.5}
+table{border-collapse:collapse;font-size:15px;margin:10px 0;width:100%;max-width:860px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+div.center{overflow-x:auto}
+.keyidea{border-left:4px solid var(--cob);background:var(--zone);padding:10px 14px;margin:16px 0;border-radius:0 8px 8px 0}
+.keyidea .kh,.qh,.dh{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0 0 4px;color:var(--acc)}
+.testcard{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;max-width:860px}
+.testcard p{margin:0}
+.exercise{border-top:1px solid var(--line);padding-top:12px;margin-top:22px}
+details.solution{background:var(--zone);border-radius:8px;padding:2px 14px;margin:8px 0 4px;max-width:860px}
+details.solution summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:44px;display:flex;align-items:center}
+.demo{border:2px solid var(--cob);border-radius:10px;padding:12px 14px;margin:6px 0 22px;max-width:860px}
+.demo label{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:15px}
+.demo input[type=range]{flex:1 1 220px;min-height:36px}
+.demo canvas{display:block;width:100%;height:auto;background:#fff;border-radius:6px;margin-top:8px}
+.dv{font-size:15px;margin:8px 0 0}
+code,.texttt{overflow-wrap:anywhere}
+a{color:var(--acc)}
+footer{color:var(--mut);font-size:14px;padding:24px 0 40px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="kick">Companion to <a href="index.html#stability">Triple-flame paper runs</a> · Stability tutorial</p>
+<h1>When does a steady flame survive a disturbance?</h1>
+<p class="sub">From linearisation and normal modes to turning points, pulsations and translation modes, then how to test a triple flame in COMSOL, every test we used and an examination with worked solutions.</p>
+<p class="dl">The same text as a 17-page PDF and its LaTeX source: comsol_triple_flame/tutorial/ on the project branch.</p>
+</div></header>
+<div class="wrap grid">
+<nav class="toc" aria-label="Contents"><details open id="tocd"><summary>Contents</summary><ol>{{TOC}}</ol></details></nav>
+<main>
+<div class="abstract">{{ABSTRACT}}</div>
+{{BODY}}
+<footer>Built from stability_tutorial.tex by build_tutorial_page.py. Equations typeset with KaTeX; figures computed by make_tutorial_figures.py.</footer>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+// typeset the maths pandoc left as text
+const go = () => {
+  if (!window.katex) return;
+  for (const el of document.querySelectorAll('.math')) {
+    try { katex.render(el.textContent, el, {displayMode: el.classList.contains('display'), throwOnError: false}); } catch (e) {}
+  }
+};
+if (window.katex) go(); else addEventListener('load', go);
+if (matchMedia('(max-width:999px)').matches) document.getElementById('tocd').open = false;
+
+// shared tiny plotter
+function axes(c, xr, yr, xl, yl, log) {
+  const x = c.getContext('2d'), W = c.width, H = c.height, L = 58, R = 12, T = 12, B = 34;
+  x.clearRect(0, 0, W, H); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  const X = v => L + (v - xr[0]) / (xr[1] - xr[0]) * (W - L - R);
+  const Y = v => { const t = log ? Math.log10(v) : v; return T + (yr[1] - t) / (yr[1] - yr[0]) * (H - T - B); };
+  x.font = '13px Inter,system-ui,sans-serif'; x.fillStyle = '#555'; x.strokeStyle = '#e5e7ef'; x.lineWidth = 1;
+  const ny = log ? Math.round(yr[1] - yr[0]) : 5; for (let i = 0; i <= ny; i++) { const v = yr[0] + i * (yr[1] - yr[0]) / ny, yy = T + (ny - i) / ny * (H - T - B);
+    x.beginPath(); x.moveTo(L, yy); x.lineTo(W - R, yy); x.stroke(); x.fillText(log ? '1e' + v.toFixed(0) : v.toFixed(1), 6, yy + 4); }
+  for (let i = 0; i <= 4; i++) { const v = xr[0] + i * (xr[1] - xr[0]) / 4; x.fillText(v.toFixed(1), X(v) - 8, H - 14); }
+  x.fillText(xl, (L + W) / 2 - 20, H - 2); x.save(); x.translate(14, T + 90); x.rotate(-Math.PI / 2); x.restore();
+  x.fillText(yl, L + 6, T + 14);
+  return {x, X, Y};
+}
+function line(g, xs, ys, col, w) { g.x.strokeStyle = col; g.x.lineWidth = w || 2; g.x.beginPath(); xs.forEach((v, i) => i ? g.x.lineTo(g.X(v), g.Y(ys[i])) : g.x.moveTo(g.X(v), g.Y(ys[i]))); g.x.stroke(); }
+
+// complex helpers and cubic roots (Durand-Kerner)
+const C = (r, i = 0) => ({r, i}), add = (a, b) => C(a.r + b.r, a.i + b.i), sub = (a, b) => C(a.r - b.r, a.i - b.i),
+  mul = (a, b) => C(a.r * b.r - a.i * b.i, a.r * b.i + a.i * b.r), div = (a, b) => { const d = b.r * b.r + b.i * b.i; return C((a.r * b.r + a.i * b.i) / d, (a.i * b.r - a.r * b.i) / d); };
+function roots3(a) { // a[0] z^3 + a[1] z^2 + a[2] z + a[3]
+  const p = a.map(v => v / a[0]); let z = [C(0.4, 0.9), C(-0.65, 0.72), C(1.3, -0.3)];
+  const f = w => add(add(add(mul(mul(w, w), w), mul(C(p[1]), mul(w, w))), mul(C(p[2]), w)), C(p[3]));
+  for (let it = 0; it < 200; it++) z = z.map((w, i) => { let d = C(1); z.forEach((u, j) => { if (j !== i) d = mul(d, sub(w, u)); }); return sub(w, div(f(w), d)); });
+  return z;
+}
+function growth(l, k) { // largest admissible sigma of the near-equidiffusional relation
+  let best = null;
+  for (const g of roots3([2, -(2 + l / 2), l, 2 * l * k * k - l / 2])) {
+    if (g.r <= 1e-9) continue;
+    const s = C((g.r * g.r - g.i * g.i - 1 - 4 * k * k) / 4, (2 * g.r * g.i) / 4);
+    if (k === 0 && Math.hypot(s.r, s.i) < 1e-6) continue;       // translation mode
+    if (!best || s.r > best.r) best = s;
+  }
+  return best || C(-1);
+}
+const nef = document.getElementById('nefc');
+if (nef) {
+  const draw = () => {
+    const l = +document.getElementById('nlr').value; document.getElementById('nl').textContent = l.toFixed(1);
+    const ks = Array.from({length: 161}, (_, i) => i * 0.005), ss = ks.map(k => growth(l, k));
+    const g = axes(nef, [0, 0.8], [-0.3, 0.2], 'wavenumber k', 'largest Re σ', false);
+    g.x.strokeStyle = '#111'; g.x.beginPath(); g.x.moveTo(g.X(0), g.Y(0)); g.x.lineTo(g.X(0.8), g.Y(0)); g.x.stroke();
+    line(g, ks, ss.map(s => Math.max(-0.3, Math.min(0.2, s.r))), '#1240e0', 2.5);
+    let i = 0; ss.forEach((s, j) => { if (s.r > ss[i].r) i = j; });
+    const m = ss[i], txt = m.r > 1e-5 ? (Math.abs(m.i) > 1e-3
+      ? `Unstable: pulsating. The fastest wrinkle (k ≈ ${ks[i].toFixed(2)}) grows at ${m.r.toFixed(3)} and oscillates with ω ≈ ${Math.abs(m.i).toFixed(2)}. Onset is at l ≈ 10.67.`
+      : `Unstable: cellular. Wrinkles near k ≈ ${ks[i].toFixed(2)} grow at ${m.r.toFixed(3)} without oscillating. Onset is at l = −2.`)
+      : (Math.abs(l) < 0.05 ? 'Le = 1: σ = −k² exactly, every wrinkle decays.' : 'Stable: every wrinkle decays (the flat part at k = 0 is the neutral translation of the flame).');
+    document.getElementById('nefv').textContent = txt;
+  };
+  document.getElementById('nlr').addEventListener('input', draw); draw();
+}
+const tg = document.getElementById('tgc');
+if (tg) {
+  const draw = () => {
+    const c = +document.getElementById('clr').value; document.getElementById('cl').textContent = c;
+    const ts = Array.from({length: 241}, (_, i) => i * 8 / 240), n = ts.map(t => Math.hypot(c * (Math.exp(-t) - Math.exp(-2 * t)), Math.exp(-2 * t)));
+    const lo = -4, hi = Math.ceil(Math.log10(Math.max(...n)) + 0.2);
+    const g = axes(tg, [0, 8], [lo, hi], 'time t', '‖x(t)‖, log scale', true);
+    line(g, ts, n.map(v => Math.max(v, 10 ** lo)), '#c1121f', 2.5);
+    const mx = Math.max(...n);
+    document.getElementById('tgv').textContent = `Eigenvalues −1 and −2 for every c, yet the disturbance first grows to ${mx.toFixed(2)} times its initial size` + (mx > 1.01 ? '' : ' (no growth here)') + ' before decaying at the rate of the slower eigenvalue, −1.';
+  };
+  document.getElementById('clr').addEventListener('input', draw); draw();
+}
+}
+</script>
+</body>
+</html>
