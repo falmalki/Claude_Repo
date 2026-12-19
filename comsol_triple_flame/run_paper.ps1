@@ -12,6 +12,9 @@
   Finished cases (those with <case>__DONE.txt) are skipped, so the script can be
   stopped and restarted. Use -Force to recompute a finished case.
   Results go to  <RunRoot>\<case>\  (default: .\runs\<case>\).
+  While stability cases run, publish_live.ps1 sends the results to GitHub every
+  $PublishMinutes minutes and after each case, so the status page updates by itself
+  (needs Git for Windows; -NoPublish turns this off).
 #>
 param(
   [string[]]$Cases,
@@ -19,7 +22,9 @@ param(
   [string]$ComsolBin = "C:\Program Files\COMSOL\COMSOL54\Multiphysics\bin\win64",
   [string]$RunRoot = (Join-Path $PSScriptRoot "runs"),
   [switch]$List,
-  [switch]$Force
+  [switch]$Force,
+  [switch]$NoPublish,
+  [int]$PublishMinutes = 30
 )
 
 $catalog = [ordered]@{
@@ -80,6 +85,21 @@ if (-not (Test-Path $java)) { throw "TripleFlamePaper.java not found next to thi
 if (-not (Test-Path "$ComsolBin\comsolbatch.exe")) { throw "COMSOL not found in $ComsolBin (use -ComsolBin)." }
 New-Item -ItemType Directory -Force $RunRoot | Out-Null
 
+$pub = Join-Path $PSScriptRoot "publish_live.ps1"
+$script:lastPub = Get-Date
+function Publish([string]$case) {
+  if ($NoPublish -or $case -notlike "stab*" -or -not (Test-Path $pub)) { return }
+  try { & $pub -RunRoot $RunRoot -Quiet } catch { "[live] publishing skipped: $($_.Exception.Message)" }
+  $script:lastPub = Get-Date
+}
+function Run-Comsol([string]$dir, [string[]]$argList, [string]$case) {
+  # like Start-Process -Wait, but publishes progress every $PublishMinutes minutes meanwhile
+  $p = Start-Process -FilePath "$ComsolBin\comsolbatch.exe" -WorkingDirectory $dir -NoNewWindow -PassThru -ArgumentList $argList
+  while (-not $p.WaitForExit(60000)) {
+    if (((Get-Date) - $script:lastPub).TotalMinutes -ge $PublishMinutes) { Publish $case }
+  }
+}
+
 foreach ($c in $todo) {
   $dir = Join-Path $RunRoot $c
   $done = Join-Path $dir "${c}__DONE.txt"
@@ -96,13 +116,11 @@ foreach ($c in $todo) {
   $cls = Join-Path $dir "TripleFlamePaper.class"; $log = Join-Path $dir "run.log"
   if (-not (Test-Path $cls)) { "[FAIL] $c did not compile"; continue }
   # start COMSOL with its working folder set to the case folder (relative outputs land there)
-  $p = Start-Process -FilePath "$ComsolBin\comsolbatch.exe" -WorkingDirectory $dir -NoNewWindow -Wait -PassThru `
-         -ArgumentList @("-inputfile", "`"$cls`"", "-batchlog", "`"$log`"", "-nosave")
+  Run-Comsol $dir @("-inputfile", "`"$cls`"", "-batchlog", "`"$log`"", "-nosave") $c
   if (-not (Test-Path $done) -and (Test-Path $log) -and
       (Select-String -Path $log -Pattern "(unknown|unrecogni[sz]ed|invalid|illegal).*nosave" -Quiet)) {
     "       (this COMSOL version rejects -nosave; rerunning without it)"
-    $p = Start-Process -FilePath "$ComsolBin\comsolbatch.exe" -WorkingDirectory $dir -NoNewWindow -Wait -PassThru `
-           -ArgumentList @("-inputfile", "`"$cls`"", "-batchlog", "`"$log`"")
+    Run-Comsol $dir @("-inputfile", "`"$cls`"", "-batchlog", "`"$log`"") $c
   }
   # safety net: collect result files COMSOL may have written elsewhere
   foreach ($where in @($PSScriptRoot, $HOME, (Join-Path $HOME "Documents"))) {
@@ -112,5 +130,6 @@ foreach ($c in $todo) {
   $mins = [math]::Round(((Get-Date) - $t0).TotalMinutes)
   if (Test-Path $done) { "[ok  ] $c  finished in $mins min" }
   else { "[warn] $c  ended after $mins min without DONE marker - see $dir\run.log" }
+  Publish $c
 }
 "All requested cases processed. Results are in $RunRoot"

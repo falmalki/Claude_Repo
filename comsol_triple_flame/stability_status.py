@@ -2,8 +2,8 @@
 stability_status.py - progress and results of the stab_* cases, as JSON for the
 live status page.
 
-    python stability_status.py [runs_dir] [fig_dir] [json_out]
-        defaults: runs  stability_figures  stab_status.json
+    python stability_status.py [runs_dir] [fig_dir] [json_out] [kick_dir] [page_prefix]
+        defaults: runs  stability_figures  stab_status.json  (none)  (none)
 
 The status-page builder (build_status_page.py on the simulation PC) can either
 run this script and read stab_status.json, or import it:
@@ -25,6 +25,12 @@ from make_stability_figures import analyse, PAR
 
 # Planned test points, as in TripleFlamePaper.java (Step.stab).
 PLAN = {
+    "stab_smoke": {"what": "check: coarse mesh, A = 1, every feature once (~3 min)", "par": "A",
+                   "values": [1]},
+    "stab_check": {"what": "check: eigenvalues only, A = 0 and 10, search from 0.05", "par": "A",
+                   "values": [0, 10]},
+    "stab_dom_A10": {"what": "check: eigenvalues only, A = 10, upstream length 60", "par": "A",
+                     "values": [10]},
     "stab_A": {"what": "S = 1, eps = 0.2, Le = 1: A = -5, 0, 5, 10", "par": "A",
                "values": [-5, 0, 5, 10]},
     "stab_eps": {"what": "S = 1, A = 0, Le = 1: eps = 0.2 ... 3.7 (towards extinction)", "par": "eps",
@@ -52,9 +58,23 @@ def case_status(runs, case, n_done, n_total):
     return "running" if age_h < STALE_H else "stopped"
 
 
-def stab_status(runs="runs", fig_dir="stability_figures", fig_prefix=None):
-    """Dictionary for the page. fig_prefix: path of fig_dir as seen from the page
-    (default: fig_dir itself)."""
+def log_tail(path, n=12000):
+    """Last progress line of a COMSOL batch log (what it is doing right now)."""
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(0, 2); size = fh.tell(); fh.seek(max(0, size - n))
+            lines = fh.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return ""
+    keep = [ln.strip(" -\t") for ln in lines
+            if "Current Progress" in ln or ln.startswith("---") or "Parameter" in ln or "Time" in ln]
+    return keep[-1][:160] if keep else ""
+
+
+def stab_status(runs="runs", fig_dir="stability_figures", fig_prefix=None,
+                kick_dir=None, kick_prefix=None):
+    """Dictionary for the page. fig_prefix / kick_prefix: paths of fig_dir / kick_dir as
+    seen from the page (default: the directories themselves)."""
     fig_prefix = fig_dir if fig_prefix is None else fig_prefix
     pts, _ = analyse(runs, fig_dir, quiet=True)
 
@@ -84,6 +104,10 @@ def stab_status(runs="runs", fig_dir="stability_figures", fig_prefix=None):
         info = f"{n} of {len(p['values'])} points"
         if st == "stopped":
             info += f"; run.log unchanged for over {STALE_H:g} h"
+        if st == "running":
+            now = log_tail(os.path.join(runs, case, "run.log"))
+            if now:
+                info += f"; now: {now}"
         cases.append({"case": case, "what": p["what"], "status": st, "done_pts": n,
                       "total_pts": len(p["values"]), "info": info})
 
@@ -97,15 +121,29 @@ def stab_status(runs="runs", fig_dir="stability_figures", fig_prefix=None):
             if os.path.exists(os.path.join(fig_dir, f)):
                 figs.append({"file": f"{fig_prefix}/{f}", "cap": f"{case}: {cap}", "case": case})
 
+    kicks = []
+    if kick_dir and os.path.isdir(kick_dir):
+        kp = kick_dir if kick_prefix is None else kick_prefix
+        for f in sorted(os.listdir(kick_dir)):
+            if f.startswith("kick_") and f.endswith(".json"):
+                try:
+                    m = json.load(open(os.path.join(kick_dir, f)))
+                    lab = f"{m['case']}, {m['par']} = {m['value']:g}"
+                except Exception:
+                    lab = f[5:-5]
+                kicks.append({"file": f"{kp}/{f}", "label": lab})
+
     return {"updated": time.strftime("%a %d %b, %H:%M"), "cases": cases,
-            "points": points, "figs": figs}
+            "points": points, "figs": figs, "kicks": kicks}
 
 
 def main():
     runs = sys.argv[1] if len(sys.argv) > 1 else "runs"
     figs = sys.argv[2] if len(sys.argv) > 2 else "stability_figures"
     out = sys.argv[3] if len(sys.argv) > 3 else "stab_status.json"
-    s = stab_status(runs, figs)
+    kicks = sys.argv[4] if len(sys.argv) > 4 else None
+    pre = sys.argv[5] if len(sys.argv) > 5 else None        # path prefix as seen from the page
+    s = stab_status(runs, figs, pre, kicks, pre)
     with open(out, "w") as fh:
         json.dump(s, fh, indent=1)
     for c in s["cases"]:

@@ -255,3 +255,14 @@ Every kick test also writes `__kick_on.txt` and `__kick_off.txt`: θ and ω on a
   - the peak size of the disturbance and when it occurs;
   - its *transient amplification*, meaning how much it grows after the hot spot is switched off before it decays;
   - its late decay rate.
+
+
+### Live status page (automatic)
+
+`run_paper.ps1` calls `publish_live.ps1` every 30 minutes while a `stab*` case runs and once
+after it ends. That script runs the three analysis scripts on `runs\`, keeps only the small
+outputs (figures, tables, replay JSON, `stab_status.json`), and pushes them to
+`comsol_triple_flame/live/` on this branch from a separate clone (`$HOME\Claude_Repo_live`).
+A scheduled job in the Claude session copies changed files onto the status page every few
+hours. Needs Git for Windows; the first push asks you to sign in to GitHub in the browser.
+`-NoPublish` turns it off; `.\publish_live.ps1` pushes once by hand.

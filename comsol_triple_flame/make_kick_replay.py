@@ -74,11 +74,46 @@ def load_point(f_on, f_off):
     return x, y, t, f
 
 
+def tip_x(th, x):
+    """Leading-edge position: smallest x, over all rows y, where theta first reaches 0.5
+    (not used for the alignment, which fits the shift of the whole flame instead)."""
+    best = np.inf
+    for row in th:
+        r = np.nan_to_num(row)
+        i = np.argmax(r >= 0.5)
+        if r[i] >= 0.5 and i > 0:
+            best = min(best, x[i - 1] + (0.5 - r[i - 1]) / (r[i] - r[i - 1]) * (x[i] - x[i - 1]))
+    return best
+
+
 def analyse(x, y, t, f):
+    """Disturbance of the flame's SHAPE: the steady flame is first moved to where the
+    kicked flame's tip is now, so a mere shift of the whole flame does not count."""
     th0, om0 = f["theta"][0], f["om"][0]
-    dth = f["theta"] - th0[None]
+    T0 = np.nan_to_num(th0)
+
+    def moved(d):                         # steady flame moved downstream by d
+        return np.array([np.interp(x - d, x, r) for r in T0])
+
+    def misfit(th, d):
+        return np.nansum((th - moved(d)) ** 2)
+
+    shift = []
+    for th in f["theta"]:                 # best-fitting shift: coarse scan, then refine
+        th = np.nan_to_num(th)
+        ds = np.arange(-3, 3.001, 0.1)
+        d = ds[int(np.argmin([misfit(th, v) for v in ds]))]
+        for h in (0.02, 0.004):
+            ds = d + np.arange(-5, 6) * h
+            d = ds[int(np.argmin([misfit(th, v) for v in ds]))]
+        shift.append(d)
+    shift = np.array(shift)
+    base = np.array([moved(d) for d in shift])
+    dth = f["theta"] - base
+    full = f["theta"] - th0[None]
     dA = (x[1] - x[0]) * (y[1] - y[0])
     norm = np.sqrt(np.nansum(dth ** 2, axis=(1, 2)) * dA)
+    norm_full = np.sqrt(np.nansum(full ** 2, axis=(1, 2)) * dA)
     ommax = np.nanmax(f["om"], axis=(1, 2))
     i_end = int(np.searchsorted(t, 1.0 + 1e-9)) - 1          # end of the kick
     after = t >= 1.0 - 1e-9
@@ -88,13 +123,14 @@ def analyse(x, y, t, f):
     late = t >= t[after][0] + 0.5 * (t[-1] - t[after][0])
     ok = late & (norm > 0)
     sigma = np.polyfit(t[ok], np.log(norm[ok]), 1)[0] if ok.sum() >= 4 else np.nan
-    return dth, om0, norm, ommax, {"t_kick_end": float(t[i_end]), "norm_kick_end": float(norm[i_end]),
+    return dth, om0, norm, ommax, shift, norm_full, {"t_kick_end": float(t[i_end]), "norm_kick_end": float(norm[i_end]),
                                    "t_peak": float(t[peak_i]), "norm_peak": float(norm[peak_i]),
                                    "amplification": float(amp), "sigma_late": float(sigma),
-                                   "norm_final": float(norm[-1])}
+                                   "norm_final": float(norm[-1]),
+                                   "max_shift": float(shift[np.argmax(np.abs(shift))])}
 
 
-def to_json(path, meta, x, y, t, dth, om0, norm, ommax):
+def to_json(path, meta, x, y, t, dth, om0, norm, ommax, shift, norm_full):
     """Frames as int8 (each frame scaled to its own maximum, scale stored), steady omega as uint8."""
     frames, scale = [], []
     for k in range(len(t)):
@@ -108,11 +144,12 @@ def to_json(path, meta, x, y, t, dth, om0, norm, ommax):
     json.dump({**meta, "nx": len(x), "ny": len(y), "x0": float(x[0]), "dx": float(x[1] - x[0]),
                "y0": float(y[0]), "dy": float(y[1] - y[0]), "t": [round(float(v), 4) for v in t],
                "scale": scale, "frames": frames, "steady_om": base64.b64encode(omq.tobytes()).decode(),
-               "norm": [float(v) for v in norm], "ommax": [float(v) for v in ommax]},
+               "norm": [float(v) for v in norm], "ommax": [float(v) for v in ommax],
+               "shift": [float(v) for v in shift], "norm_full": [float(v) for v in norm_full]},
               open(path, "w"))
 
 
-def to_gif(path, title, x, y, t, dth, om0, norm, fps=8):
+def to_gif(path, title, x, y, t, dth, om0, norm, shift, fps=8):
     # colours scaled to each frame's own maximum: the shape stays visible while the
     # disturbance shrinks, and the slowest mode emerges at late times. Size: lower panel.
     fig = plt.figure(figsize=(7.6, 5.4))
@@ -129,7 +166,11 @@ def to_gif(path, title, x, y, t, dth, om0, norm, fps=8):
     tr.set_ylim(pos.min() / 2, pos.max() * 2)
     tr.axvspan(0, 1, color=GRID, lw=0)
     cur = tr.axvline(t[0], color="#f47230", lw=1.2)
-    tr.set(xlabel="t", ylabel=r"$\|\theta - \theta_s\|$")
+    tr.set(xlabel="t", ylabel="shape change")
+    tr2 = tr.twinx()
+    tr2.plot(t, shift, color="#f2a600", lw=1.2)
+    tr2.set_ylabel("flame shift", color="#9a6a00")
+    tr2.spines["right"].set_visible(True)
     tr.grid(True, color=GRID, lw=0.8)
 
     def draw(k):
@@ -137,8 +178,9 @@ def to_gif(path, title, x, y, t, dth, om0, norm, fps=8):
         im.set_data(dth[k] / m if m > 0 else dth[k])
         cur.set_xdata([t[k], t[k]])
         head.set_text(f"{title}   t = {t[k]:.2f}" + ("   (hot spot on)" if t[k] < 1 - 1e-9 else "")
-                      + "\ndisturbance theta - theta_steady, colours scaled to this frame's maximum;"
-                      " outline: steady reaction zone")
+                      + f"   flame shift {shift[k]:+.2f}"
+                      + "\nchange of shape (steady flame moved to the current tip), colours scaled"
+                      " to this frame; outline: steady reaction zone")
         return im, cur, head
 
     animation.FuncAnimation(fig, draw, frames=len(t), blit=False).save(
@@ -164,14 +206,15 @@ def main():
             continue
         tag = f"{case}_{step}_{val}"
         x, y, t, f = load_point(parts["on"], parts.get("off"))
-        dth, om0, norm, ommax, s = analyse(x, y, t, f)
+        dth, om0, norm, ommax, shift, norm_full, s = analyse(x, y, t, f)
         par = PAR.get(step, "?")
         meta = {"case": case, "step": step, "par": par, "value": float(val), **s}
-        to_json(os.path.join(out, f"kick_{tag}.json"), meta, x, y, t, dth, om0, norm, ommax)
-        to_gif(os.path.join(out, f"kick_{tag}.gif"), f"{case}, {par} = {val}", x, y, t, dth, om0, norm)
+        to_json(os.path.join(out, f"kick_{tag}.json"), meta, x, y, t, dth, om0, norm, ommax, shift, norm_full)
+        to_gif(os.path.join(out, f"kick_{tag}.gif"), f"{case}, {par} = {val}", x, y, t, dth, om0, norm, shift)
         summary.append({"case": case, "point": f"{par}={val}", **{k: f"{v:.4g}" for k, v in s.items()}})
         print(f"{case:14s} {par}={val:6s}  peak {s['norm_peak']:.3g} at t={s['t_peak']:.1f}  "
-              f"amplification after kick {s['amplification']:.2f}  late sigma {s['sigma_late']:+.4f}")
+              f"amplification after kick {s['amplification']:.2f}  late sigma {s['sigma_late']:+.4f}  "
+              f"largest flame shift {s['max_shift']:+.2f}")
     with open(os.path.join(out, "kick_summary.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(summary[0]))
         w.writeheader(); w.writerows(summary)
