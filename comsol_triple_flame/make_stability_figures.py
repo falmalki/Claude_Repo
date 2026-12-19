@@ -67,13 +67,14 @@ def eig_analysis(path):
     lam = d[:, -5] + 1j * d[:, -4]
     order = np.argsort(np.abs(lam))
     lam = lam[order]
+    amp = d[order, -2]                # mode amplitude at the pinning point / its maximum
     tr = 0 if abs(lam[0]) < TOL_TRANSLATION else None
     others = lam[1:] if tr is not None else lam
     sig = -others.real
     k = int(np.argmax(sig)) if len(sig) else None
     n_grow = int(np.sum(sig > TOL_SIGMA))
     return {
-        "lam": lam, "translation": lam[0] if tr is not None else None,
+        "lam": lam, "amp": amp, "translation": lam[0] if tr is not None else None,
         "sigma_lead": float(sig[k]) if k is not None else np.nan,
         "omega_lead": float(abs(others[k].imag)) if k is not None else np.nan,
         "n_growing": n_grow, "n": len(lam),
@@ -168,6 +169,18 @@ def analyse(runs="runs", out="stability_figures", quiet=False):
         w.writeheader(); w.writerows(summary)
     if not quiet:
         print_table(summary)
+        print("\nEigenvalues nearest 0 at each point: sigma = -Re(lambda), f = |Im|, "
+              "amp = mode size at the flame tip / its maximum")
+        for key in sorted(pts):
+            e = pts[key].get("E")
+            if e is None:
+                continue
+            on = [j for j in range(len(e["lam"])) if e["amp"][j] > 1e-3]
+            print(f"  {key[0]} {key[1]} {PAR.get(key[1], '?')}={key[2]:g}: {len(e['lam'])} eigenvalues, "
+                  f"{len(on)} with amp > 1e-3")
+            for j in sorted(range(len(e["lam"])), key=lambda j: -(-e["lam"][j].real))[:3] + on[:5]:
+                l = e["lam"][j]
+                print(f"      sigma {-l.real:+.4f}  f {abs(l.imag):.4f}  amp {e['amp'][j]:.1e}")
     make_figures(pts, out, quiet)
     return pts, summary
 
