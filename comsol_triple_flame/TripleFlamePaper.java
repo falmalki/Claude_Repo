@@ -54,7 +54,7 @@ public class TripleFlamePaper {
   static final boolean SAVE_MPH = false; // true: also save <CASE>.mph (large files)
 
   // stability tests
-  static final int    NEIGS     = 12;     // eigenvalues computed per test point
+  static final int    NEIGS     = 30;     // eigenvalues computed per test point
   static final String EIG_SHIFT = "0";    // search for eigenvalues closest to this value
   static final boolean PERT_TEST = true;  // also run the time-dependent perturbation test
   static final String T_PERT    = "range(0,0.25,30)";  // output times of that test
@@ -176,6 +176,7 @@ public class TripleFlamePaper {
     model.study("std1").label("Start-up (time-dependent), A = 0, eps = 0.2");
     model.study("std1").create("time", "Transient");
     model.study("std1").feature("time").set("tlist", "range(0,1,20)");
+    noPert(model.study("std1").feature("time"));
     trySet(model.study("std1").feature("time"), "rtolactive", "on");
     trySet(model.study("std1").feature("time"), "rtol", "1e-3");
     makeSolver(model, "std1", "sol1", false);
@@ -196,15 +197,19 @@ public class TripleFlamePaper {
       model.study(std).label(s[TAG] + ": " + s[PAR] + " = " + s[LIST] + " (" + s[FPAR] + " = " + s[FVAL] + ")");
       model.study(std).create("stat", "Stationary");
       StudyFeature f = model.study(std).feature("stat");
+      noPert(f);
       trySet(f, "useinitsol", "on");
       trySet(f, "initmethod", "sol");
       trySet(f, "initstudy", studyOf.get(s[PARENT]));
       trySet(f, "solnum", "last");
+      // one swept parameter with continuation; the fixed one is set globally (the
+      // studies are solved one after another, so each sees its own values)
+      model.param().set(s[FPAR], s[FVAL]);
+      model.param().set("eigm", "0");
       f.set("useparam", "on");
-      f.set("sweeptype", "filled");
-      f.set("pname",    new String[]{s[FPAR], s[PAR]});
-      f.set("plistarr", new String[]{s[FVAL], s[LIST]});
-      f.set("punit",    new String[]{"", ""});
+      f.set("pname",    new String[]{s[PAR]});
+      f.set("plistarr", new String[]{s[LIST]});
+      f.set("punit",    new String[]{""});
       trySet(f, "pcontinuationmode", "manual");
       trySet(f, "pcontinuation", s[PAR]);
       makeSolver(model, std, sol, true);
@@ -247,6 +252,7 @@ public class TripleFlamePaper {
       model.study(se).label("Eigenvalues at " + s[PAR] + " = " + v + " (" + s[FPAR] + " = " + s[FVAL] + ")");
       model.study(se).create("eig", "Eigenvalue");
       StudyFeature f = model.study(se).feature("eig");
+      noPert(f);
       trySet(f, "neigsactive", "on");
       trySet(f, "neigs", String.valueOf(NEIGS));
       trySet(f, "shiftactive", "on");
@@ -259,11 +265,9 @@ public class TripleFlamePaper {
       trySet(f, "initmethod", "sol");
       trySet(f, "initstudy", std);
       trySet(f, "solnum", idx);
-      f.set("useparam", "on");
-      f.set("sweeptype", "filled");
-      f.set("pname",    new String[]{"eigm", s[FPAR], s[PAR]});
-      f.set("plistarr", new String[]{"1", s[FVAL], v});
-      f.set("punit",    new String[]{"", "", ""});
+      model.param().set(s[FPAR], s[FVAL]);
+      model.param().set(s[PAR], v);
+      model.param().set("eigm", "1");          // V held fixed
       makeSolver(model, se, so, false);
       try {   // linearisation point also on the solver's dependent-variables node
         model.sol(so).feature("v1").set("initmethod", "sol");
@@ -273,7 +277,9 @@ public class TripleFlamePaper {
         model.sol(so).feature("v1").set("notsol", sol);
         model.sol(so).feature("v1").set("notsolnum", idx);
       } catch (Exception e) { System.out.println("v1 linearisation settings: " + e.getMessage()); }
-      if (solve(model, so, "eigenvalues at " + s[PAR] + " = " + v)) {
+      boolean eigOk = solve(model, so, "eigenvalues at " + s[PAR] + " = " + v);
+      model.param().set("eigm", "0");
+      if (eigOk) {
         String ds = "ds_E_" + id, tb = "tbl_E_" + id, ge = "gev_E_" + id;
         model.result().dataset().create(ds, "Solution");
         model.result().dataset(ds).set("solution", so);
@@ -289,6 +295,17 @@ public class TripleFlamePaper {
         model.result().numerical(ge).set("table", tb);
         exportTable(model, ge, tb, base + "__eig.txt");
         modeExport(model, ds, id, base + "__modes.txt");
+        // check of the linearisation point: should be the steady V and theta_pin = 0.5
+        try {
+          String gl = "gevL_E_" + id, tl = "tblL_E_" + id;
+          model.result().table().create(tl, "Table");
+          model.result().numerical().create(gl, "EvalGlobal");
+          model.result().numerical(gl).set("data", ds);
+          model.result().numerical(gl).set("expr", new String[]{"linpoint(Vf)", "pin(linpoint(theta))"});
+          model.result().numerical(gl).set("descr", new String[]{"V at linearisation point", "theta_pin at linearisation point"});
+          model.result().numerical(gl).set("table", tl);
+          exportTable(model, gl, tl, base + "__linpoint.txt");
+        } catch (Exception e) { System.out.println("Linearisation-point check failed: " + e.getMessage()); }
       }
 
       // (b) nonlinear check: hot-spot kick, then free evolution (V controller active)
@@ -305,14 +322,19 @@ public class TripleFlamePaper {
       trySet(t, "initmethod", "sol");
       trySet(t, "initstudy", std);
       trySet(t, "solnum", idx);
-      t.set("useparam", "on");
-      t.set("sweeptype", "filled");
-      t.set("pname",    new String[]{s[FPAR], s[PAR]});
-      t.set("plistarr", new String[]{s[FVAL], v});
-      t.set("punit",    new String[]{"", ""});
+      model.param().set(s[FPAR], s[FVAL]);
+      model.param().set(s[PAR], v);
+      model.param().set("eigm", "0");
       makeSolver(model, sp, sop, false);
-      try { model.sol(sop).feature("t1").set("maxstep", "0.1"); }  // resolve the pulse
-      catch (Exception e) { System.out.println("maxstep not set: " + e.getMessage()); }
+      try {   // resolve the pulse (5.4 names first, then later versions)
+        model.sol(sop).feature("t1").set("maxstepconstraintbdf", "const");
+        model.sol(sop).feature("t1").set("maxstepbdf", "0.1");
+      } catch (Exception e) {
+        try {
+          model.sol(sop).feature("t1").set("maxstepconstraint", "const");
+          model.sol(sop).feature("t1").set("maxstep", "0.1");
+        } catch (Exception e2) { System.out.println("max time step not set: " + e2.getMessage()); }
+      }
       solve(model, sop, "perturbation test at " + s[PAR] + " = " + v);
       String ds = "ds_P_" + id, tb = "tbl_P_" + id, ge = "gev_P_" + id;
       model.result().dataset().create(ds, "Solution");
@@ -331,8 +353,13 @@ public class TripleFlamePaper {
   static boolean converged(Model model, String tag, String par, String v) {
     try {
       double[][] r = model.result().table("tbl_" + tag).getReal();
+      if (r.length == 0) return false;
       int col = par.equals("A") ? r[0].length - 9 : r[0].length - 8;   // A, eps columns
-      for (double[] row : r) if (Math.abs(row[col] - Double.parseDouble(v)) < 1e-9) return true;
+      // the first column of a stationary sweep table is the swept parameter itself; if
+      // the study produced nothing, the table holds the copied start-up state (time 20)
+      for (double[] row : r)
+        if (Math.abs(row[col] - Double.parseDouble(v)) < 1e-9 && Math.abs(row[0] - row[col]) < 1e-9)
+          return true;
       return false;
     } catch (Exception e) {
       return true;   // cannot tell: try anyway
@@ -387,11 +414,22 @@ public class TripleFlamePaper {
     }
   }
 
+  /** Disables the hot-spot source in a study step (it needs the time t). */
+  static void noPert(StudyFeature f) {
+    try {
+      f.set("useadvanceddisable", true);
+      f.set("disabledphysics", new String[]{"c/src1"});
+    } catch (Exception e) { System.out.println("Could not disable the pulse source: " + e.getMessage()); }
+  }
+
   static boolean solve(Model model, String sol, String what) {
     System.out.println("--- Solving " + what + " ---");
     try { model.sol(sol).runAll(); return true; }
     catch (Exception e) {
       System.out.println("*** " + what + " stopped early: " + e.getMessage());
+      for (Throwable c = e.getCause(); c != null; c = c.getCause())
+        System.out.println("    cause: " + c);
+      System.out.println("    (details: search run.log for 'Error' or 'Undefined')");
       return false;
     }
   }
@@ -613,11 +651,7 @@ public class TripleFlamePaper {
     comp.physics("c").label("Thermo-diffusive equations (1)-(3)");
 
     String[] D  = {"eps", "eps/LeF", "eps/LeO"};
-    // 'pert' is zero at t = 0, hence in all stationary and eigenvalue studies
-    comp.variable("var1").set("pert",
-        "pertAmp*(t>pertT1)*(t<pertT2)*sin(pi*(t-pertT1)/(pertT2-pertT1))^2"
-        + "*exp(-((x-pertX)^2+(y-pertY)^2)/pertR^2)", "Hot-spot pulse (perturbation test)");
-    String[] fS = {"om/eps+pert", "-om/eps", "-om/eps"};
+    String[] fS = {"om/eps", "-om/eps", "-om/eps"};
     comp.physics("c").feature("cfeq1").set("c",  tensorDiag(D));                          // diffusion
     comp.physics("c").feature("cfeq1").set("a",  scalarMat(new String[]{"0", "0", "0"}));
     comp.physics("c").feature("cfeq1").set("f",  vec(fS));                                // +-omega/eps
@@ -630,6 +664,16 @@ public class TripleFlamePaper {
     comp.physics("c").feature("init1").set("theta", "thI");
     comp.physics("c").feature("init1").set("yF",    "yFI");
     comp.physics("c").feature("init1").set("yO",    "yOI");
+
+    // Hot-spot pulse of the perturbation test, as a separate source feature. It uses
+    // the time t, which does not exist in stationary and eigenvalue studies, so every
+    // study except the perturbation tests disables it (noPert).
+    comp.physics("c").create("src1", "Source", 2);
+    comp.physics("c").feature("src1").selection().all();
+    comp.physics("c").feature("src1").set("f", vec(new String[]{
+        "pertAmp*(t>pertT1)*(t<pertT2)*sin(pi*(t-pertT1)/(pertT2-pertT1))^2"
+        + "*exp(-((x-pertX)^2+(y-pertY)^2)/pertR^2)", "0", "0"}));
+    comp.physics("c").feature("src1").label("Hot-spot pulse (perturbation test only)");
 
     comp.physics("c").create("dir1", "DirichletBoundary", 1);
     comp.physics("c").feature("dir1").selection().named("selDir");

@@ -42,8 +42,15 @@ NAME = re.compile(r"(?P<case>.+?)__stab_(?P<step>[^_]+)_(?P<val>-?[0-9.]+)__(?P<
 PAR = {"Ap": "A", "Am": "A", "Eu": "eps", "Ed": "eps", "E": "eps", "A": "A"}
 
 
+def _num(tok):
+    try:
+        return float(tok)
+    except ValueError:      # e.g. the complex "Eigenvalue" column: 0.21-0.19i
+        return np.nan
+
+
 def rows(path):
-    return np.array([list(map(float, ln.split())) for ln in open(path)
+    return np.array([[_num(t) for t in ln.split()] for ln in open(path)
                      if ln.strip() and not ln.lstrip().startswith("%")])
 
 
