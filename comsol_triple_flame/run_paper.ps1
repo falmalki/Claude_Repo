@@ -81,6 +81,7 @@ foreach ($c in $todo) {
   $done = Join-Path $dir "${c}__DONE.txt"
   if ((Test-Path $done) -and -not $Force) { "[skip] $c (already done)"; continue }
   New-Item -ItemType Directory -Force $dir | Out-Null
+  Remove-Item $done -ErrorAction SilentlyContinue      # -Force: an old marker must not count
   $src = Get-Content $java -Raw
   $src = $src -replace 'static String CASE = "[^"]*";', ('static String CASE = "' + $c + '";')
   Set-Content -Path (Join-Path $dir "TripleFlamePaper.java") -Value $src -Encoding ASCII
