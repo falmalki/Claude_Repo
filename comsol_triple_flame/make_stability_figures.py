@@ -91,6 +91,9 @@ def pert_analysis(path):
     dV = V - V[0]                     # V[0] is the steady flame speed
     m = t > PULSE_END + 0.5           # free evolution after the pulse
     tt, a = t[m], np.abs(dV[m])
+    if len(a) < 5:        # no free evolution recorded (e.g. only the kick was saved)
+        return {"t": t, "V": V, "th": th, "om": om, "sigma_pert": np.nan,
+                "oscillatory": False, "kick": float(np.abs(dV).max())}
     # envelope = local maxima of |dV| (oscillatory response) or |dV| itself (monotone)
     pk = [i for i in range(1, len(a) - 1) if a[i] >= a[i - 1] and a[i] > a[i + 1]]
     if len(pk) >= 3:
