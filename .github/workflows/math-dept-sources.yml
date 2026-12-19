@@ -1,10 +1,10 @@
 name: math-dept source watch
 
-# Weekly check that the official Taif University pages and files the assistant is
+# Manual check that the official Taif University pages and files the assistant is
 # built from have not changed. Opens (or updates) an issue when something changed.
+# Run it from the Actions tab ("Run workflow"). No schedule for now; to make it weekly,
+# add:  schedule: [{cron: "0 5 * * 0"}]  (Sundays 08:00 Riyadh).
 on:
-  schedule:
-    - cron: "0 5 * * 0"   # Sundays 05:00 UTC = 08:00 Riyadh
   workflow_dispatch:
 
 permissions:

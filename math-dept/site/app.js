@@ -302,7 +302,7 @@
     const cur = route[0] === "program" ? "programs" : route[0] === "course" ? "courses" : route[0] === "ask" ? "" : route[0];
     $("nav").innerHTML = T[lang].nav.map(([k, l]) => `<a href="#/${k}" ${k === cur ? 'aria-current="page"' : ""}>${esc(l)}</a>`).join("");
     $("footNav").innerHTML = `<b>${T[lang].footT}</b>` + T[lang].nav.slice(1).map(([k, l]) => `<a href="#/${k}">${esc(l)}</a>`).join("") +
-      (data?.sources?.updated ? `<span class="fresh"><i aria-hidden="true"></i>${lang === "ar" ? `آخر تحقق آلي من ${data.sources.count} مصدرًا رسميًا: ` : `Last automatic check of ${data.sources.count} official sources: `}<bdi>${esc(data.sources.updated)}</bdi></span>` : "");
+      (data?.sources?.updated ? `<span class="fresh"><i aria-hidden="true"></i>${lang === "ar" ? `آخر تحقق من ${data.sources.count} مصدرًا رسميًا: ` : `Last check of ${data.sources.count} official sources: `}<bdi>${esc(data.sources.updated)}</bdi></span>` : "");
   }
   function renderStats() {
     const t = T[lang], n = [data.plan.total_hours, data.courses.length, data.dept.people.length, data.dept.committees.length];

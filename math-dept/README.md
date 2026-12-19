@@ -48,5 +48,5 @@ python -m http.server -d site 8000   # ثم افتح http://localhost:8000
 
 `scripts/check_sources.py` يحسب بصمة لكل صفحة وملف رسمي يستشهد به المحتوى (68 مصدرًا)، ويقارنها بـ `content/sources.lock.json`.
 - الملفات: بصمة SHA-256 للملف كاملًا. الصفحات: بصمة نص المقال الرئيسي وروابط مرفقاته فقط، فلا تُحتسب تغييرات القوائم والتواريخ.
-- يعمل أسبوعيًا عبر `.github/workflows/math-dept-sources.yml` (الأحد 8 صباحًا بتوقيت الرياض) ويفتح Issue عند أي تغيير أو تعذّر وصول.
+- يُشغَّل يدويًا عند الحاجة: من جهازك، أو من تبويب Actions عبر `.github/workflows/math-dept-sources.yml` (Run workflow)، فيفتح Issue عند أي تغيير أو تعذّر وصول. لا يوجد فحص مجدول حاليًا.
 - إن حجب موقع الجامعة خوادم GitHub، شغّله من جهاز داخل المملكة: `python scripts/check_sources.py`، وبعد تحديث المحتوى: `python scripts/check_sources.py --update`.
