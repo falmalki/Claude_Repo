@@ -42,6 +42,16 @@ def parse_markdown(path: Path) -> tuple[dict, list[dict]]:
     return meta, sections
 
 
+def markdown_pages() -> list[dict]:
+    """Every Markdown file as a page with its sections, for the in-page reader."""
+    pages = []
+    for path in sorted(CONTENT.rglob("*.md")):
+        meta, sections = parse_markdown(path)
+        slug = path.relative_to(CONTENT).with_suffix("").as_posix()
+        pages.append({"slug": slug, **{k: str(v) for k, v in meta.items()}, "sections": sections})
+    return pages
+
+
 def markdown_docs() -> list[dict]:
     docs = []
     for path in sorted(CONTENT.rglob("*.md")):
@@ -65,8 +75,10 @@ def hours(code: str) -> int:
     return int(code.rsplit("-", 1)[1])
 
 
-def plan_docs(plan: dict) -> tuple[list[dict], list[dict]]:
+def plan_docs(plan: dict, syl: dict | None = None) -> tuple[list[dict], list[dict]]:
     meta, courses = plan["meta"], plan["courses"]
+    syl = syl or {"meta": {}, "courses": {}}
+    default_assess = syl["meta"].get("default_assessment", [])
     by_code = {c["code"]: c for c in courses}
     unlocks: dict[str, list[str]] = {}
     for c in courses:
@@ -82,11 +94,20 @@ def plan_docs(plan: dict) -> tuple[list[dict], list[dict]]:
         pre_en = ", ".join(f"{by_code[p]['en']} ({p})" for p in c["prereq"]) or "none"
         after = "، ".join(f"{by_code[n]['ar']} ({n})" for n in unlocks.get(c["code"], []))
         syllabus = ATTACH.format(c["syllabus"]) if c.get("syllabus") else None
+        spec = syl["courses"].get(c["code"], {})
+        about = ""
+        if spec.get("ar"):
+            about = f"وصف المقرر: {spec['ar']}\n"
+        if spec.get("topics"):
+            about += "موضوعات المقرر (Topics): " + "؛ ".join(spec["topics"]) + ".\n"
+        if spec.get("books"):
+            about += "المراجع الأساسية: " + "؛ ".join(spec["books"]) + ".\n"
         text = (
             f"مقرر {c['ar']} ({c['en']})، رمز المقرر {c['code']}، الساعات المعتمدة {h}، "
             f"يُدرس في المستوى {lvl} (الطبعة {meta['edition']}).\n"
             f"المتطلب السابق: {pre}.\n"
             + (f"هذا المقرر متطلب سابق لـ: {after}.\n" if after else "")
+            + about
             + (f"توصيف المقرر: {syllabus}\n" if syllabus else "")
             + f"Course {c['en']} ({c['code']}), {h} credit hours, prerequisite: {pre_en}."
         )
@@ -94,12 +115,16 @@ def plan_docs(plan: dict) -> tuple[list[dict], list[dict]]:
             "id": f"course:{c['code']}",
             "title": f"{c['ar']} — {c['en']} ({c['code']})",
             "text": text,
+            "keywords": "وصف موضوعات محتوى مفردات توصيف مقرر" if spec else "",
             "source": syllabus or meta["source"],
             "type": "course",
             **common,
         })
         table.append({**{k: c[k] for k in ("code", "ar", "en", "level", "kind", "prereq")},
-                      "hours": h, "syllabus": syllabus})
+                      "hours": h, "syllabus": syllabus, "unlocks": unlocks.get(c["code"], []),
+                      "desc_ar": spec.get("ar", ""), "desc_en": spec.get("en", ""),
+                      "topics": spec.get("topics", []), "books": spec.get("books", []),
+                      "assessment": spec["assessment"] if "assessment" in spec else (default_assess if spec else [])})
 
     for lvl in sorted({c["level"] for c in courses}):
         cs = [c for c in courses if c["level"] == lvl]
@@ -199,14 +224,37 @@ def committee_docs(data: dict) -> tuple[list[dict], dict]:
                   "people": roster}
 
 
+def msc_docs(data: dict) -> list[dict]:
+    meta, docs = data["meta"], []
+    for slug, p in data["programs"].items():
+        req = [c for lvl in p["levels"].values() for c in lvl if not c[0].startswith("E")]
+        n_el = sum(1 for lvl in p["levels"].values() for c in lvl if c[0].startswith("E"))
+        total = sum(hours(c[0]) for c in req) + 3 * n_el
+        lines = "\n".join(f"- المستوى {lvl}: " + "، ".join(f"{c[1]}" + (f" ({c[0]})" if not c[0].startswith("E") else "") for c in cs)
+                          for lvl, cs in p["levels"].items())
+        el = "، ".join(f"{c[1]} ({c[0]})" for c in p["electives"])
+        docs.append({"id": f"msc:{slug}", "title": f"الخطة الدراسية لبرنامج {p['ar']} — {p['en']} study plan",
+                     "text": f"خطة {p['ar']} ({total} ساعة معتمدة تقريبًا منها الرسالة 10 ساعات):\n{lines}\n"
+                             f"المقررات الاختيارية: {el}.\nالخطة الرسمية: {p['plan']}",
+                     "keywords": f"ماجستير خطة مقررات اختيارية {p['en']} master courses electives",
+                     "source": p["plan"], "checked": str(meta["checked"]), "status": "official", "type": "plan"})
+    return docs
+
+
 def build() -> dict:
     plan = yaml.safe_load((CONTENT / "study-plan-bsc.yaml").read_text(encoding="utf-8"))
     staff = yaml.safe_load((CONTENT / "staff.yaml").read_text(encoding="utf-8"))
     comm = yaml.safe_load((CONTENT / "committees.yaml").read_text(encoding="utf-8"))
-    pdocs, table = plan_docs(plan)
+    syl = yaml.safe_load((CONTENT / "syllabi.yaml").read_text(encoding="utf-8"))
+    msc = yaml.safe_load((CONTENT / "msc-plans.yaml").read_text(encoding="utf-8"))
+    for p in msc["programs"].values():
+        p["levels"] = {str(k): v for k, v in p["levels"].items()}
+    pdocs, table = plan_docs(plan, syl)
     cdocs, people = committee_docs(comm)
-    docs = markdown_docs() + pdocs + cdocs + staff_docs(staff)
+    docs = markdown_docs() + pdocs + msc_docs(msc) + cdocs + staff_docs(staff)
     return {"built_from": "math-dept/content", "docs": docs, "courses": table, "dept": people,
+            "msc": {"meta": {k: str(v) for k, v in msc["meta"].items()}, "programs": msc["programs"]},
+            "pages": markdown_pages(),
             "plan": {k: str(v) for k, v in plan["meta"].items()}}
 
 

@@ -60,7 +60,10 @@
  },
  {
   "q": "Applied mathematics master courses",
-  "expect": "programs/msc-applied#1"
+  "expect": [
+   "programs/msc-applied#1",
+   "msc:msc-applied"
+  ]
  },
  {
   "q": "Department vision",
@@ -137,5 +140,25 @@
  {
   "q": "weather tomorrow",
   "expect": null
+ },
+ {
+  "q": "ما موضوعات مقرر التحليل المركب؟",
+  "expect": "course:2024102-3"
+ },
+ {
+  "q": "Laplace transform course",
+  "expect": "course:2022201-4"
+ },
+ {
+  "q": "مقرر فيه تشفير",
+  "expect": "course:2024110-3"
+ },
+ {
+  "q": "المقررات الاختيارية في ماجستير الإحصاء",
+  "expect": "msc:msc-stats"
+ },
+ {
+  "q": "مراجع الجبر الخطي",
+  "expect": "course:2022204-3"
  }
 ]

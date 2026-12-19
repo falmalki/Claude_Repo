@@ -1,0 +1,193 @@
+# Course specifications (توصيف المقررات) of the B.Sc. Mathematics plan.
+# Source: the official NCAAA course specification PDF linked from the program page
+# (https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21169/برنامج-بكالوريوس-الرياضيات).
+# Each entry: ar = Arabic summary written from the English description, en = short
+# English description, topics = main topics in the order of the specification,
+# books = essential references. assessment defaults to the department standard
+# (quizzes 10, assignments 10, midterm 15, midterm 15, final 50) unless given.
+meta:
+  checked: 2026-12-19
+  default_assessment: [[quizzes, 10], [assignments, 10], [midterm1, 15], [midterm2, 15], [final, 50]]
+courses:
+  202112-3:
+    ar: "يمهّد لمقررات الرياضيات الجامعية: المعادلات والمتباينات الخطية، ونظرية المعادلات وكثيرات الحدود، ونظرية ذات الحدين، والاستقراء الرياضي، والكسور الجزئية، والدوال الأسية واللوغاريتمية، ومدخل إلى الهندسة التحليلية."
+    en: "Foundation topics used throughout university mathematics, from inequalities and polynomials to partial fractions and analytic geometry."
+    topics: ["Sets, intervals and linear inequalities", "Absolute value equations and inequalities", "Theory of equations and synthetic division", "Remainder and factor theorems; rational zeros", "Fundamental theorem of algebra; Descartes' rule of signs", "Binomial theorem and Pascal's triangle", "Mathematical induction", "Partial fractions", "Functions, composition and inverses", "Exponential and logarithmic functions", "Distance and midpoint formulas; circles", "Slopes and equations of lines"]
+    books: ["Lial, Hornsby & Schneider, College Algebra and Trigonometry, Addison Wesley", "Aufmann, Barker & Nation, College Algebra and Trigonometry, 7th ed., Brooks/Cole"]
+  2021204-4:
+    ar: "الدوال المثلثية والزائدية ومعكوساتها، والنهايات والاتصال، والاشتقاق وقواعده وتطبيقاته في القيم القصوى والتقعر، وقاعدة لوبيتال، ونظريتا رول والقيمة المتوسطة، ومتسلسلتا تايلور وماكلورين."
+    en: "Limits, continuity and differentiation of elementary functions with applications."
+    topics: ["Trigonometric functions and their inverses", "Hyperbolic functions and their inverses", "Limits and their computation", "Limits involving infinity; asymptotes", "Continuity; tangent lines and rates of change", "Product, quotient and chain rules", "Derivatives of exponential, logarithmic and trigonometric functions", "Implicit and parametric differentiation", "Increasing/decreasing functions and concavity", "L'Hôpital's rule; Rolle and mean value theorems", "Taylor and Maclaurin theorems"]
+    books: ["Anton, Bivens & Davis, Calculus: Early Transcendentals, 10th ed., Wiley", "Stewart, Calculus: Early Transcendentals, 7th ed., Brooks/Cole"]
+  2022103-3:
+    ar: "القطوع المخروطية وتحويل المحاور، وأنظمة الإحداثيات الديكارتية والقطبية والأسطوانية والكروية، والمتجهات وضربها القياسي والاتجاهي، ومعادلات المستقيم والمستوى في الفضاء، والكرة والسطوح الدورانية والقطوع في الفضاء."
+    en: "Conic sections, coordinate systems and the analytic geometry of lines, planes and surfaces in space."
+    topics: ["Second-degree equations and rotation of axes", "Parabola and ellipse", "Hyperbola", "Polar, cylindrical and spherical coordinates", "Vectors; dot and cross products", "Lines and planes in space", "Sphere and its relation to lines and planes", "Quadric surfaces in space", "Surfaces of revolution"]
+    books: ["Anton & Herr, Calculus with Analytic Geometry, 5th ed., Wiley", "P. R. Vittal, Geometry, Pearson India, 2013"]
+  2022104-4:
+    ar: "التكامل المحدد والنظرية الأساسية للتفاضل والتكامل، وطرق التكامل (التعويض، التكامل بالتجزئة، التعويضات المثلثية، الكسور الجزئية)، والتكاملات المعتلة، وتطبيقات التكامل في المساحات والحجوم وطول القوس ومساحة السطح."
+    en: "Integration techniques, improper integrals and applications of the integral."
+    topics: ["Definite integral and the fundamental theorem of calculus", "Indefinite integrals and the net change theorem", "Substitution rule", "Trigonometric integrals", "Integration by parts", "Trigonometric substitution", "Partial fractions", "Improper integrals", "Area between curves; volumes", "Cylindrical shells; average value", "Arc length and surface area of revolution", "Applications to physics and engineering"]
+    books: ["Anton, Bivens & Davis, Calculus: Early Transcendentals, 10th ed., Wiley", "Stewart, Calculus: Early Transcendentals, 7th ed., Brooks/Cole"]
+  2022106-3:
+    ar: "المنطق الرياضي، والمجموعات وعملياتها، والضرب الديكارتي، والعلاقات (التكافؤ والترتيب)، والتطبيقات المتباينة والشاملة والتقابلية وتركيبها، والعمليات الثنائية والبنى الجبرية."
+    en: "Mathematical logic, sets, relations, functions and binary operations."
+    topics: ["Introduction to mathematical logic", "Sets and their properties", "Operations on sets", "Cartesian product", "Relations on sets", "Equivalence relations, classes and partitions", "Partial and total orders", "Mappings", "Injective, surjective and bijective mappings", "Composition and inverse mappings", "Binary operations and algebraic structures"]
+    books: ["Susanna S. Epp, Discrete Mathematics with Applications, 4th ed.", "Lin & Lin, Set Theory with Applications, 2nd ed., Mariner"]
+  2022201-4:
+    ar: "المعادلات التفاضلية العادية وطرق حلها: المعادلات من الرتبة الأولى (فصل المتغيرات، المتجانسة، التامة، الخطية، برنولي وريكاتي)، والمعادلات من الرتب العليا بمعاملات ثابتة ومتغيرة، وطريقة المؤثرات والمعاملات غير المعينة وتغيير البارامترات، والحل بالمتسلسلات، وتحويل لابلاس."
+    en: "First- and higher-order ODEs, series solutions and the Laplace transform."
+    topics: ["Basic concepts and formation of ODEs", "Separable and homogeneous equations", "Exact equations and integrating factors", "Linear, Bernoulli and Riccati equations", "Nonlinear first-order equations", "Higher-order linear equations with constant coefficients", "Operator method and undetermined coefficients", "Variation of parameters", "Equations with variable coefficients", "Power series solutions", "Laplace transform and initial value problems"]
+    books: ["Steven Krantz, Differential Equations Demystified, McGraw-Hill", "Richard Bronson, Schaum's Outline of Differential Equations, McGraw-Hill"]
+  2022202-4:
+    ar: "دوال عدة متغيرات: النهايات والاتصال، والمشتقات الجزئية والتفاضلات، وقاعدة السلسلة، والمشتقة الاتجاهية والتدرج، والقيم القصوى ومضاعفات لاغرانج، والتكاملات الثنائية والثلاثية بالإحداثيات المختلفة، والتكاملات الخطية والسطحية، ونظريات جرين وستوكس والتباعد."
+    en: "Multivariable and vector calculus."
+    topics: ["Functions of several variables", "Limits and continuity", "Partial derivatives and differentials", "Chain rule; tangent planes", "Directional derivatives and gradient", "Local and absolute extrema; Lagrange multipliers", "Double integrals and polar coordinates", "Triple integrals in cylindrical and spherical coordinates", "Change of variables and Jacobians", "Line integrals", "Surface area and surface integrals", "Green's, Stokes's and divergence theorems"]
+    books: ["Anton, Bivens & Davis, Calculus: Early Transcendentals, 10th ed., Wiley", "Stewart, Calculus: Early Transcendentals, 7th ed., Brooks/Cole"]
+  2022107-4:
+    ar: "مدخل إلى الإحصاء الوصفي ونظرية الاحتمالات: عرض البيانات ومقاييس النزعة المركزية والتشتت، وفضاء العينة والأحداث، والاحتمال الشرطي وقانون الاحتمال الكلي ونظرية بايز، والمتغيرات العشوائية وتوزيعاتها المتقطعة والمتصلة."
+    en: "Descriptive statistics, probability and random variables."
+    topics: ["Data types and collection", "Frequency tables and graphs", "Measures of central tendency", "Measures of dispersion", "Sample spaces and events", "Axioms and laws of probability", "Counting techniques", "Conditional probability and total probability", "Bayes' theorem and independence", "Random variables and their distributions", "Expectation and variance", "Common discrete and continuous distributions"]
+    books: ["S. Ross, A First Course in Probability, 10th ed., Pearson", "S. Ross, Introduction to Probability and Statistics for Engineers and Scientists, Elsevier"]
+  2022203-4:
+    ar: "جبر المتجهات، والقوى وتحليلها ومحصلتها، واتزان الجسيم، والعزوم، والاحتكاك، ومركز الثقل، ثم ديناميكا النقطة المادية: قوانين نيوتن، والمقذوفات، والسرعة والعجلة في الإحداثيات القطبية، والحركة الدائرية، والحركة في وسط مقاوم، والحركة التوافقية البسيطة."
+    en: "Statics and dynamics of a particle."
+    topics: ["Vector algebra; scalar and vector products", "Forces, resolution and resultant", "Equilibrium under two and several forces", "Moments and the principle of moments", "Friction", "Centre of gravity", "Rectilinear motion", "Newton's laws", "Projectiles", "Velocity and acceleration in polar coordinates", "Circular motion", "Motion in a resisting medium", "Simple harmonic motion"]
+    books: ["Gupta, Kumar & Sharma, Classical Mechanics", "Hannah & Hillier, Applied Mechanics, 3rd ed., Pearson"]
+  2022204-3:
+    ar: "المصفوفات والمحددات، وحل أنظمة المعادلات الخطية، والفضاءات المتجهة والفضاءات الجزئية، والاستقلال الخطي والأساس والبعد، وفضاءات الصفوف والأعمدة والفضاء الصفري، والتحويلات الخطية ونواتها ومداها ومصفوفتها، والقيم والمتجهات الذاتية والتقطير."
+    en: "Matrices, vector spaces, linear transformations and eigenvalues."
+    topics: ["Determinants", "Matrices and their operations", "Solving systems of linear equations", "Homogeneous systems", "Vector spaces and subspaces", "Linear independence", "Basis, dimension and change of basis", "Row, column and null spaces", "Linear transformations; kernel and range", "Matrix of a linear transformation", "Eigenvalues and eigenvectors", "Diagonalization"]
+    books: ["Kwak & Hong, Linear Algebra, 2nd ed., Springer", "Anton & Rorres, Elementary Linear Algebra, 11th ed., Wiley"]
+  2023103-4:
+    ar: "المعادلات التفاضلية الكلية، وتكوين المعادلات التفاضلية الجزئية وحل معادلات الرتبة الأولى الخطية وغير الخطية، ومعادلات الرتبة الثانية بمعاملات ثابتة المتجانسة وغير المتجانسة، وتصنيف المعادلات وفصل المتغيرات."
+    en: "Total and partial differential equations of first and second order."
+    topics: ["Review of multivariable calculus and ODE techniques", "Total differential equations", "Formation of PDEs", "Linear first-order PDEs (Lagrange's method)", "Nonlinear first-order PDEs (Charpit's method)", "Homogeneous second-order PDEs with constant coefficients", "Non-homogeneous second-order PDEs", "Classification of second-order equations", "Separation of variables"]
+    books: ["Agarwal & O'Regan, Ordinary and Partial Differential Equations, Springer", "Henner, Belozerova & Khenner, Ordinary and Partial Differential Equations, CRC"]
+  2023106-3:
+    ar: "الزمر والزمر الجزئية، وزمر التبديلات والزمر الدائرية، ورتبة العنصر، والمجموعات المشاركة ونظرية لاغرانج، والزمر الجزئية الناظمية وزمر خارج القسمة، والتشاكل والتماثل ونظريات التماثل الأساسية، والتماثلات الذاتية."
+    en: "Groups, subgroups, quotient groups and homomorphisms."
+    topics: ["Algebraic systems; semigroups, monoids and groups", "Basic properties of groups", "Subgroups", "Permutation groups", "Cyclic groups and order of elements", "Cosets and Lagrange's theorem", "Normal subgroups and factor groups", "Homomorphisms and isomorphisms", "Fundamental isomorphism theorems", "Automorphisms"]
+    books: ["W. K. Nicholson, Introduction to Abstract Algebra, 4th ed., Wiley", "J. B. Fraleigh, A First Course in Abstract Algebra, 7th ed., Addison-Wesley"]
+  2023101-3:
+    ar: "المتغيرات العشوائية المتعددة والتوزيعات المشتركة والهامشية والشرطية، والعزوم المختلطة ومعامل الارتباط، واستقلال المتغيرات، وتوزيعات دوال المتغيرات العشوائية، ثم مفاهيم الاستدلال الإحصائي وطرق التقدير وخصائص المقدّر الجيد."
+    en: "Multivariate random variables, transformations and point estimation."
+    topics: ["Joint probability mass functions", "Joint density functions; marginals", "Joint distribution functions", "Conditional distributions", "Mixed moments and correlation coefficient", "Independence of random variables", "Distribution function method", "Transformation method", "Moment generating function method", "Population, sample and sampling distributions", "Method of moments and maximum likelihood", "Unbiasedness and sufficiency", "Cramér–Rao inequality and efficiency"]
+    books: ["Devore & Berk, Modern Mathematical Statistics with Applications, 2nd ed., Springer", "Bartoszyński & Niewiadomska-Bugaj, Probability and Statistical Inference, 2nd ed."]
+  2023102-3:
+    ar: "الأعداد الحقيقية وخصائصها وبديهية الاكتمال، وطوبولوجيا خط الأعداد، والمتتاليات ونهاياتها ومتتاليات كوشي، والمتسلسلات واختبارات تقاربها، ونهايات الدوال والاتصال والاشتقاق ونظريات القيمة المتوسطة وتايلور."
+    en: "Rigorous foundations of the real line, sequences, continuity and differentiation."
+    topics: ["Algebraic and order properties of R", "Supremum, infimum and the completeness axiom", "Archimedean property", "Open and closed sets on the line", "Countable and uncountable sets", "Sequences and limits; monotone sequences", "Cauchy sequences; Bolzano–Weierstrass", "Limit superior and inferior", "Series and convergence tests", "Limits of functions and continuity", "Differentiability and mean value theorems", "L'Hôpital's rule and Taylor's theorem"]
+    books: ["Peter A. Loeb, Real Analysis, Springer, 2016", "Michael Field, Essential Real Analysis, Springer"]
+  2023201-4:
+    ar: "مسألة شتورم-ليوفيل والدوال والقيم الذاتية، ومتسلسلات فورييه وتحويلاته وتطبيقها على مسائل القيم الحدية، والدوال الخاصة: جاما وبيتا والدوال فوق الهندسية ودوال بسل ولوجندر وهيرميت."
+    en: "Sturm–Liouville theory, Fourier analysis and special functions."
+    topics: ["Sturm–Liouville problems", "Eigenfunctions, eigenvalues and orthonormal sets", "Fourier series; odd and even functions", "Half-range sine and cosine series", "Fourier transforms and their properties", "Solving boundary value problems with Fourier transforms", "Gamma and beta functions", "Hypergeometric functions", "Bessel functions", "Legendre polynomials", "Hermite functions and recursion relations"]
+    books: ["Mathai & Haubold, Special Functions for Applied Scientists, Springer, 2008"]
+  2023202-4:
+    ar: "تكامل ريمان وخصائصه والتكاملات المعتلة، ومتتاليات ومتسلسلات الدوال والتقارب المنتظم، ومدخل إلى نظرية القياس: قياس ليبيغ والدوال القابلة للقياس وتكامل ليبيغ ونظريات التقارب."
+    en: "Riemann integration, uniform convergence and an introduction to Lebesgue measure."
+    topics: ["Upper and lower sums; the Riemann integral", "Properties of the Riemann integral", "Improper integrals", "Sequences and series of functions", "Uniform convergence", "Outer measure and Lebesgue measure", "Carathéodory–Hahn extension theorem", "Measurable functions", "The Lebesgue integral", "Monotone and dominated convergence theorems"]
+    books: ["Stein & Shakarchi, Real Analysis: Measure Theory, Integration and Hilbert Spaces, Princeton", "H. L. Royden, Real Analysis"]
+  2023203-3:
+    ar: "الحلقات وأمثلتها والحلقات الجزئية، وقواسم الصفر والعناصر المعدومة القوى والجامدة، ومجالات التكامل وحلقات القسمة والحقول، والمثاليات وحلقات خارج القسمة، والمثاليات الأولية والعظمى، وتشاكلات الحلقات ونظريات التماثل، والتحليل في مجالات التكامل."
+    en: "Rings, ideals, quotient rings and ring homomorphisms."
+    topics: ["Definition and examples of rings", "Elementary theorems in ring theory", "Zero divisors, nilpotent and idempotent elements", "Integral domains, division rings and fields", "Subrings", "Left, right and two-sided ideals", "Quotient rings", "Prime and maximal ideals", "Ring homomorphisms and isomorphisms", "Isomorphism theorems", "Factorization in integral domains", "Principal ideal domains"]
+    books: ["J. B. Fraleigh, A First Course in Abstract Algebra, 7th ed., Addison-Wesley", "W. K. Nicholson, Introduction to Abstract Algebra, 4th ed., Wiley"]
+  2023204-3:
+    ar: "مدخل إلى ميكانيكا الموائع: حركيات الموائع ومعادلة الاستمرارية، وجهد السرعة والدوامية، ومعادلات الحركة للموائع المثالية واللزجة، والحركة في بعدين ودالة التيار، والجهد المركب والمصادر والمصبات والمزدوجات."
+    en: "Kinematics and dynamics of ideal fluids and two-dimensional flow."
+    topics: ["Fluid kinematics; velocity and acceleration", "Ideal and real fluids", "Equation of continuity", "Velocity potential and vorticity", "Equations of motion; Euler's equations", "Bernoulli's equation", "Two-dimensional flow and the stream function", "Complex potential and Cauchy–Riemann relations", "Uniform stream, sources and sinks", "Doublets and image systems"]
+    books: ["P. P. Gupta, Hydrodynamics", "Munson, Young & Okiishi, Fundamentals of Fluid Mechanics, 4th ed."]
+  2024101-3:
+    ar: "الفضاءات الطوبولوجية: المجموعات المفتوحة والمغلقة ونقاط النهاية والانغلاق والداخل والحدود، والقاعدة والقاعدة الجزئية وطوبولوجيا الضرب، والاتصال والتطبيقات المفتوحة والمغلقة والتشاكل الطوبولوجي، وبديهيات الفصل، والفضاءات المترية، والترابط والتراص."
+    en: "Topological spaces, continuity, separation, connectedness and compactness."
+    topics: ["Topological spaces; open and closed sets", "Limit points and closure", "Interior, exterior and boundary", "Bases, subbases and product topology", "Continuous functions", "Open and closed maps; homeomorphisms", "Separation axioms", "Metric spaces", "Connectedness and components", "Compactness"]
+    books: ["A. Alam, Fundamentals of General Topology: Problems and Exercises (Arabic), 2005", "J. R. Munkres, Topology, 2nd ed., Pearson"]
+  2024102-3:
+    ar: "الأعداد المركبة وخصائصها الجبرية والهندسية، ودوال المتغير المركب والاشتقاق ومعادلات كوشي-ريمان والدوال التحليلية، والدوال الأولية، والتكامل الكنتوري ونظرية كوشي، ومتسلسلات تايلور ولوران، والبواقي وتطبيقاتها."
+    en: "Complex numbers, analytic functions, contour integration and residues."
+    topics: ["Complex numbers; moduli and conjugates", "Polar and exponential forms; roots", "Functions of a complex variable; limits and continuity", "Differentiation and Cauchy–Riemann equations", "Analytic and harmonic functions", "Elementary functions", "Contour integrals and Cauchy's theorem", "Cauchy integral formula; fundamental theorem of algebra", "Sequences and series; Taylor and Laurent series", "Isolated singularities and residues", "Residue theorem and applications"]
+    books: ["Brown & Churchill, Complex Variables and Applications, 8th ed., McGraw-Hill", "R. P. Boas, Invitation to Complex Analysis, MAA"]
+  2024103-3:
+    ar: "مدخل إلى التحليل العددي: الأخطاء والحساب بالفاصلة العائمة، والحلول العددية للمعادلات غير الخطية وأنظمة المعادلات الخطية، والفروق المحدودة والاستكمال، والاشتقاق والتكامل العدديان، والحل العددي للمعادلات التفاضلية العادية."
+    en: "Numerical methods for equations, interpolation, integration and ODEs."
+    topics: ["Round-off errors and floating-point arithmetic", "Bisection, fixed-point and Newton's methods", "Direct methods for linear systems", "Jacobi and Gauss–Seidel iterations", "Finite differences and interpolation", "Numerical differentiation", "Trapezoidal and Simpson's rules", "Error analysis of quadrature", "Euler and Runge–Kutta methods for initial value problems"]
+    books: ["Burden & Faires, Numerical Analysis, 10th ed., Cengage", "Rao V. Dukkipati, Numerical Methods, New Age"]
+  2024110-3:
+    ar: "تطبيقات الجبر المجرد في التشفير ونظرية الترميز: أنظمة التشفير الكلاسيكية (الإزاحة، الاستبدال، أفيني، هيل، التبديل، التشفير التدفقي)، وتحليل الشيفرات، والشيفرات الخطية وشيفرات الزمر وتصحيح الأخطاء."
+    en: "Cryptography and coding theory as applications of abstract algebra."
+    topics: ["Private-key and public-key cryptography", "Shift, substitution and affine ciphers", "Permutation and Hill ciphers", "Stream and autokey ciphers", "Linear recursive ciphers", "Cryptanalysis of substitution ciphers", "Cryptanalysis of LFSR stream ciphers", "Error-detecting and error-correcting codes", "Linear codes and group codes; coset decoding"]
+    books: ["D. R. Stinson, Cryptography: Theory and Practice, 4th ed., CRC", "J. A. Buchmann, Introduction to Cryptography, Springer"]
+  2024111-3:
+    ar: "أساسيات الأمثلية الخطية وغير الخطية: البرمجة الخطية وطريقة السمبلكس والثنائية وتحليل الحساسية، ومسائل النقل والتخصيص والشبكات، والأمثلية المقيدة وغير المقيدة وشروط كاروش-كون-تكر، والبرمجة الديناميكية والصحيحة."
+    en: "Linear and nonlinear optimization with applications."
+    topics: ["Modelling and graphical solution of linear programs", "The simplex method", "Duality and sensitivity analysis", "Transportation problems", "Assignment problems", "Network optimization", "Constrained optimization; Lagrange and KKT conditions", "Unconstrained optimization and descent methods", "Dynamic and integer programming", "Multicriteria optimization with MATLAB or TORA"]
+    books: ["S. S. Rao, Engineering Optimization: Theory and Practice, 4th ed., Wiley", "H. A. Taha, Operations Research: An Introduction, 9th ed., Pearson"]
+  2024115-3:
+    ar: "مبادئ التحليل الدالي: الفضاءات المترية والاكتمال، والفضاءات المتجهة والمعيارية، والتراص والبعد المنتهي، والمؤثرات والدوال الخطية المحدودة، وفضاءات الضرب الداخلي وهلبرت ونظرية تمثيل ريس، ونظرية النقطة الثابتة لباناخ، ومدخل إلى النظرية الطيفية."
+    en: "Metric, normed and Hilbert spaces and bounded linear operators."
+    topics: ["Metric spaces; open and closed sets", "Convergence and Cauchy sequences; completeness", "Vector and normed spaces", "Banach spaces", "Compactness and finite dimension", "Bounded linear operators", "Linear functionals and dual spaces", "Inner product and Hilbert spaces", "Riesz representation theorem; adjoint operators", "Open mapping and closed graph theorems", "Banach fixed point theorem", "Spectral theory of linear operators"]
+    books: ["E. Zeidler, Applied Functional Analysis, Springer", "K. Yosida, Functional Analysis, 6th ed., Springer"]
+  2024112-3:
+    ar: "العمليات العشوائية وتطبيقاتها: الدوال المولدة للاحتمال والتوقع الشرطي، وسلاسل ماركوف المتقطعة والمتصلة وتصنيف حالاتها، وعملية بواسون، وطرق مونت كارلو وسلاسل ماركوف مونت كارلو، ونماذج ماركوف المخفية."
+    en: "Markov chains, Poisson processes and Monte Carlo methods."
+    topics: ["Probability generating functions", "Conditioning to compute expectations and probabilities", "Stochastic processes and their types", "Discrete-time Markov chains", "Classification of states", "Continuous-time Markov chains", "Counting processes; stationary and independent increments", "The Poisson process", "Monte Carlo and Markov chain Monte Carlo", "Bayesian and non-parametric inference", "Hidden Markov models", "Gaussian Markov random fields"]
+    books: ["Karlin & Taylor, A First Course in Stochastic Processes, 2nd ed., Academic Press", "Papoulis & Pillai, Probability, Random Variables and Stochastic Processes, McGraw-Hill"]
+  2024113-3:
+    ar: "مفاهيم الرياضيات الحيوية: تحليل الاستقرار وسلوك المستوى الطوري وحقول الاتجاه ومعيار راوث-هورويتز، والتشعبات، وديناميكا مجتمعات النوع الواحد والنوعين ونماذج التنافس والافتراس، والاتزان والاستقرار في بعد وبعدين."
+    en: "Dynamical-systems models in biology: stability, bifurcation and population dynamics."
+    topics: ["Stability analysis", "Phase-plane behaviour and direction fields", "Routh–Hurwitz criterion", "Bifurcation types", "Single-species population models", "Two-species models: competition and predation", "Equilibria and stability in one and two dimensions"]
+    books: ["Chou & Friedman, Introduction to Mathematical Biology: Modeling, Analysis and Simulations, Springer"]
+  2024114-3:
+    ar: "تحليل الممتدات وتطبيقاته الفيزيائية والهندسية: اصطلاح الجمع ودلتا كرونيكر، وتعريف الممتدات المتغايرة والمتغايرة العكسية، والممتد المتري، ورموز التبديل، ورموز كريستوفل والاشتقاق المتغاير، وممتد ريمان وخاصية بيانكي وممتد آينشتاين."
+    en: "Tensor algebra and calculus with geometric applications."
+    topics: ["Summation convention", "Kronecker delta", "Covariant and contravariant tensors", "Metric tensor and its properties", "Permutation symbols", "Distance in curvilinear coordinates", "Christoffel symbols", "Covariant derivative", "Riemann curvature tensor", "Bianchi identity and Einstein tensor"]
+    books: ["D. C. Kay, Schaum's Outline of Tensor Calculus, McGraw-Hill", "I. S. Sokolnikoff, Tensor Analysis: Theory and Applications"]
+  2024201-3:
+    ar: "مشروع بحثي فردي بإشراف عضو هيئة تدريس: مراجعة الأدبيات، وكتابة مقترح البحث، والإطار النظري، واستخدام الأدوات الحاسوبية، وتحليل النتائج، ثم كتابة تقرير بحثي وعرضه وملصق علمي."
+    en: "Individual supervised research project ending in a report, presentation and poster."
+    topics: ["Research design", "Writing a project proposal", "Literature review", "Theoretical framework and hypotheses", "Computational techniques and tools", "Analysing results", "Writing the research report", "Presentation and evaluation"]
+    books: ["Davis, Davis & Dunagan, Scientific Papers and Presentations, 3rd ed., Elsevier", "J. Creswell, Research Design, SAGE"]
+    assessment: []
+  2024202-3:
+    ar: "النمذجة الرياضية: نمذجة التغير بمعادلات الفروق والأنظمة الديناميكية، والتناسب والتشابه الهندسي، والملاءمة البيانية والتحليلية وطريقة المربعات الصغرى، ونماذج كثيرات الحدود والشرائح التكعيبية، ونماذج المحاكاة والمخططات، والنمذجة بالمعادلات التفاضلية مع تطبيقات حيوية وكيميائية واجتماعية."
+    en: "Building, fitting and analysing mathematical models."
+    topics: ["Modelling change with difference equations", "Dynamical systems of difference equations", "Proportionality", "Geometric similarity", "Graphical and analytic fitting", "Least squares", "Polynomial models and smoothing", "Cubic splines", "Simulation modelling", "Modelling with graphs", "Modelling with differential equations", "Applications in biology, chemistry and social sciences"]
+    books: ["S. Banerjee, Mathematical Modelling: Models, Analysis and Applications, CRC", "Giordano et al., A First Course in Mathematical Modeling, Cengage"]
+  2024203-2:
+    ar: "استخدام الحزم البرمجية (MATLAB أو Maple أو Mathematica) في العمليات الرياضية والمصفوفات والرسوم ثنائية وثلاثية الأبعاد، وتنفيذ خوارزميات الطرق العددية لحل المعادلات غير الخطية والأنظمة الخطية والمعادلات التفاضلية."
+    en: "Scientific computing with MATLAB, Maple or Mathematica."
+    topics: ["Basic commands and simple programs", "Vectors and matrices", "2D and 3D graphics", "Algorithms and programming", "Solving nonlinear equations", "Direct and iterative methods for linear systems", "Solving ordinary differential equations"]
+    books: ["Woodford & Phillips, Numerical Methods with Worked Examples: MATLAB Edition, Springer", "Lindfield & Penny, Numerical Methods Using MATLAB, Academic Press"]
+  2024204-3:
+    ar: "الهندسة التفاضلية للمنحنيات والسطوح في الفضاء الإقليدي: المنحنيات المنتظمة وطول القوس والانحناء واللي وصيغ فرينيه، والسطوح المنتظمة والصيغتان الأساسيتان الأولى والثانية، والانحناء الغاوسي والمتوسط."
+    en: "Curves and surfaces in Euclidean three-space."
+    topics: ["Curves and their representations", "Regular curves and arc length", "Tangent, normal and binormal", "Osculating, normal and rectifying planes", "Curvature, torsion and Frenet–Serret formulas", "Regular parametric surfaces", "Tangent and normal planes", "First fundamental form", "Second fundamental form", "Normal, Gaussian and mean curvature"]
+    books: ["K. Tapp, Differential Geometry of Curves and Surfaces, Springer"]
+  2024205-3:
+    ar: "مدخل إلى الرياضيات المالية: القيمة المستقبلية والحالية، والدفعات الدورية، وصافي القيمة الحالية ومعدل العائد الداخلي، وتقييم السندات، والعائد المتوقع والتباين والمحافظ الاستثمارية وأمثلتها، وتكلفة التأمين والأقساط العادلة."
+    en: "Interest theory, investment appraisal, portfolios and insurance pricing."
+    topics: ["Future value", "Present value and annuities", "Net present value", "Payback rule", "Internal rate of return", "Bond valuation", "Expected return and variance", "Portfolio weights, return and variance", "Portfolio optimization", "Insurance cost and fair premiums", "Expected claim costs and timing", "Administrative costs and profit loading"]
+    books: ["Vaaler & Daniel, Mathematical Interest Theory, AMS", "S. Kellison, The Theory of Interest, McGraw-Hill"]
+  2024210-3:
+    ar: "مبادئ العد والتضمين والإقصاء ومبدأ برج الحمام، والبراهين الرياضية، والدوال المولدة، وعلاقات التكرار، ونظرية المخططات: الترابط والمخططات المستوية والتلوين ومخططات أويلر وهاملتون، ومسائل أقصر مسار، والأشجار وتطبيقاتها."
+    en: "Combinatorics, recurrences and graph theory."
+    topics: ["Basic counting principles", "Inclusion–exclusion and pigeonhole principles", "Mathematical proofs", "Generating functions", "Recurrence relations", "Basic concepts of graph theory", "Connectivity", "Planar graphs", "Colouring and chromatic polynomials", "Eulerian and Hamiltonian graphs", "Travelling salesman and shortest paths", "Trees and their applications"]
+    books: ["T. Koshy, Discrete Mathematics with Applications, Academic Press"]
+  2024211-3:
+    ar: "التطور التاريخي لميكانيكا الكم والفرق بينها وبين الميكانيكا الكلاسيكية، ومعادلة شرودنغر والتفسير الإحصائي ومبدأ عدم اليقين، والحالات المستقرة والبئر اللانهائي والمتذبذب التوافقي، وفضاء هلبرت ورموز ديراك، وميكانيكا الكم في ثلاثة أبعاد وذرة الهيدروجين والزخم الزاوي والغزل."
+    en: "Foundations of non-relativistic quantum mechanics."
+    topics: ["Historical development; classical versus quantum", "Schrödinger equation and statistical interpretation", "Normalization, momentum and the uncertainty principle", "Stationary states; infinite square well", "Harmonic oscillator", "Free particle and delta-function potential", "Hilbert space and observables", "Dirac notation", "Quantum mechanics in three dimensions", "Hydrogen atom, angular momentum and spin"]
+    books: ["D. J. Griffiths, Introduction to Quantum Mechanics, 2nd ed., Pearson", "R. L. Liboff, Introductory Quantum Mechanics, Addison-Wesley"]
+  2024212-3:
+    ar: "تحليل البيانات في البحوث الصحية: التقدير واختبار الفرضيات، والانحدار الخطي البسيط والمتعدد واختيار المتغيرات، والانحدار اللوجستي، وتحليل التباين، وتحليل البقاء ومنحنيات كابلان-ماير ونموذج كوكس."
+    en: "Regression, logistic regression and survival analysis for health data."
+    topics: ["Data analysis for clinical trials", "Statistical measurement in health research", "Estimation and sampling distributions", "Hypothesis testing", "Simple and multiple linear regression", "Correlation analysis", "Qualitative independent variables", "Variable selection", "Logistic regression", "Analysis of variance", "Survival analysis and censoring", "Kaplan–Meier estimator and log-rank test"]
+    books: ["W. W. Daniel, Biostatistics: A Foundation for Analysis in the Health Sciences, 10th ed., Wiley"]
+  2023205-2:
+    ar: "توصيف هذا المقرر منشور ملفًا مصوّرًا لا يمكن استخراج نصه، فارجع إلى الملف الرسمي."
+    en: "The specification for this course is a scanned file; open the official PDF."
+    topics: []
+    books: []
+    assessment: []
