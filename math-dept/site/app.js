@@ -27,7 +27,7 @@
       faculty: "أعضاء هيئة التدريس", committees: "اللجان", male: "شطر الطلاب", female: "شطر الطالبات",
       chair: "الرئيس", vice: "نائبة الرئيس", coord: "المنسق", members: "الأعضاء", roles: n => n === 1 ? "مهمة واحدة في اللجان" : n === 2 ? "مهمتان في اللجان" : `${n} ${n < 11 ? "مهام" : "مهمة"} في اللجان`,
       tabPath: "مخطط المسار", tabGpa: "حاسبة المعدل", tabDeptShort: "الأعضاء واللجان",
-      pathTitle: "مخطط المسار الدراسي", pathLede: "حدّد المقررات التي اجتزتها، وسيقترح المساعد ما يمكنك تسجيله الفصل القادم بحسب المتطلبات السابقة.",
+      pathTitle: "مدقق الخطة ومخطط المسار", pathLede: "حدّد المقررات التي اجتزتها، وسيقترح المساعد ما يمكنك تسجيله الفصل القادم بحسب المتطلبات السابقة.",
       uptoLabel: "اجتزت حتى", loadLabel: "ساعات الفصل القادم", clear: "مسح التحديد", none: "—", uptoOpt: n => n === 0 ? "اختر مستوى" : `نهاية المستوى ${n}`,
       progress: "التقدم نحو التخرج", of: n => `من ${n} ساعة`, doneHrs: "ساعات مجتازة", leftHrs: "ساعات متبقية", openCount: "مقررات متاحة الآن",
       suggestTitle: "اقتراح للفصل القادم", suggestNone: "لا توجد مقررات متاحة. حدّد المقررات التي اجتزتها أولًا.",
@@ -85,7 +85,7 @@
       faculty: "Faculty members", committees: "Committees", male: "Male section", female: "Female section",
       chair: "Chair", vice: "Vice chair", coord: "Coordinator", members: "Members", roles: n => `${n} committee role${n === 1 ? "" : "s"}`,
       tabPath: "Path planner", tabGpa: "GPA calculator", tabDeptShort: "Faculty & committees",
-      pathTitle: "Study path planner", pathLede: "Tick the courses you have passed and the assistant suggests what you can register next semester, based on prerequisites.",
+      pathTitle: "Plan checker and path planner", pathLede: "Tick the courses you have passed and the assistant suggests what you can register next semester, based on prerequisites.",
       uptoLabel: "Passed up to", loadLabel: "Next semester hours", clear: "Clear", none: "—", uptoOpt: n => n === 0 ? "Pick a level" : `End of level ${n}`,
       progress: "Progress to graduation", of: n => `of ${n} hours`, doneHrs: "Hours passed", leftHrs: "Hours left", openCount: "Courses open now",
       suggestTitle: "Suggested for next semester", suggestNone: "No courses are open. Tick the courses you have passed first.",
@@ -118,7 +118,7 @@
   };
   /* Strings for the multi-page layout */
   Object.assign(T.ar, {
-    nav: [["", "الرئيسية"], ["programs", "البرامج"], ["courses", "دليل المقررات"], ["regulations", "اللوائح والأدلة"], ["dept", "القسم وأعضاؤه"], ["path", "مخطط المسار"], ["gpa", "حاسبة المعدل"]],
+    nav: [["", "الرئيسية"], ["programs", "البرامج"], ["courses", "دليل المقررات"], ["map", "خريطة المتطلبات"], ["regulations", "اللوائح والأدلة"], ["dept", "القسم وأعضاؤه"], ["path", "مدقق الخطة"], ["gpa", "حاسبة المعدل"]],
     eyebrow: "دليل الطالب وعضو هيئة التدريس",
     home: "الرئيسية", exploreTitle: "استكشف الدليل", glanceTitle: "خطة البكالوريوس في لمحة", glanceSub: "اضغط على أي مستوى لعرض مقرراته",
     tiles: {
@@ -126,7 +126,8 @@
       courses: ["دليل المقررات", "وصف كل مقرر وموضوعاته ومراجعه وطريقة تقييمه"],
       regulations: ["اللوائح والأدلة", "لائحة الدراسة والاختبارات مادةً مادة، والأدلة والنماذج"],
       dept: ["القسم وأعضاؤه", "الرؤية والرسالة، وأعضاء هيئة التدريس، ولجان القسم"],
-      path: ["مخطط المسار", "اعرف المقررات المتاحة لك الفصل القادم"],
+      map: ["خريطة المتطلبات", "شاهد كيف تتسلسل مقررات الخطة واضغط أي مقرر لترى ما قبله وما بعده"],
+      path: ["مدقق الخطة ومخطط المسار", "حدّد ما أنهيته واعرف المتبقي للتخرج وما يمكنك تسجيله الآن"],
       gpa: ["حاسبة المعدل", "احسب معدلك الفصلي والتراكمي وما تحتاجه لهدفك"],
     },
     answersFor: q => `نتائج: «${q}»`,
@@ -148,10 +149,14 @@
     regsTitle: "اللوائح والأدلة", regsSub: "ملخص منظّم للوائح الرسمية مع أرقام المواد ورابط كل ملف. ارجع دائمًا إلى النص الرسمي.",
     contents: "المحتويات", deptTitle: "القسم وأعضاؤه", deptSub: "نبذة عن القسم ورؤيته ورسالته، وأعضاء هيئة التدريس، ولجان القسم.",
     aboutDept: "عن القسم", pathSub: "حدّد المقررات التي اجتزتها، وسيقترح المساعد ما يمكنك تسجيله الفصل القادم بحسب المتطلبات السابقة.",
+    mapTitle: "خريطة المتطلبات السابقة", mapSub: "كل مقرر في خطة البكالوريوس له متطلب أو يفتح مقررًا آخر، مرتّبًا حسب المستوى. اضغط أي مقرر لتتبّع سلسلته كاملة.",
+    mapMine: "لوّن الخريطة بتقدّمي", mapHint: "اضغط مقررًا لإظهار سلسلته. اضغط مرة أخرى أو في مكان فارغ للإلغاء.",
+    stDone: "أنهيته", stOpen: "متاح الآن", stLocked: "ينتظر متطلبًا", before: n => n ? `${n} قبله` : "لا متطلب قبله", after: n => n ? `${n} بعده` : "لا يفتح مقررًا", openPage: "صفحة المقرر",
+    remainT: "المتبقي للتخرج", remainCore: "مقررات المستويات 1–10 المتبقية", remainPool: "من مقررات المستوى الأخير والاختيارية", openNow: "يمكنك تسجيلها الآن", waiting: "تنتظر متطلبًا", allCoreDone: "أنهيت كل مقررات المستويات 1–10.", mapLink: "عرض على خريطة المتطلبات",
     notFound: "الصفحة غير موجودة", backHome: "العودة إلى الرئيسية", footT: "روابط سريعة",
   });
   Object.assign(T.en, {
-    nav: [["", "Home"], ["programs", "Programs"], ["courses", "Courses"], ["regulations", "Regulations"], ["dept", "Department"], ["path", "Path planner"], ["gpa", "GPA calculator"]],
+    nav: [["", "Home"], ["programs", "Programs"], ["courses", "Courses"], ["map", "Prerequisite map"], ["regulations", "Regulations"], ["dept", "Department"], ["path", "Plan checker"], ["gpa", "GPA calculator"]],
     eyebrow: "A guide for students and faculty",
     home: "Home", exploreTitle: "Explore the guide", glanceTitle: "The B.Sc. plan at a glance", glanceSub: "Pick a level to see its courses",
     tiles: {
@@ -159,7 +164,8 @@
       courses: ["Course catalogue", "Description, topics, textbooks and assessment of each course"],
       regulations: ["Regulations & guides", "The study and exam regulation article by article, plus guides and forms"],
       dept: ["Department & people", "Vision and mission, faculty members and committees"],
-      path: ["Path planner", "See which courses you can take next semester"],
+      map: ["Prerequisite map", "See how the plan's courses chain together; pick one to trace it"],
+      path: ["Plan checker", "Tick what you finished, see what remains and what you can register now"],
       gpa: ["GPA calculator", "Semester and cumulative GPA, and what you need for your target"],
     },
     answersFor: q => `Results: “${q}”`,
@@ -181,6 +187,10 @@
     regsTitle: "Regulations & guides", regsSub: "An organised summary of the official regulations with article numbers and file links. Always check the official text.",
     contents: "Contents", deptTitle: "Department & people", deptSub: "About the department, its vision and mission, faculty members and committees.",
     aboutDept: "About the department", pathSub: "Tick the courses you have passed and the assistant suggests what you can register next semester.",
+    mapTitle: "Prerequisite map", mapSub: "Every B.Sc. course that has or is a prerequisite, by level. Pick a course to trace its whole chain.",
+    mapMine: "Colour by my progress", mapHint: "Pick a course to show its chain. Pick it again or an empty spot to clear.",
+    stDone: "Done", stOpen: "Open now", stLocked: "Waiting", before: n => n ? `${n} before` : "no prerequisite", after: n => n ? `${n} after` : "leads to none", openPage: "Course page",
+    remainT: "Left to graduate", remainCore: "Remaining level 1–10 courses", remainPool: "from final-level and elective courses", openNow: "You can register now", waiting: "Waiting for a prerequisite", allCoreDone: "All level 1–10 courses are done.", mapLink: "Show on the prerequisite map",
     notFound: "Page not found", backHome: "Back to home", footT: "Quick links",
   });
   const DEPT = "https://tu.edu.sa/Ar/قسم-الرياضيات-والاحصاء/247/Pages/21979/كلمة-رئيس-القسم";
@@ -291,7 +301,8 @@
   function renderNav() {
     const cur = route[0] === "program" ? "programs" : route[0] === "course" ? "courses" : route[0] === "ask" ? "" : route[0];
     $("nav").innerHTML = T[lang].nav.map(([k, l]) => `<a href="#/${k}" ${k === cur ? 'aria-current="page"' : ""}>${esc(l)}</a>`).join("");
-    $("footNav").innerHTML = `<b>${T[lang].footT}</b>` + T[lang].nav.slice(1).map(([k, l]) => `<a href="#/${k}">${esc(l)}</a>`).join("");
+    $("footNav").innerHTML = `<b>${T[lang].footT}</b>` + T[lang].nav.slice(1).map(([k, l]) => `<a href="#/${k}">${esc(l)}</a>`).join("") +
+      (data?.sources?.updated ? `<span class="fresh"><i aria-hidden="true"></i>${lang === "ar" ? `آخر تحقق آلي من ${data.sources.count} مصدرًا رسميًا: ` : `Last automatic check of ${data.sources.count} official sources: `}<bdi>${esc(data.sources.updated)}</bdi></span>` : "");
   }
   function renderStats() {
     const t = T[lang], n = [data.plan.total_hours, data.courses.length, data.dept.people.length, data.dept.committees.length];
@@ -447,13 +458,82 @@
       </div>
       <aside class="side">
         <div class="box"><h3>${t.factsT}</h3><dl class="kv"><dt>${t.code}</dt><dd><bdi class="code">${esc(c.code)}</bdi></dd><dt>${t.hours}</dt><dd>${c.hours}</dd><dt>${lang === "ar" ? "المستوى" : "Level"}</dt><dd>${esc(t.level(c.level))}</dd><dt>${lang === "ar" ? "النوع" : "Type"}</dt><dd>${esc(t.kinds[c.kind])}</dd></dl>
-          <div class="stackbtn">${c.syllabus ? ext(c.syllabus, t.syllabusBtn, "btn-solid") : ""}<button type="button" class="btn-line" id="toGpa">${t.addGpa}</button><a class="btn-line" href="#/program/bsc/${c.level}">${t.inPlan}: ${esc(t.levelShort(c.level))}</a></div></div>
+          <div class="stackbtn">${c.syllabus ? ext(c.syllabus, t.syllabusBtn, "btn-solid") : ""}<button type="button" class="btn-line" id="toGpa">${t.addGpa}</button><a class="btn-line" href="#/program/bsc/${c.level}">${t.inPlan}: ${esc(t.levelShort(c.level))}</a><a class="btn-line" href="#/map/${c.code}">${t.mapLink}</a></div></div>
         ${sameLevel.length ? `<div class="box"><h3>${lang === "ar" ? "مقررات أخرى في المستوى نفسه" : "Same level"}</h3><div class="minis">${sameLevel.map(mini).join("")}</div></div>` : ""}
       </aside></div>`;
     $("toGpa").addEventListener("click", () => {
       if (!state.rows.some(r => r.name === c.ar || r.name === c.en)) state.rows = [...state.rows.filter(r => r.name), { name: cname(c), hours: c.hours, grade: "A" }];
       save(); location.hash = "#/gpa";
     });
+  }
+
+
+  /* ---------- Prerequisite map ---------- */
+  const mapState = { focus: null, mine: true };
+  function viewMap() {
+    const t = T[lang], C = data.courses, B = byCode();
+    head(esc(t.mapTitle), esc(t.mapSub), [["", t.mapTitle]]);
+    const linked = new Set(); C.forEach(c => c.prereq.forEach(p => { linked.add(p); linked.add(c.code); }));
+    const nodes = C.filter(c => linked.has(c.code) || c.kind === "math");
+    const levels = [...new Set(nodes.map(c => c.level))].sort((a, b) => a - b);
+    const W = 1120, NW = 150, NH = 50, GX = 12, PADX = 110, per = Math.floor((W - PADX + GX) / (NW + GX)), BAND = 36;
+    const pos = {}; let y = 16; const bands = [];
+    // order each level by the mean position of its prerequisites to keep edges short
+    for (const l of levels) {
+      let cs = nodes.filter(c => c.level === l);
+      const key = c => { const xs = c.prereq.map(p => pos[p]?.x).filter(v => v != null); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : (c.kind === "math" ? 0 : 1e4); };
+      cs = cs.map(c => [key(c), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      const rows = Math.ceil(cs.length / per), top = y;
+      cs.forEach((c, i) => {
+        const r = Math.floor(i / per), inRow = Math.min(per, cs.length - r * per), k = i % per;
+        const x0 = PADX + ((W - PADX) - (inRow * NW + (inRow - 1) * GX)) / 2 + k * (NW + GX);
+        pos[c.code] = { x: x0, y: top + r * (NH + 22) };
+      });
+      y = top + rows * (NH + 22) - 22 + BAND;
+      bands.push([l, top - 10, y - BAND + 10]);
+    }
+    const H = y;
+    const X = x => lang === "ar" ? W - x - NW : x, LX = lang === "ar" ? W - 10 : 10;
+    const done = new Set(state.done), open = new Set(MathTools.available(C, state.done).map(c => c.code));
+    const st = c => done.has(c) ? "done" : open.has(c) ? "open" : "locked";
+    const edges = nodes.flatMap(c => c.prereq.filter(p => pos[p]).map(p => [p, c.code]));
+    const short = s => s.length > 24 ? s.slice(0, 23) + "…" : s;
+    const svg = `<svg class="pmap${mapState.mine ? " mine" : ""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.mapTitle)}">
+      ${bands.map(([l, a, b], i) => `<rect class="band${i % 2 ? " alt" : ""}" x="0" y="${a}" width="${W}" height="${b - a}" rx="10"/><text class="bandl" x="${LX}" y="${a + 24}" text-anchor="start">${esc(t.level(l))}</text>`).join("")}
+      <g class="edges">${edges.map(([a, b]) => { const p = pos[a], q = pos[b], x1 = X(p.x) + NW / 2, y1 = p.y + NH, x2 = X(q.x) + NW / 2, y2 = q.y, m = (y2 - y1) / 2;
+        return `<path data-e="${a}>${b}" d="M${x1} ${y1} C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2 - 4}"/>`; }).join("")}</g>
+      <g class="nodes">${nodes.map(c => { const p = pos[c.code];
+        return `<g class="node k-n-${c.kind} s-${st(c.code)}" data-code="${c.code}" tabindex="0" role="button" aria-label="${esc(cname(c))}" transform="translate(${X(p.x)} ${p.y})">
+          <title>${esc(cname(c))} · ${esc(c.code)}</title><rect width="${NW}" height="${NH}" rx="10"/><rect class="stripe" width="5" height="${NH - 16}" y="8" x="${lang === "ar" ? NW - 9 : 4}" rx="2.5"/>
+          <text x="${NW / 2}" y="21" text-anchor="middle" class="nm">${esc(short(cname(c)))}</text><text x="${NW / 2}" y="38" text-anchor="middle" class="cd">${esc(c.code)}</text></g>`; }).join("")}</g></svg>`;
+    $("view").innerHTML = `<div class="maptools"><label class="switch"><input type="checkbox" id="mine" ${mapState.mine ? "checked" : ""}><span>${t.mapMine}</span></label>
+      <div class="legend inline"><span><i class="sw s-done"></i>${t.stDone}</span><span><i class="sw s-open"></i>${t.stOpen}</span><span><i class="sw s-locked"></i>${t.stLocked}</span></div>
+      <a class="btn-line" href="#/path">${esc(t.tiles.path[0])}</a></div>
+      <p class="note">${t.mapHint}</p><div class="mapwrap"><div class="scroll mapscroll">${svg}</div><aside id="mapInfo" class="box mapinfo" hidden></aside></div>`;
+    const svgEl = $("view").querySelector("svg");
+    const up = code => { const out = new Set(), go = c => (B[c]?.prereq || []).forEach(p => { if (!out.has(p)) { out.add(p); go(p); } }); go(code); return out; };
+    const down = code => { const out = new Set(), go = c => (B[c]?.unlocks || []).forEach(p => { if (!out.has(p)) { out.add(p); go(p); } }); go(code); return out; };
+    const focus = code => {
+      mapState.focus = code;
+      svgEl.classList.toggle("focus", !!code);
+      const info = $("mapInfo");
+      if (!code) { svgEl.querySelectorAll(".on").forEach(n => n.classList.remove("on", "cur", "anc", "desc")); info.hidden = true; return; }
+      const a = up(code), d = down(code), keep = new Set([code, ...a, ...d]);
+      svgEl.querySelectorAll(".node").forEach(n => { const k = n.dataset.code; n.classList.toggle("on", keep.has(k)); n.classList.toggle("cur", k === code); n.classList.toggle("anc", a.has(k)); n.classList.toggle("desc", d.has(k)); });
+      svgEl.querySelectorAll("[data-e]").forEach(e => { const [x, z] = e.dataset.e.split(">"); e.classList.toggle("on", keep.has(x) && keep.has(z) && (a.has(x) || x === code) === (a.has(z) || z === code) || (x === code && d.has(z)) || (z === code && a.has(x))); });
+      const c = B[code], list = s => [...s].map(k => B[k]).sort((p, q) => p.level - q.level).map(x => `<a class="mini" href="#/course/${x.code}"><b>${esc(cname(x))}</b><small>${esc(t.levelShort(x.level))} · ${esc(x.code)}</small></a>`).join("");
+      info.hidden = false;
+      info.innerHTML = `<button type="button" class="btn-x x" id="mapClose" aria-label="${lang === "ar" ? "إغلاق" : "Close"}">×</button><span class="tag">${esc(t.levelShort(c.level))} · ${c.hours} ${lang === "ar" ? "ساعات" : "h"}</span><h3>${esc(cname(c))}</h3>
+        <p class="note">${esc({ done: t.stDone, open: t.stOpen, locked: t.stLocked }[st(code)])} · ${esc(t.before(a.size))} · ${esc(t.after(d.size))}</p>
+        ${a.size ? `<h4>${t.prereqT}</h4><div class="minis">${list(a)}</div>` : ""}${d.size ? `<h4>${t.unlocksT}</h4><div class="minis">${list(d)}</div>` : ""}
+        <a class="btn-solid" href="#/course/${code}">${t.openPage}</a>`;
+      $("mapClose").addEventListener("click", () => focus(null));
+    };
+    svgEl.addEventListener("click", e => { const n = e.target.closest(".node"); focus(n && n.dataset.code !== mapState.focus ? n.dataset.code : null); });
+    svgEl.addEventListener("keydown", e => { const n = e.target.closest(".node"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); focus(n.dataset.code === mapState.focus ? null : n.dataset.code); } });
+    $("mine").addEventListener("change", e => { mapState.mine = e.target.checked; svgEl.classList.toggle("mine", mapState.mine); });
+    mapState.focus = route[1] && B[route[1]] ? route[1] : null;
+    if (mapState.focus) { focus(mapState.focus); svgEl.querySelector(`[data-code="${mapState.focus}"]`)?.scrollIntoView({ block: "center", inline: "nearest" }); }
   }
 
   /* ---------- Regulations, department ---------- */
@@ -529,6 +609,16 @@
         <dl class="kv"><dt>${t.semHrs}</dt><dd>${sug.hours}</dd></dl>` : `<p class="callout">${t.suggestNone}</p>`) +
       (left > 0 && left <= 24 ? `<p class="callout warn">${t.expected}</p>` : "") +
       `<p class="callout">${t.loadRule}</p>`;
+    const core = C.filter(c => c.level <= 10 && !done.has(c.code)), poolDone = C.filter(c => c.level === 11 && done.has(c.code)).reduce((s, c) => s + c.hours, 0);
+    const poolNeed = total - C.filter(c => c.level <= 10).reduce((s, c) => s + c.hours, 0);
+    const link = c => `<a class="mini" href="#/course/${c.code}"><b>${esc(cname(c))}</b><small>${esc(t.levelShort(c.level))} · ${c.hours} ${lang === "ar" ? "ساعات" : "h"}</small></a>`;
+    const kinds = Object.keys(t.kinds).map(k => [k, core.filter(c => c.kind === k).reduce((s, c) => s + c.hours, 0)]).filter(x => x[1]);
+    $("pathRemain").innerHTML = `<div class="remain-head"><h2 class="sec">${t.remainT}</h2><a class="btn-line" href="#/map">${esc(t.mapTitle)}</a></div>
+      <div class="rgrid"><div class="rstat"><b>${core.length}</b><span>${t.remainCore}</span></div>
+      <div class="rstat"><b>${Math.min(poolDone, poolNeed)}/${poolNeed}</b><span>${lang === "ar" ? "ساعة" : "h"} ${t.remainPool}</span></div>
+      ${kinds.map(([k, h]) => `<div class="rstat"><b>${h}</b><span><i class="kind k-${k}"></i>${lang === "ar" ? "ساعة" : "h"} ${t.kinds[k]}</span></div>`).join("")}</div>` +
+      (core.length ? `<div class="rcols"><div><h4>${t.openNow} <span class="count">${core.filter(c => openSet.has(c.code)).length}</span></h4><div class="minis">${core.filter(c => openSet.has(c.code)).map(link).join("")}</div></div>
+        <div><h4>${t.waiting} <span class="count">${core.filter(c => !openSet.has(c.code)).length}</span></h4><div class="minis">${core.filter(c => !openSet.has(c.code)).map(link).join("")}</div></div></div>` : `<p class="callout">${t.allCoreDone}</p>`);
     $("pathCourses").innerHTML = levels.map(l => {
       const cs = C.filter(c => c.level === l);
       return `<section class="lvl"><h3>${esc(t.level(l))}<button type="button" data-all="${l}">${t.selectAll}</button></h3>
@@ -635,6 +725,7 @@
       case "programs": viewPrograms(); break;
       case "program": if (route[1] === "bsc") { viewBsc(route[2]); keepScroll = !!route[2]; } else viewMsc(route[1]); break;
       case "courses": viewCourses(); break;
+      case "map": viewMap(); keepScroll = !!route[1]; break;
       case "course": viewCourse(route[1]); break;
       case "regulations": viewRegs(); if (route[1]) { const el = document.getElementById(route[1]); if (el) { el.scrollIntoView({ block: "start" }); el.classList.add("hl"); keepScroll = true; } } break;
       case "dept": deptF.q = route[1] === "q" ? route.slice(2).join("/") : ""; viewDept(); if (route[1] === "q") { $("deptFilter").scrollIntoView({ block: "center" }); keepScroll = true; } break;

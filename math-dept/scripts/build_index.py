@@ -241,6 +241,14 @@ def msc_docs(data: dict) -> list[dict]:
     return docs
 
 
+def source_status() -> dict:
+    lock_path = CONTENT / "sources.lock.json"
+    if not lock_path.exists():
+        return {}
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    return {"updated": lock.get("updated", ""), "count": len(lock.get("sources", {}))}
+
+
 def build() -> dict:
     plan = yaml.safe_load((CONTENT / "study-plan-bsc.yaml").read_text(encoding="utf-8"))
     staff = yaml.safe_load((CONTENT / "staff.yaml").read_text(encoding="utf-8"))
@@ -255,6 +263,7 @@ def build() -> dict:
     return {"built_from": "math-dept/content", "docs": docs, "courses": table, "dept": people,
             "msc": {"meta": {k: str(v) for k, v in msc["meta"].items()}, "programs": msc["programs"]},
             "pages": markdown_pages(),
+            "sources": source_status(),
             "plan": {k: str(v) for k, v in plan["meta"].items()}}
 
 

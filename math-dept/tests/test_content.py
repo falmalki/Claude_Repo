@@ -92,3 +92,19 @@ def test_master_plans_well_formed():
         assert "202699-10" in codes, slug
         for code in codes:
             assert re.match(r"^(\d{6}-\d{1,2}|E\d)$", code), code
+
+
+def test_every_cited_source_has_a_baseline_fingerprint():
+    import check_sources
+    import json
+    lock = json.loads((ROOT / "content" / "sources.lock.json").read_text(encoding="utf-8"))["sources"]
+    missing = [u for u in check_sources.collect_sources() if u not in lock]
+    assert not missing, f"run scripts/check_sources.py --update after adding sources: {missing}"
+
+
+def test_page_fingerprint_ignores_markup_outside_article():
+    import check_sources
+    a = '<div class="menu">x</div><div class="post entry-content"><p>نص  المادة<p><a href="/Attachments/3500F925-3aaf-4716-947d-59966970c902_.pdf">ملف</a></div>'
+    b = '<div class="menu">y 2026</div><div class="entry-content post"><p>نص المادة</p><a href="https://www.tu.edu.sa/Attachments/3500f925-3aaf-4716-947d-59966970c902_.pdf">ملف</a></div>'
+    assert check_sources.page_fingerprint(a) == check_sources.page_fingerprint(b)
+    assert check_sources.page_fingerprint(a) != check_sources.page_fingerprint(a.replace("المادة", "المواد"))

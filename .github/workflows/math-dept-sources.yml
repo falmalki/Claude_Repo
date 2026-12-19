@@ -1,0 +1,46 @@
+name: math-dept source watch
+
+# Weekly check that the official Taif University pages and files the assistant is
+# built from have not changed. Opens (or updates) an issue when something changed.
+on:
+  schedule:
+    - cron: "0 5 * * 0"   # Sundays 05:00 UTC = 08:00 Riyadh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: math-dept
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Check sources
+        id: check
+        run: |
+          set +e
+          python scripts/check_sources.py --report report.md
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-report
+          path: math-dept/report.md
+      - name: Open or update the alert issue
+        if: steps.check.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.check.outputs.code }}
+        run: |
+          title="تنبيه: تغيّر في مصادر جامعة الطائف"
+          if [ "$CODE" = "2" ]; then title="تنبيه: تعذّر الوصول إلى موقع جامعة الطائف من GitHub"; fi
+          { cat report.md; echo; echo "---"; echo "تشغيل: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; } > body.md
+          num=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$num" ]; then gh issue comment "$num" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
