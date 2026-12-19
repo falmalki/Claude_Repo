@@ -55,7 +55,8 @@ public class TripleFlamePaper {
 
   // stability tests
   static final int    NEIGS     = 30;     // eigenvalues computed per test point
-  static final String EIG_SHIFT = "0";    // search for eigenvalues closest to this value
+  static final String EIG_SHIFT = "0.05"; // search near this value: a shift of exactly 0 can
+                                          // hide the (near-)zero translation mode
   static final boolean PERT_TEST = true;  // also run the time-dependent perturbation test
   static final String T_END     = "30";   // end time of that test (kick during 0 < t < 1)
 
@@ -64,6 +65,9 @@ public class TripleFlamePaper {
   // main .class file, so this file must not contain nested or anonymous classes.
   static final int TAG = 0, PARENT = 1, PAR = 2, LIST = 3, FPAR = 4, FVAL = 5, FIELDS = 6, STAB = 7;
   static String cS = "1", cZe = "10", cLeF = "1", cLeO = "1";
+  // per-case numerics (defaults = production settings)
+  static String cXL = "30", cHfine = "0.02", cHmed = "0.15", cHcoarse = "0.8", cTend = T_END;
+  static boolean cPert = PERT_TEST;
   static List<String[]> STEPS = new ArrayList<String[]>();
 
   /** One continuation step; returns the row so that a stability list can be set. */
@@ -140,6 +144,19 @@ public class TripleFlamePaper {
       cZe = name.substring(7);
       add("Ap", "std1", "A", aList(5), "eps", "0.2", "5");
       add("Am", "std1", "A", aList(-5), "eps", "0.2", "-5");
+    } else if (name.equals("stab_smoke")) {
+      // ~10 min: coarse mesh, every COMSOL feature the stability runs use, once
+      cHfine = "0.2"; cHmed = "0.4"; cHcoarse = "1.5"; cTend = "3";
+      add("Ap", "std1", "A", "0 0.5 1", "eps", "0.2", "1")[STAB] = "1";
+    } else if (name.equals("stab_check")) {
+      // eigenvalues only, shift 0.05: is the translation mode found at A = 0?
+      cPert = false;
+      add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "0 10";
+    } else if (name.equals("stab_dom_A10")) {
+      // same as stab_check at A = 10 but twice the upstream length: do the slow modes
+      // of the reversed near-wall stream depend on the channel length?
+      cPert = false; cXL = "60";
+      add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "10";
     } else if (name.equals("stab_A")) {
       add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "0 5 10";
       add("Am", "std1", "A", aList(-5), "eps", "0.2", "")[STAB] = "-5";
@@ -306,7 +323,7 @@ public class TripleFlamePaper {
       }
 
       // (b) nonlinear check: hot-spot kick, then free evolution (V controller active)
-      if (!PERT_TEST) continue;
+      if (!cPert) continue;
       // (1) hot spot on for 0 < t < pertT, (2) off, free evolution to T_END. Two studies,
       // so that no expression needs the time t.
       model.param().set(s[FPAR], s[FVAL]);
@@ -316,7 +333,7 @@ public class TripleFlamePaper {
                             std, idx, "1", true);
       model.param().set("pertOn", "0");
       String s2 = pertStudy(model, "P2_" + id, "Free evolution at " + s[PAR] + " = " + v,
-                            "range(1,0.25," + T_END + ")", "std" + s1, "last", "0", false);
+                            "range(1,0.25," + cTend + ")", "std" + s1, "last", "0", false);
       String f1 = base + "__pert_on.txt", f2 = base + "__pert_off.txt";
       pertTable(model, s1, f1);
       pertTable(model, s2, f2);
@@ -565,7 +582,7 @@ public class TripleFlamePaper {
     model.param().set("yOw",    "2*Ze/(1+Sst)",     "Oxidiser-side wall |y|-location");
 
     // computational box and refinement zones
-    model.param().set("xL",     "30",    "Upstream length (x = -xL)");
+    model.param().set("xL",     cXL,     "Upstream length (x = -xL)");
     model.param().set("xR",     "60",    "Downstream length (x = +xR)");
     model.param().set("x1L",    "6",     "Refined zone: upstream extent");
     model.param().set("x1R",    "25",    "Refined zone: downstream extent");
@@ -574,9 +591,9 @@ public class TripleFlamePaper {
     model.param().set("x2L",    "1.5",   "Fine zone (leading edge): upstream extent");
     model.param().set("x2R",    "3",     "Fine zone (leading edge): downstream extent");
     model.param().set("y2",     "2",     "Fine zone half-height about y_pin");
-    model.param().set("hfine",  "0.02",  "Max element size, leading-edge zone");
-    model.param().set("hmed",   "0.15",  "Max element size, triple-flame zone");
-    model.param().set("hcoarse","0.8",   "Max element size, elsewhere");
+    model.param().set("hfine",  cHfine,  "Max element size, leading-edge zone");
+    model.param().set("hmed",   cHmed,   "Max element size, triple-flame zone");
+    model.param().set("hcoarse",cHcoarse,"Max element size, elsewhere");
 
     // asymptotic results of Section 3 (used for initial V and comparison)
     model.param().set("lF",     "Ze*(LeF-1)", "Reduced fuel Lewis number");
