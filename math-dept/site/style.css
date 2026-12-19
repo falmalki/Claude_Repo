@@ -367,3 +367,8 @@ details.person[open] { border-color: var(--brand); }
 html[lang=ar] .block p.en:not(.keep) { display: none; }
 .pdesc { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.8; }
 .prog.feature .pdesc { max-width: 70ch; }
+a.xref { color: var(--link); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--link) 35%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; font-weight: 500; }
+a.xref:hover { text-decoration-color: var(--accent); color: var(--accent); }
+.answer h3 a { color: inherit; text-decoration: none; } .answer h3 a:hover { color: var(--link); }
+.sugg a { color: var(--ink); text-decoration: none; } .sugg a:hover { color: var(--link); text-decoration: underline; }
+.art.hl { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }

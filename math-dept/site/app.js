@@ -198,7 +198,8 @@
   const linkify = s => bidi(esc(s).replace(/https:\/\/[^\s<]+/g, u => `\u0000${u}\u0001`))
     .replace(/\u0000([^\u0001]+)\u0001/g, (_, u) => `<a href="${u}" target="_blank" rel="noopener">${u.includes("/Attachments/") ? T[lang].officialPdf + " ↗" : T[lang].officialPage + " ↗"}</a>`);
   const isEn = l => /^[\x00-\x7F]+$/.test(l.replace(/[–—’“”]/g, ""));
-  const paras = s => {
+  const paras = (s, self) => autolink(parasRaw(s), self);
+  const parasRaw = s => {
     let html = "", list = [];
     const flush = () => { if (list.length) { html += `<ul>${list.join("")}</ul>`; list = []; } };
     for (const l of s.split("\n").filter(Boolean)) {
@@ -207,6 +208,52 @@
     }
     flush(); return html;
   };
+  /* ---------- Automatic links: course codes and names, key terms, articles, people ---------- */
+  let LINKS = null;
+  const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function buildLinks() {
+    const map = new Map(), add = (term, href) => { if (term && term.length >= 4 && !map.has(term)) map.set(term, href); };
+    const regs = [page("regulations"), page("guides")];
+    const sec = frag => { for (const [i, p] of regs.entries()) { const j = p.sections.findIndex(s => s.title.includes(frag)); if (j >= 0) return `#/regulations/r${i}-${j}`; } return "#/regulations"; };
+    for (const c of data.courses) {
+      add(c.code, `#/course/${c.code}`);
+      if (c.kind === "math") { add(c.ar, `#/course/${c.code}`); if (c.en.includes(" ")) add(c.en, `#/course/${c.code}`); }
+    }
+    [["بكالوريوس الرياضيات", "#/program/bsc"], ["خطة البكالوريوس", "#/program/bsc"], ["الخطة الدراسية", "#/program/bsc"], ["B.Sc. Mathematics", "#/program/bsc"],
+     ["الماجستير في الرياضيات البحتة", "#/program/msc-pure"], ["ماجستير الرياضيات البحتة", "#/program/msc-pure"], ["الرياضيات البحتة", "#/program/msc-pure"],
+     ["الماجستير في الرياضيات التطبيقية", "#/program/msc-applied"], ["ماجستير الرياضيات التطبيقية", "#/program/msc-applied"], ["الرياضيات التطبيقية", "#/program/msc-applied"],
+     ["الماجستير في الإحصاء", "#/program/msc-stats"], ["ماجستير الإحصاء", "#/program/msc-stats"], ["الإحصاء الرياضي", "#/program/msc-stats"],
+     ["برامج الماجستير", "#/programs"], ["المتطلب السابق", "#/courses"], ["توصيف المقرر", "#/courses"], ["مخطط المسار", "#/path"], ["حاسبة المعدل", "#/gpa"],
+     ["المعدل التراكمي", "#/gpa"], ["المعدل الفصلي", "#/gpa"], ["رئيس القسم", "#/dept"], ["لجان القسم", "#/dept"], ["أعضاء هيئة التدريس", "#/dept"], ["منسوبو القسم", "#/dept"],
+     ["لائحة الدراسة والاختبارات", "#/regulations"]].forEach(([k, v]) => add(k, v));
+    [["العبء الدراسي", "العبء"], ["الحرمان", "الحرمان"], ["نسبة الحضور", "الحرمان"], ["الاختبار البديل", "البديل"], ["الاعتذار عن", "الاعتذار"], ["تأجيل الدراسة", "تأجيل"], ["الانقطاع عن الدراسة", "تأجيل"],
+     ["إعادة القيد", "إعادة القيد"], ["مرتبة الشرف", "مرتبة الشرف"], ["التقدير العام", "التقدير العام"], ["حساب المعدل", "حساب المعدل"], ["الإنذار الأكاديمي", "الإنذار"], ["الفصل من الجامعة", "الإنذار"],
+     ["الاعتراض على", "الاعتراض"], ["الطالب الزائر", "الزائر"], ["الإرشاد الأكاديمي", "الإرشاد"], ["المرشد الأكاديمي", "الإرشاد"], ["السلوك والانضباط", "السلوك"], ["لائحة الدراسات العليا", "الدراسات العليا"],
+     ["اختبارات التخرج", "اختبارات التخرج"], ["اللائحة التنفيذية", "اللائحة التنفيذية"]].forEach(([k, f]) => add(k, sec(f)));
+    for (const c of data.dept.committees) add(c.name, `#/dept/q/${encodeURIComponent(c.name)}`);
+    for (const p of data.dept.people) add(p.name, `#/dept/q/${encodeURIComponent(p.name)}`);
+    const arts = {};
+    regs[0].sections.forEach((s, j) => { for (const m of s.text.matchAll(/الماد(?:ة|تان)\s+(\d+)(?:\s+و\s?(\d+))?/g)) { arts[m[1]] ??= `#/regulations/r0-${j}`; if (m[2]) arts[m[2]] ??= `#/regulations/r0-${j}`; } });
+    const terms = [...map.keys()].sort((a, b) => b.length - a.length).map(reEsc);
+    LINKS = { map, arts, re: new RegExp(`(?<=^|[^\\p{L}\\p{N}]|(?:^|[^\\p{L}])[وفبل])(${terms.join("|")}|الماد(?:ة|تين|تان)\\s+\\d+)(?![\\p{L}\\p{N}])`, "gu") };
+  }
+  // Links key phrases inside already-escaped HTML; skips text inside <a> and links each target once per block.
+  function autolink(html, self) {
+    if (!data) return html;
+    if (!LINKS) buildLinks();
+    const used = new Set(self ? [self] : []);
+    let inA = 0;
+    return html.split(/(<[^>]+>)/).map(part => {
+      if (part.startsWith("<")) { if (/^<a\b/i.test(part)) inA++; else if (/^<\/a>/i.test(part)) inA--; return part; }
+      if (inA) return part;
+      return part.replace(LINKS.re, m => {
+        const art = m.match(/\d+$/), href = art && m.startsWith("الماد") ? LINKS.arts[art[0]] : LINKS.map.get(m);
+        if (!href || used.has(href)) return m;
+        used.add(href);
+        return `<a class="xref" href="${href}">${m}</a>`;
+      });
+    }).join("");
+  }
   const initials = n => n.replace(/^(أ\.د\.|د\.|أ\.)\s*/, "").trim().charAt(0);
   const cname = c => lang === "ar" ? c.ar : c.en;
   const byCode = () => Object.fromEntries(data.courses.map(c => [c.code, c]));
@@ -230,7 +277,7 @@
     const t = T[lang], d = hit.doc, code = d.id.startsWith("course:") ? d.id.slice(7) : null;
     const more = code && byCode()[code]?.desc_ar ? `<a class="more" href="#/course/${code}">${lang === "ar" ? "صفحة المقرر الكاملة" : "Full course page"} ←</a>` : "";
     return `<article class="answer"><div class="kicker"><span class="tag">${t.types[d.type] || t.types.page}</span>${d.status === "draft" ? `<span class="tag warn">${t.draft}</span>` : ""}</div>
-      <h3 dir="auto">${bidi(esc(d.title))}</h3>${full ? `<div class="body">${paras(d.text)}</div>` : ""}${more}${source(d)}</article>`;
+      <h3 dir="auto">${code && byCode()[code] ? `<a href="#/course/${code}">${bidi(esc(d.title))}</a>` : bidi(esc(d.title))}</h3>${full ? `<div class="body">${paras(d.text, code ? `#/course/${code}` : null)}</div>` : ""}${more}${source(d)}</article>`;
   }
 
   /* ---------- Page chrome ---------- */
@@ -312,7 +359,7 @@
     const split = kinds.map(k => [k, lead.filter(c => c.kind === k).reduce((s, c) => s + c.hours, 0)]);
     const sec = P.sections.filter(s => !/ملفات/.test(s.title));
     $("view").innerHTML = `<div class="split">
-      <div class="prose">${sec.map(s => `<section class="block"><h2>${esc(s.title)}</h2>${paras(s.text)}</section>`).join("")}</div>
+      <div class="prose">${sec.map(s => `<section class="block"><h2>${esc(s.title)}</h2>${paras(s.text, "#/program/bsc")}</section>`).join("")}</div>
       <aside class="side"><div class="box"><h3>${t.hoursSplit}</h3><div class="hbar">${split.map(([k, h]) => `<i class="k-${k}" style="flex:${h}" title="${esc(t.kinds[k])}: ${h}"></i>`).join("")}</div>
         <dl class="kv">${split.map(([k, h]) => `<dt><i class="kind k-${k}"></i>${t.kinds[k]}</dt><dd>${h}</dd>`).join("")}<dt>${t.poolT}</dt><dd>${data.plan.total_hours - tot}</dd></dl></div>
         <div class="box"><h3>${t.files}</h3><div class="stackbtn">${ext(data.plan.source, t.planFile)}${ext(data.plan.source_page, t.programPage)}</div></div></aside></div>
@@ -334,7 +381,7 @@
       [[mscHours(p), t.creditHours], [4, lang === "ar" ? "مستويات" : "levels"], [all.filter(c => !c[0].startsWith("E") && !c[0].startsWith("202699")).length, lang === "ar" ? "مقررات إجبارية" : "required courses"], [p.electives.length, lang === "ar" ? "مقررًا اختياريًا متاحًا" : "electives offered"]]);
     const row = c => `<tr><td data-l="${t.course}">${esc(lang === "ar" ? c[1] : c[2])}${lang === "ar" ? `<small class="en-sub">${esc(c[2])}</small>` : ""}</td><td data-l="${t.code}">${c[0].startsWith("E") ? '<span class="muted">—</span>' : `<bdi class="code">${esc(c[0])}</bdi>`}</td><td data-l="${t.hours}" class="num">${c[0].startsWith("E") ? 3 : c[0].split("-")[1]}</td></tr>`;
     const sec = (P?.sections || []).filter(s => !/ملفات|مقررات/.test(s.title));
-    $("view").innerHTML = `<div class="split"><div class="prose">${sec.map(s => `<section class="block"><h2>${esc(s.title)}</h2>${paras(s.text)}</section>`).join("")}
+    $("view").innerHTML = `<div class="split"><div class="prose">${sec.map(s => `<section class="block"><h2>${esc(s.title)}</h2>${paras(s.text, "#/program/" + key)}</section>`).join("")}
         <h2 class="sec">${t.planByLevel}</h2><div class="lvgrid">` +
       Object.entries(p.levels).map(([l, cs]) => `<section class="level"><header><h3>${esc(t.level(Number(l)))}</h3><span>${esc(t.levelHours(cs.reduce((s, c) => s + (c[0].startsWith("E") ? 3 : Number(c[0].split("-")[1])), 0)))}</span></header>
         <table class="stack"><thead><tr><th>${t.course}</th><th>${t.code}</th><th>${t.hours}</th></tr></thead><tbody>${cs.map(row).join("")}</tbody></table></section>`).join("") +
@@ -388,7 +435,7 @@
     const sameLevel = data.courses.filter(x => x.level === c.level && x.code !== c.code && x.kind === "math");
     $("view").innerHTML = `<div class="split">
       <div class="prose">
-        ${c.desc_ar ? `<section class="block"><h2>${t.aboutCourse}</h2><p class="lead" dir="auto">${esc(lang === "ar" ? c.desc_ar : c.desc_en)}</p>${lang === "ar" && c.desc_en ? `<p class="en keep" dir="ltr">${esc(c.desc_en)}</p>` : ""}</section>` : `<section class="block"><p class="callout">${t.noSpec}</p></section>`}
+        ${c.desc_ar ? `<section class="block"><h2>${t.aboutCourse}</h2><p class="lead" dir="auto">${autolink(esc(lang === "ar" ? c.desc_ar : c.desc_en), `#/course/${c.code}`)}</p>${lang === "ar" && c.desc_en ? `<p class="en keep" dir="ltr">${esc(c.desc_en)}</p>` : ""}</section>` : `<section class="block"><p class="callout">${t.noSpec}</p></section>`}
         ${c.topics?.length ? `<section class="block"><h2>${t.topicsT} <span class="count">${c.topics.length}</span></h2><ol class="topiclist" dir="ltr">${c.topics.map(x => `<li>${esc(x)}</li>`).join("")}</ol></section>` : ""}
         ${assess}
         ${c.books?.length ? `<section class="block"><h2>${t.booksT}</h2><ul class="books" dir="ltr">${c.books.map(b => `<li>${esc(b)}</li>`).join("")}</ul></section>` : ""}
@@ -413,9 +460,9 @@
   function viewRegs() {
     const t = T[lang], P = [page("regulations"), page("guides")];
     head(esc(t.regsTitle), esc(t.regsSub), [["", t.regsTitle]]);
-    $("view").innerHTML = `<div class="reader"><nav class="toc"><h3>${t.contents}</h3>${P.map((p, i) => `<b>${esc(lang === "ar" ? p.title_ar : p.title_en)}</b><ol>${p.sections.map((s, j) => `<li><a href="#/regulations" data-to="r${i}-${j}">${esc(s.title)}</a></li>`).join("")}</ol>`).join("")}</nav>
+    $("view").innerHTML = `<div class="reader"><nav class="toc"><h3>${t.contents}</h3>${P.map((p, i) => `<b>${esc(lang === "ar" ? p.title_ar : p.title_en)}</b><ol>${p.sections.map((s, j) => `<li><a href="#/regulations/r${i}-${j}" data-to="r${i}-${j}">${esc(s.title)}</a></li>`).join("")}</ol>`).join("")}</nav>
       <div class="prose">${P.map((p, i) => `<header class="doc-head"><h2>${esc(lang === "ar" ? p.title_ar : p.title_en)}</h2><div class="stackbtn row">${ext(p.source, p.source.includes("/Attachments/") ? t.officialPdf : t.officialPage)}<span class="muted">${t.checked}: <bdi>${esc(p.checked)}</bdi></span></div></header>` +
-        p.sections.map((s, j) => `<section class="block art" id="r${i}-${j}"><h3>${esc(s.title)}</h3>${paras(s.text)}${s.source !== p.source ? `<p class="src-inline">${ext(s.source, s.source.includes("/Attachments/") ? t.officialPdf : t.officialPage, "lnk")}</p>` : ""}</section>`).join("")).join("")}</div></div>`;
+        p.sections.map((s, j) => `<section class="block art" id="r${i}-${j}"><h3>${esc(s.title)}</h3>${paras(s.text, `#/regulations/r${i}-${j}`)}${s.source !== p.source ? `<p class="src-inline">${ext(s.source, s.source.includes("/Attachments/") ? t.officialPdf : t.officialPage, "lnk")}</p>` : ""}</section>`).join("")).join("")}</div></div>`;
     $("view").querySelector(".toc").addEventListener("click", e => { const a = e.target.closest("[data-to]"); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.to)?.scrollIntoView({ block: "start", behavior: "smooth" }); });
   }
 
@@ -424,7 +471,7 @@
     const t = T[lang], P = page("department"), d = data.dept;
     head(esc(t.deptTitle), esc(t.deptSub), [["", t.deptTitle]], [[d.people.length, t.stats[2]], [d.committees.length, t.stats[3]], [d.people.filter(p => p.section === "male").length, t.male], [d.people.filter(p => p.section === "female").length, t.female]]);
     const about = P.sections.filter(s => !/لجان/.test(s.title));
-    $("view").innerHTML = `<div class="about">${about.map((s, i) => `<section class="block${i < 2 ? " wide" : ""}"><h2>${esc(s.title)}</h2>${paras(s.text)}</section>`).join("")}</div>
+    $("view").innerHTML = `<div class="about">${about.map((s, i) => `<section class="block${i < 2 ? " wide" : ""}"><h2>${esc(s.title)}</h2>${paras(s.text, "#/dept")}</section>`).join("")}</div>
       <div class="head"><div><h2 class="sec">${t.tabDept}</h2><p class="note" id="deptNote"></p></div>
       <input id="deptFilter" class="filter" type="search" placeholder="${esc(t.deptFilter)}" value="${esc(deptF.q)}" aria-label="${esc(t.deptFilter)}"></div><div id="deptBody"></div>`;
     $("deptFilter").addEventListener("input", e => { deptF.q = e.target.value; renderDept(); });
@@ -437,17 +484,18 @@
     const col = sec => {
       const ps = d.people.filter(p => p.section === sec && hit(p.name + " " + p.roles.join(" ")));
       return `<div><h3 class="subhead">${t[sec]}<span>${ps.length}</span></h3><div class="people">` +
-        ps.map(p => `<details class="person"><summary><span class="avatar">${esc(initials(p.name))}</span><div><b>${esc(p.name)}</b><small>${esc(t.roles(p.roles.length))}</small></div></summary><ul>${p.roles.map(r => `<li>${esc(r)}</li>`).join("")}</ul></details>`).join("") + `</div></div>`;
+        ps.map(p => `<details class="person"><summary><span class="avatar">${esc(initials(p.name))}</span><div><b>${esc(p.name)}</b><small>${esc(t.roles(p.roles.length))}</small></div></summary><ul>${p.roles.map(r => `<li>${autolink(esc(r))}</li>`).join("")}</ul></details>`).join("") + `</div></div>`;
     };
     const comms = d.committees.filter(c => hit(c.name + " " + c.chair + " " + c.vice + " " + JSON.stringify(c.members || {}) + JSON.stringify(c.coordinator || {})));
-    const coord = c => Object.values(c.coordinator || {}).join("، ");
-    const mem = c => [...((c.members || {}).male || []), ...((c.members || {}).female || [])].join("، ");
+    const who = n => `<a class="xref" href="#/dept/q/${encodeURIComponent(n)}">${esc(n)}</a>`;
+    const coord = c => Object.values(c.coordinator || {}).map(who).join("، ");
+    const mem = c => [...((c.members || {}).male || []), ...((c.members || {}).female || [])].map(who).join("، ");
     $("deptBody").innerHTML = `<div class="cols">${col("male")}${col("female")}</div>` +
       `<h2 class="sec">${t.committees} <span class="count">${comms.length}</span></h2><div class="comms">` +
       comms.map(c => `<article class="comm"><h3>${esc(c.name)}</h3><dl>
-        <dt>${t.chair}</dt><dd>${esc(c.chair)}</dd><dt>${t.vice}</dt><dd>${esc(c.vice)}</dd>
-        ${coord(c) ? `<dt>${t.coord}</dt><dd>${esc(coord(c))}</dd>` : ""}${mem(c) ? `<dt>${t.members}</dt><dd>${esc(mem(c))}</dd>` : ""}</dl>
-        <p>${esc(c.tasks)}</p>${c.note ? `<span class="tag warn">${t.draft}</span><p>${esc(c.note)}</p>` : ""}</article>`).join("") + `</div>`;
+        <dt>${t.chair}</dt><dd>${who(c.chair)}</dd><dt>${t.vice}</dt><dd>${who(c.vice)}</dd>
+        ${coord(c) ? `<dt>${t.coord}</dt><dd>${coord(c)}</dd>` : ""}${mem(c) ? `<dt>${t.members}</dt><dd>${mem(c)}</dd>` : ""}</dl>
+        <p>${autolink(esc(c.tasks))}</p>${c.note ? `<span class="tag warn">${t.draft}</span><p>${esc(c.note)}</p>` : ""}</article>`).join("") + `</div>`;
   }
 
   function viewMissing() {
@@ -477,7 +525,7 @@
       <div class="meter" role="img" aria-label="${Math.round(doneHrs / total * 100)}%"><i style="width:${Math.min(doneHrs / total * 100, 100)}%"></i></div>
       <dl class="kv"><dt>${t.leftHrs}</dt><dd>${left}</dd><dt>${t.openCount}</dt><dd>${open.length}</dd></dl>
       <h3>${t.suggestTitle}</h3>` +
-      (sug.courses.length ? `<ul class="sugg">${sug.courses.map(c => `<li><b>${esc(cname(c))}</b><span>${c.hours} · ${esc(t.levelShort(c.level))}</span></li>`).join("")}</ul>
+      (sug.courses.length ? `<ul class="sugg">${sug.courses.map(c => `<li><b><a href="#/course/${c.code}">${esc(cname(c))}</a></b><span>${c.hours} · ${esc(t.levelShort(c.level))}</span></li>`).join("")}</ul>
         <dl class="kv"><dt>${t.semHrs}</dt><dd>${sug.hours}</dd></dl>` : `<p class="callout">${t.suggestNone}</p>`) +
       (left > 0 && left <= 24 ? `<p class="callout warn">${t.expected}</p>` : "") +
       `<p class="callout">${t.loadRule}</p>`;
@@ -588,8 +636,8 @@
       case "program": if (route[1] === "bsc") { viewBsc(route[2]); keepScroll = !!route[2]; } else viewMsc(route[1]); break;
       case "courses": viewCourses(); break;
       case "course": viewCourse(route[1]); break;
-      case "regulations": viewRegs(); break;
-      case "dept": viewDept(); break;
+      case "regulations": viewRegs(); if (route[1]) { const el = document.getElementById(route[1]); if (el) { el.scrollIntoView({ block: "start" }); el.classList.add("hl"); keepScroll = true; } } break;
+      case "dept": deptF.q = route[1] === "q" ? route.slice(2).join("/") : ""; viewDept(); if (route[1] === "q") { $("deptFilter").scrollIntoView({ block: "center" }); keepScroll = true; } break;
       case "path": head(esc(t.pathTitle), esc(t.pathSub), [["", t.pathTitle]]); $("view").hidden = true; $("path").hidden = false; renderPath(); break;
       case "gpa": head(esc(t.gpaTitle), esc(t.gpaLede), [["", t.gpaTitle]]); $("view").hidden = true; $("gpa").hidden = false; renderRows(); break;
       default: viewMissing();
