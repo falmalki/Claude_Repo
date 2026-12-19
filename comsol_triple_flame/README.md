@@ -215,7 +215,7 @@ The paper only computes steady solutions. The `stab_*` cases test whether those 
 - **Translation mode:** one eigenvalue sits at about 0. This is the neutral sideways shift of the flame, present because V is fixed, and it is excluded from the verdict. If it is missing, the linearisation point was not the steady flame, and the summary flags this.
 
 **(b) Nonlinear check (time-dependent kick).**
-- **Setup:** starting from the steady solution, a hot-spot heat pulse (`pertAmp`, radius `pertR`, centred one unit ahead of the leading edge, applied for 0.5 < t < 1.5) kicks the flame. It then evolves freely until t = 30, with the V controller active.
+- **Setup:** starting from the steady solution, a hot-spot heat pulse (`pertAmp`, radius `pertR`, centred one unit ahead of the leading edge, held on for 0 < t < 1 in a first time-dependent study) kicks the flame. A second study, started from the end of the first with the hot spot off, lets it evolve freely until t = 30, with the V controller active.
 - **Measurement:** the growth or decay rate of the response is fitted to the envelope of V(t) − V_steady.
 
 | Case | Branch | Test points |

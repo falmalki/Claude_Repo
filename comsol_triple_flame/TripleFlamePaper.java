@@ -57,7 +57,7 @@ public class TripleFlamePaper {
   static final int    NEIGS     = 30;     // eigenvalues computed per test point
   static final String EIG_SHIFT = "0";    // search for eigenvalues closest to this value
   static final boolean PERT_TEST = true;  // also run the time-dependent perturbation test
-  static final String T_PERT    = "range(0,0.25,30)";  // output times of that test
+  static final String T_END     = "30";   // end time of that test (kick during 0 < t < 1)
 
   // ---------------------------------------------------------------- case data
   // Case data as plain static fields and String arrays: comsolbatch loads only the
@@ -176,7 +176,6 @@ public class TripleFlamePaper {
     model.study("std1").label("Start-up (time-dependent), A = 0, eps = 0.2");
     model.study("std1").create("time", "Transient");
     model.study("std1").feature("time").set("tlist", "range(0,1,20)");
-    noPert(model.study("std1").feature("time"));
     trySet(model.study("std1").feature("time"), "rtolactive", "on");
     trySet(model.study("std1").feature("time"), "rtol", "1e-3");
     makeSolver(model, "std1", "sol1", false);
@@ -197,7 +196,6 @@ public class TripleFlamePaper {
       model.study(std).label(s[TAG] + ": " + s[PAR] + " = " + s[LIST] + " (" + s[FPAR] + " = " + s[FVAL] + ")");
       model.study(std).create("stat", "Stationary");
       StudyFeature f = model.study(std).feature("stat");
-      noPert(f);
       trySet(f, "useinitsol", "on");
       trySet(f, "initmethod", "sol");
       trySet(f, "initstudy", studyOf.get(s[PARENT]));
@@ -252,7 +250,6 @@ public class TripleFlamePaper {
       model.study(se).label("Eigenvalues at " + s[PAR] + " = " + v + " (" + s[FPAR] + " = " + s[FVAL] + ")");
       model.study(se).create("eig", "Eigenvalue");
       StudyFeature f = model.study(se).feature("eig");
-      noPert(f);
       trySet(f, "neigsactive", "on");
       trySet(f, "neigs", String.valueOf(NEIGS));
       trySet(f, "shiftactive", "on");
@@ -310,43 +307,89 @@ public class TripleFlamePaper {
 
       // (b) nonlinear check: hot-spot kick, then free evolution (V controller active)
       if (!PERT_TEST) continue;
-      String sp = "stdP_" + id, sop = "solP_" + id;
-      model.study().create(sp);
-      model.study(sp).label("Perturbation test at " + s[PAR] + " = " + v);
-      model.study(sp).create("time", "Transient");
-      StudyFeature t = model.study(sp).feature("time");
-      t.set("tlist", T_PERT);
-      trySet(t, "rtolactive", "on");
-      trySet(t, "rtol", "1e-4");
-      trySet(t, "useinitsol", "on");
-      trySet(t, "initmethod", "sol");
-      trySet(t, "initstudy", std);
-      trySet(t, "solnum", idx);
+      // (1) hot spot on for 0 < t < pertT, (2) off, free evolution to T_END. Two studies,
+      // so that no expression needs the time t.
       model.param().set(s[FPAR], s[FVAL]);
       model.param().set(s[PAR], v);
       model.param().set("eigm", "0");
-      makeSolver(model, sp, sop, false);
-      try {   // resolve the pulse (5.4 names first, then later versions)
+      String s1 = pertStudy(model, "P1_" + id, "Kick at " + s[PAR] + " = " + v, "range(0,0.1,1)",
+                            std, idx, "1", true);
+      model.param().set("pertOn", "0");
+      String s2 = pertStudy(model, "P2_" + id, "Free evolution at " + s[PAR] + " = " + v,
+                            "range(1,0.25," + T_END + ")", "std" + s1, "last", "0", false);
+      String f1 = base + "__pert_on.txt", f2 = base + "__pert_off.txt";
+      pertTable(model, s1, f1);
+      pertTable(model, s2, f2);
+      joinFiles(f1, f2, base + "__pert.txt");
+    }
+    model.param().set("pertOn", "0");
+  }
+
+  /** Time-dependent run from a stored solution, with the hot spot on or off. Returns the id. */
+  static String pertStudy(Model model, String id, String label, String tlist,
+                          String initStudy, String solnum, String on, boolean fineSteps) {
+    String sp = "std" + id, sop = "sol" + id;
+    model.param().set("pertOn", on);
+    model.study().create(sp);
+    model.study(sp).label(label);
+    model.study(sp).create("time", "Transient");
+    StudyFeature t = model.study(sp).feature("time");
+    t.set("tlist", tlist);
+    trySet(t, "rtolactive", "on");
+    trySet(t, "rtol", "1e-4");
+    trySet(t, "useinitsol", "on");
+    trySet(t, "initmethod", "sol");
+    trySet(t, "initstudy", initStudy);
+    trySet(t, "solnum", solnum);
+    makeSolver(model, sp, sop, false);
+    if (fineSteps) {
+      try {   // resolve the kick (5.4 names first, then later versions)
         model.sol(sop).feature("t1").set("maxstepconstraintbdf", "const");
-        model.sol(sop).feature("t1").set("maxstepbdf", "0.1");
+        model.sol(sop).feature("t1").set("maxstepbdf", "0.05");
       } catch (Exception e) {
         try {
           model.sol(sop).feature("t1").set("maxstepconstraint", "const");
-          model.sol(sop).feature("t1").set("maxstep", "0.1");
+          model.sol(sop).feature("t1").set("maxstep", "0.05");
         } catch (Exception e2) { System.out.println("max time step not set: " + e2.getMessage()); }
       }
-      solve(model, sop, "perturbation test at " + s[PAR] + " = " + v);
-      String ds = "ds_P_" + id, tb = "tbl_P_" + id, ge = "gev_P_" + id;
+    }
+    solve(model, sop, label);
+    return id;
+  }
+
+  static void pertTable(Model model, String id, String file) {
+    String ds = "ds_" + id, tb = "tbl_" + id, ge = "gev_" + id;
+    try {
       model.result().dataset().create(ds, "Solution");
-      model.result().dataset(ds).set("solution", sop);
+      model.result().dataset(ds).set("solution", "sol" + id);
       model.result().table().create(tb, "Table");
       model.result().numerical().create(ge, "EvalGlobal");
       model.result().numerical(ge).set("data", ds);
       model.result().numerical(ge).set("expr", new String[]{"t", "Vf", "pin(theta)", "maxop1(om)"});
       model.result().numerical(ge).set("descr", new String[]{"time", "V", "theta at pin", "max omega"});
       model.result().numerical(ge).set("table", tb);
-      exportTable(model, ge, tb, base + "__pert.txt");
-    }
+      exportTable(model, ge, tb, file);
+    } catch (Exception e) { System.out.println("Table " + file + " failed: " + e.getMessage()); }
+  }
+
+  /** a, then the data rows of b (the first row of b repeats the last of a). */
+  static void joinFiles(String a, String b, String out) {
+    try {
+      java.util.List<String> la = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(a));
+      java.util.List<String> lb = new ArrayList<String>();
+      try { lb = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(b)); }
+      catch (Exception e) { System.out.println("Free-evolution table missing: kick only"); }
+      boolean first = true;
+      java.io.FileWriter w = new java.io.FileWriter(out);
+      for (String ln : la) w.write(ln + "\n");
+      for (String ln : lb) {
+        if (ln.trim().startsWith("%") || ln.trim().length() == 0) continue;
+        if (first) { first = false; continue; }
+        w.write(ln + "\n");
+      }
+      w.close();
+      System.out.println("Wrote " + out);
+    } catch (Exception e) { System.out.println("Could not join " + a + " and " + b + ": " + e.getMessage()); }
   }
 
   /** True if the step's sweep produced a solution at par = v (from its table). */
@@ -412,14 +455,6 @@ public class TripleFlamePaper {
         model.sol(sol).feature("s1").feature("fc1").set("ntermauto", "tol");
       } catch (Exception e) { System.out.println("Solver tuning skipped: " + e.getMessage()); }
     }
-  }
-
-  /** Disables the hot-spot source in a study step (it needs the time t). */
-  static void noPert(StudyFeature f) {
-    try {
-      f.set("useadvanceddisable", true);
-      f.set("disabledphysics", new String[]{"c/src1"});
-    } catch (Exception e) { System.out.println("Could not disable the pulse source: " + e.getMessage()); }
   }
 
   static boolean solve(Model model, String sol, String what) {
@@ -566,8 +601,8 @@ public class TripleFlamePaper {
     model.param().set("pertX",  "-1",   "Hot-spot x (ahead of the leading edge)");
     model.param().set("pertY",  "ypin", "Hot-spot y");
     model.param().set("pertR",  "0.5",  "Hot-spot radius");
-    model.param().set("pertT1", "0.5",  "Pulse start time");
-    model.param().set("pertT2", "1.5",  "Pulse end time");
+    model.param().set("pertOn", "0",    "Hot spot on (1) / off (0)");
+    model.param().set("pertT",  "1",    "Duration of the hot spot");
 
     // initial guess shape
     model.param().set("cIC",    "0.15",          "Curvature of initial front x = cIC*(y-ypin)^2");
@@ -651,7 +686,10 @@ public class TripleFlamePaper {
     comp.physics("c").label("Thermo-diffusive equations (1)-(3)");
 
     String[] D  = {"eps", "eps/LeF", "eps/LeO"};
-    String[] fS = {"om/eps", "-om/eps", "-om/eps"};
+    // Hot spot of the perturbation test: switched on by the parameter pertOn (0 in every
+    // other study), so no expression depends on the time t (undefined when stationary).
+    String[] fS = {"om/eps+pertOn*pertAmp*exp(-((x-pertX)^2+(y-pertY)^2)/pertR^2)",
+                   "-om/eps", "-om/eps"};
     comp.physics("c").feature("cfeq1").set("c",  tensorDiag(D));                          // diffusion
     comp.physics("c").feature("cfeq1").set("a",  scalarMat(new String[]{"0", "0", "0"}));
     comp.physics("c").feature("cfeq1").set("f",  vec(fS));                                // +-omega/eps
@@ -664,16 +702,6 @@ public class TripleFlamePaper {
     comp.physics("c").feature("init1").set("theta", "thI");
     comp.physics("c").feature("init1").set("yF",    "yFI");
     comp.physics("c").feature("init1").set("yO",    "yOI");
-
-    // Hot-spot pulse of the perturbation test, as a separate source feature. It uses
-    // the time t, which does not exist in stationary and eigenvalue studies, so every
-    // study except the perturbation tests disables it (noPert).
-    comp.physics("c").create("src1", "Source", 2);
-    comp.physics("c").feature("src1").selection().all();
-    comp.physics("c").feature("src1").set("f", vec(new String[]{
-        "pertAmp*(t>pertT1)*(t<pertT2)*sin(pi*(t-pertT1)/(pertT2-pertT1))^2"
-        + "*exp(-((x-pertX)^2+(y-pertY)^2)/pertR^2)", "0", "0"}));
-    comp.physics("c").feature("src1").label("Hot-spot pulse (perturbation test only)");
 
     comp.physics("c").create("dir1", "DirichletBoundary", 1);
     comp.physics("c").feature("dir1").selection().named("selDir");

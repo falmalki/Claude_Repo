@@ -37,7 +37,7 @@ plt.rcParams.update({
 })
 TOL_TRANSLATION = 0.05   # |lambda| below this: translation (neutral) mode
 TOL_SIGMA = 1e-3         # sigma above this: growing mode
-PULSE_END = 1.5          # pertT2 in the Java file
+PULSE_END = 1.0          # the hot spot is on for 0 < t < 1 (Java: first kick study)
 NAME = re.compile(r"(?P<case>.+?)__stab_(?P<step>[^_]+)_(?P<val>-?[0-9.]+)__(?P<kind>eig|pert|modes)\.txt$")
 PAR = {"Ap": "A", "Am": "A", "Eu": "eps", "Ed": "eps", "E": "eps", "A": "A"}
 
@@ -238,7 +238,7 @@ def make_figures(pts, out, quiet=False):
             a1.plot(q["t"], q["V"] - q["V"][0], color=SERIES[i], label=lab(k), lw=1.3)
             a2.plot(q["t"], q["om"] / q["om"][0], color=SERIES[i], lw=1.3)
         for a in (a1, a2):
-            a.axvspan(0.5, PULSE_END, color=GRID, lw=0)
+            a.axvspan(0, PULSE_END, color=GRID, lw=0)
         a1.set(xlabel="t", ylabel=r"$V(t) - V_{steady}$")
         a2.set(xlabel="t", ylabel=r"$\omega_{max}(t) / \omega_{max}(0)$")
         a1.set_title(f"{case}: response to the hot-spot kick (grey: pulse)", loc="left", fontsize=10)
