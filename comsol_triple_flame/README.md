@@ -245,3 +245,13 @@ Notes:
 * **Memory:** the eigenvalue solve factorises a complex matrix of the same size as the steady problem, about twice the memory of a stationary step. If 16 GB is not enough, set `hfine` to 0.03 or `NEIGS` to 6.
 * **Limitation:** perturbations are two-dimensional and confined to the channel. Three-dimensional modes are not captured.
 * **Untested parts:** `make_stability_figures.py` was checked on synthetic data with known growth rates, including an oscillatory instability, and recovers them to three digits. The COMSOL side has not yet run in COMSOL 5.4.
+
+### Replay of the kick test
+
+Every kick test also writes `__kick_on.txt` and `__kick_off.txt`: θ and ω on a 0.4 grid over the whole channel width (x from −10 to 30), at every output time. `make_kick_replay.py runs kick_replay` turns them into:
+- a GIF per point: the disturbance θ − θ_steady, with colours scaled to each frame, over the steady reaction zone, plus its size on a log scale;
+- a compact JSON per point for the status page's replay panel;
+- `kick_summary.csv` with three numbers per point:
+  - the peak size of the disturbance and when it occurs;
+  - its *transient amplification*, meaning how much it grows after the hot spot is switched off before it decays;
+  - its late decay rate.

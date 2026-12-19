@@ -333,11 +333,15 @@ public class TripleFlamePaper {
                             std, idx, "1", true);
       model.param().set("pertOn", "0");
       String s2 = pertStudy(model, "P2_" + id, "Free evolution at " + s[PAR] + " = " + v,
-                            "range(1,0.25," + cTend + ")", "std" + s1, "last", "0", false);
+                            "range(1,0.5," + cTend + ")", "std" + s1, "last", "0", false);
       String f1 = base + "__pert_on.txt", f2 = base + "__pert_off.txt";
       pertTable(model, s1, f1);
       pertTable(model, s2, f2);
       joinFiles(f1, f2, base + "__pert.txt");
+      // fields of the kick for the replay (make_kick_replay.py): theta and omega on a
+      // coarse grid over the whole channel width, every output time
+      kickFields(model, s1, base + "__kick_on.txt");
+      kickFields(model, s2, base + "__kick_off.txt");
     }
     model.param().set("pertOn", "0");
   }
@@ -387,6 +391,26 @@ public class TripleFlamePaper {
       model.result().numerical(ge).set("table", tb);
       exportTable(model, ge, tb, file);
     } catch (Exception e) { System.out.println("Table " + file + " failed: " + e.getMessage()); }
+  }
+
+  static void kickFields(Model model, String id, String file) {
+    String ex = "k_" + id;
+    try {
+      model.result().export().create(ex, "Data");
+      model.result().export(ex).set("data", "ds_" + id);
+      model.result().export(ex).set("expr", new String[]{"theta", "om"});
+      model.result().export(ex).set("descr", new String[]{"theta", "omega"});
+      model.result().export(ex).set("location", "grid");
+      model.result().export(ex).set("gridx2", "range(-10,0.4,30)");
+      double ze = Double.parseDouble(cZe), sst = Double.parseDouble(cS);
+      double yO = 2 * ze / (1 + sst), yF = 2 * ze * sst / (1 + sst);       // wall positions
+      model.result().export(ex).set("gridy2", "range(" + (-yO) + ",0.4," + yF + ")");
+      model.result().export(ex).set("filename", file);
+      model.result().export(ex).run();
+      System.out.println("Wrote " + file);
+    } catch (Exception e) {
+      System.out.println("Kick field export " + file + " failed: " + e.getMessage());
+    }
   }
 
   /** a, then the data rows of b (the first row of b repeats the last of a). */
