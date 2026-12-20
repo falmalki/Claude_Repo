@@ -1,5 +1,5 @@
 {
- "updated": "Sun 20 Dec, 23:24",
+ "updated": "Sun 20 Dec, 23:58",
  "cases": [
   {
    "case": "stab_smoke",
@@ -39,7 +39,7 @@
    "status": "running",
    "done_pts": 0,
    "total_pts": 1,
-   "info": "0 of 1 points; now: Current Progress:  84 % - Assembling sparsity pattern"
+   "info": "0 of 1 points; now: Current Progress:  93 % - Matrix factorization"
   },
   {
    "case": "stab_A",
