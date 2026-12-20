@@ -39,7 +39,7 @@ TOL_TRANSLATION = 1e-3   # |lambda| below this: translation (neutral) mode. A tr
                          # mode sits at ~1e-6; slow physical modes (0.006 at A = 10) must not count
 TOL_SIGMA = 1e-3         # sigma above this: growing mode
 PULSE_END = 1.0          # the hot spot is on for 0 < t < 1 (Java: first kick study)
-NAME = re.compile(r"(?P<case>.+?)__stab_(?P<step>[^_]+)_(?P<val>-?[0-9.]+)__(?P<kind>eig|pert|modes)\.txt$")
+NAME = re.compile(r"(?P<case>.+?)__stab_(?P<step>[^_]+)_(?P<val>-?[0-9.]+)__(?P<kind>eiginit|eigpin|eig|pert|modes)\.txt$")
 PAR = {"Ap": "A", "Am": "A", "Eu": "eps", "Ed": "eps", "E": "eps", "A": "A"}
 
 
@@ -89,12 +89,24 @@ def pert_analysis(path):
     if d.size == 0 or len(d) < 10:
         return None
     t, V, th, om = d[:, -4], d[:, -3], d[:, -2], d[:, -1]
-    dV = V - V[0]                     # V[0] is the steady flame speed
+    fixedV = np.ptp(V) < 1e-9 * max(abs(V[0]), 1.0)   # stab_diag: kick run with V held fixed
+    drift = np.nan
+    if fixedV:
+        # V cannot respond, so the flame is free to move: follow theta at the pinning point.
+        # A neutral translation mode leaves a permanent offset (the drift); the other
+        # modes decay onto it, so fit the decay of theta_pin about its final value.
+        drift = float(th[-1] - th[0])
+        cut = t <= t[0] + 0.8 * (t[-1] - t[0])
+        t, V, th, om = t[cut], V[cut], th[cut], om[cut]
+        dV = th - (th[0] + drift)
+    else:
+        dV = V - V[0]                 # V[0] is the steady flame speed
     m = t > PULSE_END + 0.5           # free evolution after the pulse
     tt, a = t[m], np.abs(dV[m])
     if len(a) < 5:        # no free evolution recorded (e.g. only the kick was saved)
         return {"t": t, "V": V, "th": th, "om": om, "sigma_pert": np.nan,
-                "oscillatory": False, "kick": float(np.abs(dV).max())}
+                "oscillatory": False, "kick": float(np.abs(dV).max()),
+                "fixedV": fixedV, "drift": drift}
     # envelope = local maxima of |dV| (oscillatory response) or |dV| itself (monotone)
     pk = [i for i in range(1, len(a) - 1) if a[i] >= a[i - 1] and a[i] > a[i + 1]]
     if len(pk) >= 3:
@@ -106,7 +118,8 @@ def pert_analysis(path):
     nz = dV[m][np.abs(dV[m]) > 1e-3 * max(a.max(), 1e-300)]
     sign_changes = int(np.sum(np.diff(np.sign(nz)) != 0))
     return {"t": t, "V": V, "th": th, "om": om, "sigma_pert": float(sigma),
-            "oscillatory": sign_changes >= 4, "kick": float(a.max())}
+            "oscillatory": sign_changes >= 4, "kick": float(a.max()),
+            "fixedV": fixedV, "drift": drift}
 
 
 def load_modes(path):
@@ -146,6 +159,9 @@ def analyse(runs="runs", out="stability_figures", quiet=False):
     for key in sorted(pts):
         case, step, val = key
         e = eig_analysis(pts[key]["eig"]) if "eig" in pts[key] else None
+        for v in ("eiginit", "eigpin"):
+            if v in pts[key]:
+                pts[key][v.upper()] = eig_analysis(pts[key][v])
         q = pert_analysis(pts[key]["pert"]) if "pert" in pts[key] else None
         pts[key]["E"], pts[key]["P"] = e, q
         ve = "" if e is None else verdict(e["sigma_lead"])
@@ -185,8 +201,42 @@ def analyse(runs="runs", out="stability_figures", quiet=False):
             for j in sorted(range(len(e["lam"])), key=lambda j: -(-e["lam"][j].real))[:3] + on[:5]:
                 l = e["lam"][j]
                 print(f"      sigma {-l.real:+.4f}  f {abs(l.imag):.4f}  amp {e['amp'][j]:.1e}")
+        diag_report(pts)
     make_figures(pts, out, quiet)
     return pts, summary
+
+
+def diag_report(pts):
+    """stab_diag: the same point linearised three ways. If 'steady' and 'init' give the
+    same spectrum, COMSOL is not linearising about the steady solution."""
+    keys = [k for k in sorted(pts) if "EIGINIT" in pts[k] or "EIGPIN" in pts[k]]
+    if not keys:
+        return
+    print("\nLinearisation diagnosis (stab_diag): 6 eigenvalues nearest 0, sigma = -Re(lambda)")
+    for key in keys:
+        print(f"  {key[0]} {PAR.get(key[1], '?')}={key[2]:g}")
+        rows_ = [("steady (V fixed)", pts[key].get("E")),
+                 ("start-up guess", pts[key].get("EIGINIT")),
+                 ("pinned (V free)", pts[key].get("EIGPIN"))]
+        for label, e in rows_:
+            if e is None:
+                print(f"    {label:17s} missing")
+                continue
+            lam = e["lam"][:6]
+            print(f"    {label:17s} " + "  ".join(f"{-l.real:+.4f}{'' if abs(l.imag) < 1e-6 else f'±{abs(l.imag):.3f}i'}"
+                                                 for l in lam))
+        E, I = pts[key].get("E"), pts[key].get("EIGINIT")
+        if E is not None and I is not None:
+            n = min(len(E["lam"]), len(I["lam"]), 6)
+            same = np.allclose(E["lam"][:n], I["lam"][:n], rtol=1e-3, atol=1e-5)
+            print("    -> steady and start-up spectra " + ("IDENTICAL: the eigen solve ignores the steady solution"
+                                                           if same else "differ: the linearisation point is used"))
+            print("    -> translation mode (|lambda| < 1e-3) with V fixed: " +
+                  ("found" if E["translation"] is not None else "NOT found"))
+        P = pts[key].get("P")
+        if P is not None and P.get("fixedV"):
+            print(f"    -> kick with V fixed: flame drift theta_pin - 1/2 = {P['drift']:+.3e} "
+                  f"(nonzero = neutral translation mode is present), decay rate {P['sigma_pert']:+.4f}")
 
 
 def print_table(summary):

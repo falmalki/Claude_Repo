@@ -40,6 +40,9 @@
  *   stab_eps      S = 1, A = 0, eps = 0.2..3.8, tests at eps = 0.2, 1, 2, 3, 3.5, 3.7
  *   stab_S2       S = 2, eps = 0.2, tests at A = -5, 0, 3, 5
  *   stab_Le2_eps  LeF = LeO = 2 (exploratory), A = 0, eps sweep, tests along it
+ *   stab_diag     method diagnosis (coarse): eigenvalues about steady / start-up guess /
+ *                 pinned flame, and a kick with V held fixed to t = 200, at A = 0 and 10
+ *   stab_domR_A10 eigenvalues at A = 10 with the downstream length doubled (xR = 120)
  *   Outputs: <CASE>__stab_<step>_<value>__eig.txt, __modes.txt, __pert.txt
  * ---------------------------------------------------------------------------
  */
@@ -66,8 +69,10 @@ public class TripleFlamePaper {
   static final int TAG = 0, PARENT = 1, PAR = 2, LIST = 3, FPAR = 4, FVAL = 5, FIELDS = 6, STAB = 7;
   static String cS = "1", cZe = "10", cLeF = "1", cLeO = "1";
   // per-case numerics (defaults = production settings)
-  static String cXL = "30", cHfine = "0.02", cHmed = "0.15", cHcoarse = "0.8", cTend = T_END;
+  static String cXL = "30", cXR = "60", cHfine = "0.02", cHmed = "0.15", cHcoarse = "0.8", cTend = T_END;
   static boolean cPert = PERT_TEST;
+  static boolean cDiag = false;      // also eigenvalues about the start-up guess and with the flame pinned
+  static boolean cKickVfix = false;  // kick test with V held at its steady value (no controller)
   static List<String[]> STEPS = new ArrayList<String[]>();
 
   /** One continuation step; returns the row so that a stability list can be set. */
@@ -156,6 +161,20 @@ public class TripleFlamePaper {
       // same as stab_check at A = 10 but twice the upstream length: do the slow modes
       // of the reversed near-wall stream depend on the channel length?
       cPert = false; cXL = "60";
+      add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "10";
+    } else if (name.equals("stab_diag")) {
+      // method diagnosis on the coarse mesh (~20-30 min), A = 0 and 10:
+      //  - eigenvalues three ways: about the steady flame, about the start-up guess, and
+      //    with the flame pinned (V free) instead of V fixed;
+      //  - kick test with V held at its steady value (no controller), run to t = 200, so
+      //    the flame position is free to drift (translation) and slow decay is resolved.
+      cHfine = "0.2"; cHmed = "0.4"; cHcoarse = "1.5"; cTend = "200";
+      cDiag = true; cKickVfix = true;
+      add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "0 10";
+    } else if (name.equals("stab_domR_A10")) {
+      // as stab_dom_A10 but doubling the DOWNSTREAM length: with reversed near-wall flow
+      // the slow wall layers are fed from x = +xR, not from the inlet
+      cPert = false; cXR = "120";
       add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "10";
     } else if (name.equals("stab_A")) {
       add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "0 5 10";
@@ -262,64 +281,11 @@ public class TripleFlamePaper {
       String base = CASE + "__stab_" + s[TAG] + "_" + v;
 
       // (a) linear stability: eigenvalues about the steady solution, V fixed
-      String se = "stdE_" + id, so = "solE_" + id;
-      model.study().create(se);
-      model.study(se).label("Eigenvalues at " + s[PAR] + " = " + v + " (" + s[FPAR] + " = " + s[FVAL] + ")");
-      model.study(se).create("eig", "Eigenvalue");
-      StudyFeature f = model.study(se).feature("eig");
-      trySet(f, "neigsactive", "on");
-      trySet(f, "neigs", String.valueOf(NEIGS));
-      trySet(f, "shiftactive", "on");
-      trySet(f, "shift", EIG_SHIFT);
-      trySet(f, "linpmethod", "sol");             // linearisation point = steady solution
-      trySet(f, "linpstudy", std);
-      trySet(f, "linpsol", sol);
-      trySet(f, "linpsolnum", idx);
-      trySet(f, "useinitsol", "on");
-      trySet(f, "initmethod", "sol");
-      trySet(f, "initstudy", std);
-      trySet(f, "solnum", idx);
-      model.param().set(s[FPAR], s[FVAL]);
-      model.param().set(s[PAR], v);
-      model.param().set("eigm", "1");          // V held fixed
-      makeSolver(model, se, so, false);
-      try {   // linearisation point also on the solver's dependent-variables node
-        model.sol(so).feature("v1").set("initmethod", "sol");
-        model.sol(so).feature("v1").set("initsol", sol);
-        model.sol(so).feature("v1").set("solnum", idx);
-        model.sol(so).feature("v1").set("notsolmethod", "sol");
-        model.sol(so).feature("v1").set("notsol", sol);
-        model.sol(so).feature("v1").set("notsolnum", idx);
-      } catch (Exception e) { System.out.println("v1 linearisation settings: " + e.getMessage()); }
-      boolean eigOk = solve(model, so, "eigenvalues at " + s[PAR] + " = " + v);
-      model.param().set("eigm", "0");
-      if (eigOk) {
-        String ds = "ds_E_" + id, tb = "tbl_E_" + id, ge = "gev_E_" + id;
-        model.result().dataset().create(ds, "Solution");
-        model.result().dataset(ds).set("solution", so);
-        model.result().table().create(tb, "Table");
-        model.result().numerical().create(ge, "EvalGlobal");
-        model.result().numerical(ge).set("data", ds);
-        model.result().numerical(ge).set("expr", new String[]{
-            "real(lambda)", "imag(lambda)", "-real(lambda)",
-            "pin(abs(theta))/maxop1(abs(theta))", "intop1(abs(d(theta,x))^2)/intop1(abs(theta)^2)"});
-        model.result().numerical(ge).set("descr", new String[]{
-            "Re lambda", "Im lambda", "growth rate sigma = -Re lambda",
-            "mode amplitude at pin / max", "mean x-wavenumber^2 of mode"});
-        model.result().numerical(ge).set("table", tb);
-        exportTable(model, ge, tb, base + "__eig.txt");
-        modeExport(model, ds, id, base + "__modes.txt");
-        // check of the linearisation point: should be the steady V and theta_pin = 0.5
-        try {
-          String gl = "gevL_E_" + id, tl = "tblL_E_" + id;
-          model.result().table().create(tl, "Table");
-          model.result().numerical().create(gl, "EvalGlobal");
-          model.result().numerical(gl).set("data", ds);
-          model.result().numerical(gl).set("expr", new String[]{"linpoint(Vf)", "pin(linpoint(theta))"});
-          model.result().numerical(gl).set("descr", new String[]{"V at linearisation point", "theta_pin at linearisation point"});
-          model.result().numerical(gl).set("table", tl);
-          exportTable(model, gl, tl, base + "__linpoint.txt");
-        } catch (Exception e) { System.out.println("Linearisation-point check failed: " + e.getMessage()); }
+      String vSteady = steadyV(model, s[TAG], s[PAR], v);
+      eigenRun(model, s, std, sol, idx, v, id, base, "steady", vSteady);
+      if (cDiag) {
+        eigenRun(model, s, std, sol, idx, v, id, base, "init", vSteady);    // about the start-up guess
+        eigenRun(model, s, std, sol, idx, v, id, base, "pinned", vSteady);  // V free, flame pinned
       }
 
       // (b) nonlinear check: hot-spot kick, then free evolution (V controller active)
@@ -329,6 +295,10 @@ public class TripleFlamePaper {
       model.param().set(s[FPAR], s[FVAL]);
       model.param().set(s[PAR], v);
       model.param().set("eigm", "0");
+      if (cKickVfix) {          // V held at its steady value: no controller, the flame may drift
+        model.param().set("Vfix", vSteady);
+        model.param().set("eigm", "1");
+      }
       String s1 = pertStudy(model, "P1_" + id, "Kick at " + s[PAR] + " = " + v, "range(0,0.1,1)",
                             std, idx, "1", true);
       model.param().set("pertOn", "0");
@@ -342,8 +312,100 @@ public class TripleFlamePaper {
       // coarse grid over the whole channel width, every output time
       kickFields(model, s1, base + "__kick_on.txt");
       kickFields(model, s2, base + "__kick_off.txt");
+      model.param().set("eigm", "0");
     }
     model.param().set("pertOn", "0");
+  }
+
+
+  /** Steady V at par = v from the continuation table ("0" if not found). */
+  static String steadyV(Model model, String tag, String par, String v) {
+    try {
+      double[][] r = model.result().table("tbl_" + tag).getReal();
+      int n = r[0].length, col = par.equals("A") ? n - 9 : n - 8;
+      for (double[] row : r)
+        if (Math.abs(row[col] - Double.parseDouble(v)) < 1e-9) return String.valueOf(row[n - 5]);
+    } catch (Exception e) { System.out.println("steady V not found: " + e.getMessage()); }
+    return "0";
+  }
+
+  /**
+   * Eigenvalues at one point. variant:
+   *   "steady": linearised about the steady solution, V fixed     -> __eig.txt (+ __modes.txt)
+   *   "init"  : linearised about the start-up initial guess        -> __eiginit.txt
+   *             (if this equals "steady", COMSOL ignores the steady solution)
+   *   "pinned": V free, theta(0,y*) = 1/2 imposed (tauV = tauD = 0) -> __eigpin.txt
+   *             (same spectrum as "steady" without the translation mode, if all is right)
+   */
+  static void eigenRun(Model model, String[] s, String std, String sol, String idx, String v,
+                       String id, String base, String variant, String vSteady) {
+    String suf = variant.equals("steady") ? "" : (variant.equals("init") ? "I" : "P");
+    String se = "stdE" + suf + "_" + id, so = "solE" + suf + "_" + id;
+    String file = base + (variant.equals("steady") ? "__eig.txt" : variant.equals("init") ? "__eiginit.txt" : "__eigpin.txt");
+    boolean fromSteady = !variant.equals("init");
+    model.study().create(se);
+    model.study(se).label("Eigenvalues (" + variant + ") at " + s[PAR] + " = " + v + " (" + s[FPAR] + " = " + s[FVAL] + ")");
+    model.study(se).create("eig", "Eigenvalue");
+    StudyFeature f = model.study(se).feature("eig");
+    trySet(f, "neigsactive", "on");
+    trySet(f, "neigs", String.valueOf(NEIGS));
+    trySet(f, "shiftactive", "on");
+    trySet(f, "shift", EIG_SHIFT);
+    if (fromSteady) {
+      trySet(f, "linpmethod", "sol");             // newer versions: linearisation point
+      trySet(f, "linpstudy", std);
+      trySet(f, "linpsol", sol);
+      trySet(f, "linpsolnum", idx);
+      trySet(f, "useinitsol", "on");              // 5.4: initial values = linearisation point
+      trySet(f, "initmethod", "sol");
+      trySet(f, "initstudy", std);
+      trySet(f, "solnum", idx);
+    } else {
+      trySet(f, "useinitsol", "off");             // physics initial values (start-up guess)
+    }
+    model.param().set(s[FPAR], s[FVAL]);
+    model.param().set(s[PAR], v);
+    model.param().set("Vfix", vSteady);
+    if (variant.equals("pinned")) {
+      model.param().set("eigm", "0");             // controller equation ...
+      model.param().set("tauV", "0");             // ... reduced to pin(theta) = theta_pin
+      model.param().set("tauD", "0");
+    } else {
+      model.param().set("eigm", "1");             // V held fixed
+    }
+    makeSolver(model, se, so, false);
+    try {
+      if (fromSteady) {
+        model.sol(so).feature("v1").set("initmethod", "sol");
+        model.sol(so).feature("v1").set("initsol", sol);
+        model.sol(so).feature("v1").set("solnum", idx);
+        model.sol(so).feature("v1").set("notsolmethod", "sol");
+        model.sol(so).feature("v1").set("notsol", sol);
+        model.sol(so).feature("v1").set("notsolnum", idx);
+      } else {
+        model.sol(so).feature("v1").set("initmethod", "init");
+      }
+    } catch (Exception e) { System.out.println("v1 linearisation settings: " + e.getMessage()); }
+    boolean eigOk = solve(model, so, "eigenvalues (" + variant + ") at " + s[PAR] + " = " + v);
+    model.param().set("eigm", "0");
+    model.param().set("tauV", "1");
+    model.param().set("tauD", "1");
+    if (!eigOk) return;
+    String ds = "ds_E" + suf + "_" + id, tb = "tbl_E" + suf + "_" + id, ge = "gev_E" + suf + "_" + id;
+    model.result().dataset().create(ds, "Solution");
+    model.result().dataset(ds).set("solution", so);
+    model.result().table().create(tb, "Table");
+    model.result().numerical().create(ge, "EvalGlobal");
+    model.result().numerical(ge).set("data", ds);
+    model.result().numerical(ge).set("expr", new String[]{
+        "real(lambda)", "imag(lambda)", "-real(lambda)",
+        "pin(abs(theta))/maxop1(abs(theta))", "intop1(abs(d(theta,x))^2)/intop1(abs(theta)^2)"});
+    model.result().numerical(ge).set("descr", new String[]{
+        "Re lambda", "Im lambda", "growth rate sigma = -Re lambda",
+        "mode amplitude at pin / max", "mean x-wavenumber^2 of mode"});
+    model.result().numerical(ge).set("table", tb);
+    exportTable(model, ge, tb, file);
+    if (variant.equals("steady")) modeExport(model, ds, id, base + "__modes.txt");
   }
 
   /** Time-dependent run from a stored solution, with the hot spot on or off. Returns the id. */
@@ -607,7 +669,7 @@ public class TripleFlamePaper {
 
     // computational box and refinement zones
     model.param().set("xL",     cXL,     "Upstream length (x = -xL)");
-    model.param().set("xR",     "60",    "Downstream length (x = +xR)");
+    model.param().set("xR",     cXR,     "Downstream length (x = +xR)");
     model.param().set("x1L",    "6",     "Refined zone: upstream extent");
     model.param().set("x1R",    "25",    "Refined zone: downstream extent");
     model.param().set("y1F",    "min(0.8*yFw,8)", "Refined zone: fuel-side extent");
@@ -637,7 +699,8 @@ public class TripleFlamePaper {
     model.param().set("tauD",      "1",     "Controller damping time (time study only)");
 
     // stability tests
-    model.param().set("eigm",   "0",    "1 in eigenvalue studies: V held fixed (dV = 0)");
+    model.param().set("eigm",   "0",    "1: V held at Vfix (eigenvalue studies, fixed-V kick)");
+    model.param().set("Vfix",   "0",    "Value V is held at when eigm = 1 (steady V)");
     model.param().set("pertAmp","0.25", "Hot-spot pulse amplitude (perturbation test)");
     model.param().set("pertX",  "-1",   "Hot-spot x (ahead of the leading edge)");
     model.param().set("pertY",  "ypin", "Hot-spot y");
@@ -754,7 +817,7 @@ public class TripleFlamePaper {
     comp.physics().create("ge", "GlobalEquations", "geom1");
     comp.physics("ge").label("Flame speed eigenvalue V");
     comp.physics("ge").feature("ge1").setIndex("name",          "Vf", 0, 0);
-    comp.physics("ge").feature("ge1").setIndex("equation",      "(1-eigm)*(tauV*Vft-(pin(theta)-theta_pin)-tauD*pin(thetat))+eigm*Vf", 0, 0);
+    comp.physics("ge").feature("ge1").setIndex("equation",      "(1-eigm)*(tauV*Vft-(pin(theta)-theta_pin)-tauD*pin(thetat))+eigm*(Vf-Vfix)", 0, 0);
     comp.physics("ge").feature("ge1").setIndex("initialValueU", "V0", 0, 0);
     comp.physics("ge").feature("ge1").setIndex("initialValueUt","0",  0, 0);
     comp.physics("ge").feature("ge1").setIndex("description",   "Flame speed V", 0, 0);

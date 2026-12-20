@@ -225,6 +225,15 @@ The paper only computes steady solutions. The `stab_*` cases test whether those 
 | `stab_S2` | S = 2, ε = 0.2 | A = −5, 0, 3, 5 |
 | `stab_Le2_eps` | Le_F = Le_O = 2 (exploratory) | ε = 0.2 … 3 |
 
+Diagnostic cases (`-Group diag`):
+
+| case | what it tests |
+|---|---|
+| `stab_diag` | A = 0 and 10, coarse mesh. The eigenvalue problem is solved three ways: about the steady solution with V fixed (`__eig.txt`), about the start-up guess (`__eiginit.txt`), and with V free and the flame pinned (`__eigpin.txt`). The kick test runs with V held at its steady value, so the flame is free to drift. If the first two spectra are identical, COMSOL is not linearising about the steady solution. A drift that persists after the kick shows the neutral translation mode that the eigen solve should find. |
+| `stab_domR_A10` | Eigenvalues only, A = 10, outlet moved to x_R = 120. This checks whether the slow modes are fed from the outlet. |
+
+`make_stability_figures.py` prints a "Linearisation diagnosis" block for these runs.
+
 The Le = 1 cases are expected to be stable, so they serve as the check of the method. `stab_Le2_eps` explores whether a Lewis number above 1 destabilises the flame near extinction. Edge flames with Le > 1 are known to oscillate under some conditions, but nothing is assumed here.
 
 Run and analyse:
