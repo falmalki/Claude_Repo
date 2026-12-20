@@ -54,6 +54,8 @@ $here = $PSScriptRoot
 & $py -W ignore (Join-Path $here "make_kick_replay.py") $RunRoot $stage *>> (Join-Path $stage "analysis.txt")
 Get-ChildItem $stage -Filter *.gif | Remove-Item -Force          # the page draws the replay itself
 & $py -W ignore (Join-Path $here "stability_status.py") $RunRoot $stage (Join-Path $stage "stab_status.json") $stage "stab" *>> (Join-Path $stage "analysis.txt")
+$log = Join-Path $stage "analysis.txt"     # PowerShell 5.1 writes UTF-16; store it as UTF-8
+if (Test-Path $log) { $txt = Get-Content $log -Raw; [IO.File]::WriteAllText($log, $txt, (New-Object Text.UTF8Encoding $false)) }
 if (-not (Test-Path (Join-Path $stage "stab_status.json"))) { "[live] status file not made - see $stage\analysis.txt"; return }
 
 # 3. commit and push (retry if the branch moved meanwhile)

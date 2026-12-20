@@ -35,7 +35,8 @@ plt.rcParams.update({
     "grid.color": GRID, "grid.linewidth": 0.8, "legend.frameon": False,
     "lines.linewidth": 1.6, "lines.markersize": 5,
 })
-TOL_TRANSLATION = 0.05   # |lambda| below this: translation (neutral) mode
+TOL_TRANSLATION = 1e-3   # |lambda| below this: translation (neutral) mode. A true translation
+                         # mode sits at ~1e-6; slow physical modes (0.006 at A = 10) must not count
 TOL_SIGMA = 1e-3         # sigma above this: growing mode
 PULSE_END = 1.0          # the hot spot is on for 0 < t < 1 (Java: first kick study)
 NAME = re.compile(r"(?P<case>.+?)__stab_(?P<step>[^_]+)_(?P<val>-?[0-9.]+)__(?P<kind>eig|pert|modes)\.txt$")

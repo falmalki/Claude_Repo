@@ -24,6 +24,8 @@ import numpy as np
 from make_stability_figures import analyse, PAR
 
 # Planned test points, as in TripleFlamePaper.java (Step.stab).
+EIG_ONLY = {"stab_check", "stab_dom_A10"}
+
 PLAN = {
     "stab_smoke": {"what": "check: coarse mesh, A = 1, every feature once (~3 min)", "par": "A",
                    "values": [1]},
@@ -93,7 +95,8 @@ def stab_status(runs="runs", fig_dir="stability_figures", fig_prefix=None,
             "sigma_pert": sp, "oscillatory": bool(q["oscillatory"]) if q else None,
             "kick": _num(q["kick"]) if q else None,
             # pert file only: the eigen step ran but the kick has not finished, or vice versa
-            "complete": e is not None and q is not None,
+            # eigenvalue-only check cases (no kick test) are complete once the eigenvalues exist
+            "complete": e is not None and (q is not None or case in EIG_ONLY),
         })
 
     cases = []
