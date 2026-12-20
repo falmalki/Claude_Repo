@@ -1,5 +1,5 @@
 {
- "updated": "Sun 20 Dec, 22:16",
+ "updated": "Sun 20 Dec, 22:51",
  "cases": [
   {
    "case": "stab_smoke",
@@ -36,10 +36,10 @@
   {
    "case": "stab_domR_A10",
    "what": "check: eigenvalues only, A = 10, downstream length 120",
-   "status": "waiting",
+   "status": "running",
    "done_pts": 0,
    "total_pts": 1,
-   "info": "0 of 1 points"
+   "info": "0 of 1 points; now: Current Progress:  43 % - Matrix factorization"
   },
   {
    "case": "stab_A",
