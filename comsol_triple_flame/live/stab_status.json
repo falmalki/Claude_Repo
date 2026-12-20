@@ -1,0 +1,263 @@
+{
+ "updated": "Sun 20 Dec, 21:29",
+ "cases": [
+  {
+   "case": "stab_smoke",
+   "what": "check: coarse mesh, A = 1, every feature once (~3 min)",
+   "status": "done",
+   "done_pts": 1,
+   "total_pts": 1,
+   "info": "1 of 1 points"
+  },
+  {
+   "case": "stab_check",
+   "what": "check: eigenvalues only, A = 0 and 10, search from 0.05",
+   "status": "done",
+   "done_pts": 0,
+   "total_pts": 2,
+   "info": "0 of 2 points"
+  },
+  {
+   "case": "stab_dom_A10",
+   "what": "check: eigenvalues only, A = 10, upstream length 60",
+   "status": "done",
+   "done_pts": 0,
+   "total_pts": 1,
+   "info": "0 of 1 points"
+  },
+  {
+   "case": "stab_A",
+   "what": "S = 1, eps = 0.2, Le = 1: A = -5, 0, 5, 10",
+   "status": "done",
+   "done_pts": 4,
+   "total_pts": 4,
+   "info": "4 of 4 points"
+  },
+  {
+   "case": "stab_eps",
+   "what": "S = 1, A = 0, Le = 1: eps = 0.2 ... 3.7 (towards extinction)",
+   "status": "waiting",
+   "done_pts": 0,
+   "total_pts": 6,
+   "info": "0 of 6 points"
+  },
+  {
+   "case": "stab_S2",
+   "what": "S = 2, eps = 0.2, Le = 1: A = -5, 0, 3, 5",
+   "status": "waiting",
+   "done_pts": 0,
+   "total_pts": 4,
+   "info": "0 of 4 points"
+  },
+  {
+   "case": "stab_Le2_eps",
+   "what": "Le = 2 (beyond the paper), A = 0: eps = 0.2 ... 3",
+   "status": "waiting",
+   "done_pts": 0,
+   "total_pts": 8,
+   "info": "0 of 8 points"
+  }
+ ],
+ "points": [
+  {
+   "case": "stab_A",
+   "par": "A",
+   "value": -5.0,
+   "sigma_eig": -0.35706242382926745,
+   "freq": 0.2723922761340331,
+   "n_growing": 0,
+   "translation": false,
+   "sign_suspect": false,
+   "sigma_pert": null,
+   "oscillatory": false,
+   "kick": 0.1905925568278537,
+   "complete": true
+  },
+  {
+   "case": "stab_A",
+   "par": "A",
+   "value": 0.0,
+   "sigma_eig": -0.28319414395377535,
+   "freq": 0.04071235684634218,
+   "n_growing": 0,
+   "translation": false,
+   "sign_suspect": false,
+   "sigma_pert": -0.6107635303221951,
+   "oscillatory": false,
+   "kick": 0.3810435975101468,
+   "complete": true
+  },
+  {
+   "case": "stab_A",
+   "par": "A",
+   "value": 5.0,
+   "sigma_eig": -0.009922171413174922,
+   "freq": 0.0,
+   "n_growing": 0,
+   "translation": true,
+   "sign_suspect": false,
+   "sigma_pert": -0.08753258888871229,
+   "oscillatory": false,
+   "kick": 0.4186656903322046,
+   "complete": true
+  },
+  {
+   "case": "stab_A",
+   "par": "A",
+   "value": 10.0,
+   "sigma_eig": -0.006392860312233867,
+   "freq": 0.0,
+   "n_growing": 0,
+   "translation": true,
+   "sign_suspect": false,
+   "sigma_pert": -0.22668514299084716,
+   "oscillatory": false,
+   "kick": 0.31594971502121183,
+   "complete": true
+  },
+  {
+   "case": "stab_check",
+   "par": "A",
+   "value": 0.0,
+   "sigma_eig": -0.2968906704976541,
+   "freq": 0.24783633950480666,
+   "n_growing": 0,
+   "translation": false,
+   "sign_suspect": false,
+   "sigma_pert": null,
+   "oscillatory": null,
+   "kick": null,
+   "complete": false
+  },
+  {
+   "case": "stab_check",
+   "par": "A",
+   "value": 10.0,
+   "sigma_eig": -0.006392860312237523,
+   "freq": 0.0,
+   "n_growing": 0,
+   "translation": true,
+   "sign_suspect": false,
+   "sigma_pert": null,
+   "oscillatory": null,
+   "kick": null,
+   "complete": false
+  },
+  {
+   "case": "stab_dom_A10",
+   "par": "A",
+   "value": 10.0,
+   "sigma_eig": -0.017758668760438173,
+   "freq": 0.0,
+   "n_growing": 0,
+   "translation": true,
+   "sign_suspect": false,
+   "sigma_pert": null,
+   "oscillatory": null,
+   "kick": null,
+   "complete": false
+  },
+  {
+   "case": "stab_smoke",
+   "par": "A",
+   "value": 1.0,
+   "sigma_eig": -0.13759932869179292,
+   "freq": 0.00598706605714039,
+   "n_growing": 0,
+   "translation": false,
+   "sign_suspect": false,
+   "sigma_pert": null,
+   "oscillatory": false,
+   "kick": 0.4000674746615895,
+   "complete": true
+  }
+ ],
+ "figs": [
+  {
+   "file": "stab/stab_smoke_growth_rate.png",
+   "cap": "stab_smoke: growth rate along the branch, both tests",
+   "case": "stab_smoke"
+  },
+  {
+   "file": "stab/stab_smoke_perturbation.png",
+   "cap": "stab_smoke: response to the hot-spot kick",
+   "case": "stab_smoke"
+  },
+  {
+   "file": "stab/stab_smoke_spectra.png",
+   "cap": "stab_smoke: eigenvalues nearest 0",
+   "case": "stab_smoke"
+  },
+  {
+   "file": "stab/stab_smoke_modes.png",
+   "cap": "stab_smoke: leading mode shape",
+   "case": "stab_smoke"
+  },
+  {
+   "file": "stab/stab_check_growth_rate.png",
+   "cap": "stab_check: growth rate along the branch, both tests",
+   "case": "stab_check"
+  },
+  {
+   "file": "stab/stab_check_perturbation.png",
+   "cap": "stab_check: response to the hot-spot kick",
+   "case": "stab_check"
+  },
+  {
+   "file": "stab/stab_check_spectra.png",
+   "cap": "stab_check: eigenvalues nearest 0",
+   "case": "stab_check"
+  },
+  {
+   "file": "stab/stab_check_modes.png",
+   "cap": "stab_check: leading mode shape",
+   "case": "stab_check"
+  },
+  {
+   "file": "stab/stab_dom_A10_growth_rate.png",
+   "cap": "stab_dom_A10: growth rate along the branch, both tests",
+   "case": "stab_dom_A10"
+  },
+  {
+   "file": "stab/stab_dom_A10_perturbation.png",
+   "cap": "stab_dom_A10: response to the hot-spot kick",
+   "case": "stab_dom_A10"
+  },
+  {
+   "file": "stab/stab_dom_A10_spectra.png",
+   "cap": "stab_dom_A10: eigenvalues nearest 0",
+   "case": "stab_dom_A10"
+  },
+  {
+   "file": "stab/stab_dom_A10_modes.png",
+   "cap": "stab_dom_A10: leading mode shape",
+   "case": "stab_dom_A10"
+  },
+  {
+   "file": "stab/stab_A_growth_rate.png",
+   "cap": "stab_A: growth rate along the branch, both tests",
+   "case": "stab_A"
+  },
+  {
+   "file": "stab/stab_A_perturbation.png",
+   "cap": "stab_A: response to the hot-spot kick",
+   "case": "stab_A"
+  },
+  {
+   "file": "stab/stab_A_spectra.png",
+   "cap": "stab_A: eigenvalues nearest 0",
+   "case": "stab_A"
+  },
+  {
+   "file": "stab/stab_A_modes.png",
+   "cap": "stab_A: leading mode shape",
+   "case": "stab_A"
+  }
+ ],
+ "kicks": [
+  {
+   "file": "stab/kick_stab_smoke_Ap_1.json",
+   "label": "stab_smoke, A = 1"
+  }
+ ]
+}
