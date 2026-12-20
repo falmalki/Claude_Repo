@@ -1,5 +1,5 @@
 {
- "updated": "Sun 20 Dec, 23:58",
+ "updated": "Mon 21 Dec, 00:23",
  "cases": [
   {
    "case": "stab_smoke",
@@ -36,10 +36,10 @@
   {
    "case": "stab_domR_A10",
    "what": "check: eigenvalues only, A = 10, downstream length 120",
-   "status": "running",
-   "done_pts": 0,
+   "status": "done",
+   "done_pts": 1,
    "total_pts": 1,
-   "info": "0 of 1 points; now: Current Progress:  93 % - Matrix factorization"
+   "info": "1 of 1 points"
   },
   {
    "case": "stab_A",
@@ -188,6 +188,20 @@
    "complete": true
   },
   {
+   "case": "stab_domR_A10",
+   "par": "A",
+   "value": 10.0,
+   "sigma_eig": -0.0196589987431763,
+   "freq": 5.773273869470213e-15,
+   "n_growing": 0,
+   "translation": false,
+   "sign_suspect": false,
+   "sigma_pert": null,
+   "oscillatory": null,
+   "kick": null,
+   "complete": true
+  },
+  {
    "case": "stab_dom_A10",
    "par": "A",
    "value": 10.0,
@@ -296,6 +310,26 @@
    "file": "stab/stab_diag_modes.png",
    "cap": "stab_diag: leading mode shape",
    "case": "stab_diag"
+  },
+  {
+   "file": "stab/stab_domR_A10_growth_rate.png",
+   "cap": "stab_domR_A10: growth rate along the branch, both tests",
+   "case": "stab_domR_A10"
+  },
+  {
+   "file": "stab/stab_domR_A10_perturbation.png",
+   "cap": "stab_domR_A10: response to the hot-spot kick",
+   "case": "stab_domR_A10"
+  },
+  {
+   "file": "stab/stab_domR_A10_spectra.png",
+   "cap": "stab_domR_A10: eigenvalues nearest 0",
+   "case": "stab_domR_A10"
+  },
+  {
+   "file": "stab/stab_domR_A10_modes.png",
+   "cap": "stab_domR_A10: leading mode shape",
+   "case": "stab_domR_A10"
   },
   {
    "file": "stab/stab_A_growth_rate.png",
