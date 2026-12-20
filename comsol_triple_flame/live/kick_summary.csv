@@ -1,2 +1,4 @@
 case,point,t_kick_end,norm_kick_end,t_peak,norm_peak,amplification,sigma_late,norm_final,max_shift
+stab_diag,A=0,1,0.1537,3,0.3705,2.411,-0.02593,0.04348,-0.616
+stab_diag,A=10,1,0.2437,23.43,125.4,514.5,0.7157,125.4,-0.26
 stab_smoke,A=1,1,0.1272,3,0.3814,2.998,nan,0.3814,0.184
