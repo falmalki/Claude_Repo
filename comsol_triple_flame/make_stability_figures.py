@@ -258,7 +258,8 @@ def make_figures(pts, out, quiet=False):
         a1.set(xlabel="t", ylabel=r"$V(t) - V_{steady}$")
         a2.set(xlabel="t", ylabel=r"$\omega_{max}(t) / \omega_{max}(0)$")
         a1.set_title(f"{case}: response to the hot-spot kick (grey: pulse)", loc="left", fontsize=10)
-        a1.legend(fontsize=8.5, ncol=2)
+        if a1.get_legend_handles_labels()[0]:
+            a1.legend(fontsize=8.5, ncol=2)
         fig.tight_layout()
         fig.savefig(os.path.join(out, f"{case}_perturbation.png"), dpi=200); plt.close(fig)
 

@@ -24,7 +24,9 @@ param(
   [string]$Url = "https://github.com/falmalki/Claude_Repo.git",
   [switch]$Quiet
 )
-$ErrorActionPreference = "Stop"
+# Windows PowerShell 5.1 turns anything a native program writes to stderr (Python warnings,
+# git progress) into an error record; "Stop" would abort on it, so keep going and check results.
+$ErrorActionPreference = "Continue"
 function Say($m) { if (-not $Quiet) { "[live] $m" } }
 
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -48,10 +50,10 @@ $stage = Join-Path $env:TEMP "triple_flame_live"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
 $here = $PSScriptRoot
-& $py (Join-Path $here "make_stability_figures.py") $RunRoot $stage *> (Join-Path $stage "analysis.txt")
-& $py (Join-Path $here "make_kick_replay.py") $RunRoot $stage *>> (Join-Path $stage "analysis.txt")
+& $py -W ignore (Join-Path $here "make_stability_figures.py") $RunRoot $stage *> (Join-Path $stage "analysis.txt")
+& $py -W ignore (Join-Path $here "make_kick_replay.py") $RunRoot $stage *>> (Join-Path $stage "analysis.txt")
 Get-ChildItem $stage -Filter *.gif | Remove-Item -Force          # the page draws the replay itself
-& $py (Join-Path $here "stability_status.py") $RunRoot $stage (Join-Path $stage "stab_status.json") $stage "stab" *>> (Join-Path $stage "analysis.txt")
+& $py -W ignore (Join-Path $here "stability_status.py") $RunRoot $stage (Join-Path $stage "stab_status.json") $stage "stab" *>> (Join-Path $stage "analysis.txt")
 if (-not (Test-Path (Join-Path $stage "stab_status.json"))) { "[live] status file not made - see $stage\analysis.txt"; return }
 
 # 3. commit and push (retry if the branch moved meanwhile)
