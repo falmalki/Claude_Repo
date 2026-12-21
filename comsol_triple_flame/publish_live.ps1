@@ -52,6 +52,9 @@ New-Item -ItemType Directory -Force $stage | Out-Null
 $here = $PSScriptRoot
 & $py -W ignore (Join-Path $here "make_stability_figures.py") $RunRoot $stage *> (Join-Path $stage "analysis.txt")
 & $py -W ignore (Join-Path $here "make_kick_replay.py") $RunRoot $stage *>> (Join-Path $stage "analysis.txt")
+if (Get-ChildItem $RunRoot -Recurse -Filter "*__mat_*_K.txt" -ErrorAction SilentlyContinue) {   # stab_mat
+  & $py -W ignore (Join-Path $here "stab_matrix_eigs.py") $RunRoot *>> (Join-Path $stage "analysis.txt")
+}
 Get-ChildItem $stage -Filter *.gif | Remove-Item -Force          # the page draws the replay itself
 & $py -W ignore (Join-Path $here "stability_status.py") $RunRoot $stage (Join-Path $stage "stab_status.json") $stage "stab" *>> (Join-Path $stage "analysis.txt")
 $log = Join-Path $stage "analysis.txt"     # PowerShell 5.1 writes UTF-16; store it as UTF-8

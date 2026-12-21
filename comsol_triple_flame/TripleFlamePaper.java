@@ -44,6 +44,7 @@
  *                 pinned flame, and a kick with V held fixed to t = 200, at A = 0 and 10
  *   stab_domR_A10 eigenvalues at A = 10 with the downstream length doubled (xR = 120)
  *   Outputs: <CASE>__stab_<step>_<value>__eig.txt, __modes.txt, __pert.txt
+ *   stab_mat: also __mat_<fixed|pinned>_<K|D|Null|Nullf>.txt (eigenvalues: stab_matrix_eigs.py)
  * ---------------------------------------------------------------------------
  */
 
@@ -73,6 +74,7 @@ public class TripleFlamePaper {
   static boolean cPert = PERT_TEST;
   static boolean cDiag = false;      // also eigenvalues about the start-up guess and with the flame pinned
   static boolean cKickVfix = false;  // kick test with V held at its steady value (no controller)
+  static boolean cMat = false;       // export the linearised matrices K, D (eigen solve done in Python)
   static List<String[]> STEPS = new ArrayList<String[]>();
 
   /** One continuation step; returns the row so that a stability list can be set. */
@@ -170,6 +172,13 @@ public class TripleFlamePaper {
       //    the flame position is free to drift (translation) and slow decay is resolved.
       cHfine = "0.2"; cHmed = "0.4"; cHcoarse = "1.5"; cTend = "200";
       cDiag = true; cKickVfix = true;
+      add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "0 10";
+    } else if (name.equals("stab_mat")) {
+      // coarse mesh, A = 0 and 10: COMSOL's eigenvalues (V fixed and flame pinned) plus the
+      // assembled Jacobian K and mass matrix D at the steady flame, exported for an
+      // independent eigenvalue solve in Python (stab_matrix_eigs.py). No kick test.
+      cHfine = "0.2"; cHmed = "0.4"; cHcoarse = "1.5";
+      cPert = false; cMat = true;
       add("Ap", "std1", "A", aList(10), "eps", "0.2", "")[STAB] = "0 10";
     } else if (name.equals("stab_domR_A10")) {
       // as stab_dom_A10 but doubling the DOWNSTREAM length: with reversed near-wall flow
@@ -286,6 +295,11 @@ public class TripleFlamePaper {
       if (cDiag) {
         eigenRun(model, s, std, sol, idx, v, id, base, "init", vSteady);    // about the start-up guess
         eigenRun(model, s, std, sol, idx, v, id, base, "pinned", vSteady);  // V free, flame pinned
+      }
+      if (cMat) {
+        eigenRun(model, s, std, sol, idx, v, id, base, "pinned", vSteady);
+        matrixExport(model, s, std, sol, idx, v, id, base, "fixed", vSteady);
+        matrixExport(model, s, std, sol, idx, v, id, base, "pinned", vSteady);
       }
 
       // (b) nonlinear check: hot-spot kick, then free evolution (V controller active)
@@ -406,6 +420,82 @@ public class TripleFlamePaper {
     model.result().numerical(ge).set("table", tb);
     exportTable(model, ge, tb, file);
     if (variant.equals("steady")) modeExport(model, ds, id, base + "__modes.txt");
+  }
+
+  /**
+   * Assemble K (Jacobian) and D (coefficient of d/dt) at the steady solution and write them,
+   * with the constraint null-space matrices Null and Nullf, as "row col value" text files:
+   *   <base>__mat_<variant>_<K|D|Null|Nullf>.txt
+   * With e^{-lambda t}, the reduced problem is (Nullf' K Null) x = lambda (Nullf' D Null) x.
+   * variant "fixed": V held at its steady value; "pinned": V free, theta(pin) = 1/2.
+   * The getter methods are called by reflection, so a different API name is reported
+   * (with the list of available methods) instead of breaking the compile.
+   */
+  static void matrixExport(Model model, String[] s, String std, String sol, String idx, String v,
+                           String id, String base, String variant, String vSteady) {
+    String se = "stdM" + variant.charAt(0) + "_" + id, so = "solM" + variant.charAt(0) + "_" + id;
+    model.study().create(se);
+    model.study(se).label("Matrices (" + variant + ") at " + s[PAR] + " = " + v);
+    model.study(se).create("eig", "Eigenvalue");
+    StudyFeature f = model.study(se).feature("eig");
+    trySet(f, "neigsactive", "on");
+    trySet(f, "neigs", "2");
+    trySet(f, "shiftactive", "on");
+    trySet(f, "shift", EIG_SHIFT);
+    trySet(f, "useinitsol", "on");
+    trySet(f, "initmethod", "sol");
+    trySet(f, "initstudy", std);
+    trySet(f, "solnum", idx);
+    model.param().set(s[FPAR], s[FVAL]);
+    model.param().set(s[PAR], v);
+    model.param().set("Vfix", vSteady);
+    if (variant.equals("pinned")) {
+      model.param().set("eigm", "0"); model.param().set("tauV", "0"); model.param().set("tauD", "0");
+    } else {
+      model.param().set("eigm", "1");
+    }
+    System.out.println("--- Assembling matrices (" + variant + ") at " + s[PAR] + " = " + v + " ---");
+    try {
+      makeSolver(model, se, so, false);
+      SolverFeature v1 = model.sol(so).feature("v1");
+      v1.set("initmethod", "sol"); v1.set("initsol", sol); v1.set("solnum", idx);
+      v1.set("notsolmethod", "sol"); v1.set("notsol", sol); v1.set("notsolnum", idx);
+      model.sol(so).create("as1", "Assemble");
+      SolverFeature a = model.sol(so).feature("as1");
+      for (String m : new String[]{"K", "D", "Null", "Nullf"}) {
+        try { a.set(m, "on"); } catch (Exception e) { System.out.println("Assemble: " + m + " not set: " + e.getMessage()); }
+      }
+      try {   // skip the eigenvalue solver itself: only the assembly is needed
+        Object e1 = model.sol(so).feature("e1");
+        e1.getClass().getMethod("active", boolean.class).invoke(e1, false);
+      } catch (Exception e) { System.out.println("Could not deactivate e1: " + e); }
+      model.sol(so).runAll();
+      for (String m : new String[]{"K", "D", "Null", "Nullf"}) {
+        int[] r = (int[]) call(a, "getSparseMatrixRow", m);
+        int[] c = (int[]) call(a, "getSparseMatrixCol", m);
+        double[] x = (double[]) call(a, "getSparseMatrixVal", m);
+        String file = base + "__mat_" + variant + "_" + m + ".txt";
+        java.io.PrintWriter w = new java.io.PrintWriter(new java.io.BufferedWriter(new java.io.FileWriter(file)));
+        w.println("% " + m + " at " + s[PAR] + " = " + v + " (" + variant + "): row col value, 0-based, nnz = " + x.length);
+        for (int i = 0; i < x.length; i++) w.println(r[i] + " " + c[i] + " " + Double.toString(x[i]));
+        w.close();
+        System.out.println("Wrote " + file + "  (nnz " + x.length + ")");
+      }
+    } catch (Exception e) {
+      System.out.println("*** matrix export (" + variant + ") failed: " + e);
+      for (Throwable c = e.getCause(); c != null; c = c.getCause()) System.out.println("    cause: " + c);
+      try {
+        Object a = model.sol(so).feature("as1");
+        System.out.println("    methods of the Assemble feature:");
+        for (java.lang.reflect.Method m : a.getClass().getMethods())
+          if (m.getName().matches("(?i).*(matrix|vector|sparse|get[A-Z].*)")) System.out.println("      " + m);
+      } catch (Exception e2) { System.out.println("    (no Assemble feature to list: " + e2 + ")"); }
+    }
+    model.param().set("eigm", "0"); model.param().set("tauV", "1"); model.param().set("tauD", "1");
+  }
+
+  static Object call(Object o, String name, String arg) throws Exception {
+    return o.getClass().getMethod(name, String.class).invoke(o, arg);
   }
 
   /** Time-dependent run from a stored solution, with the hot spot on or off. Returns the id. */

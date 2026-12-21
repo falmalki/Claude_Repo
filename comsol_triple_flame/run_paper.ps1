@@ -51,6 +51,7 @@ $catalog = [ordered]@{
   "stab_check"   = "STABILITY eigenvalues only, A = 0 and 10, shift 0.05      ~1 h"
   "stab_dom_A10" = "STABILITY eigenvalues only, A = 10, xL = 60 (domain test) ~1 h"
   "stab_diag"    = "STABILITY diagnosis: A = 0, 10 eigen 3 ways + V-fixed kick ~1.5 h"
+  "stab_mat"     = "STABILITY matrices K, D at A = 0, 10 -> eigenvalues in Python ~20 min"
   "stab_domR_A10"= "STABILITY eigenvalues only, A = 10, xR = 120 (domain test) ~1 h"
   "stab_A"    = "STABILITY at A = -5,0,5,10, eps = 0.2 (eigen + kick)       ~4 h"
   "stab_eps"  = "STABILITY at eps = 0.2..3.7, A = 0 (eigen + kick)         ~6 h"
@@ -65,7 +66,7 @@ $groups = @{
   "S2"   = @("S2", "S2_beta20", "S2_beta30")
   "stab" = @("stab_A", "stab_eps", "stab_S2", "stab_Le2_eps")
   "check" = @("stab_smoke", "stab_check", "stab_dom_A10")
-  "diag" = @("stab_diag", "stab_domR_A10")
+  "diag" = @("stab_diag", "stab_domR_A10", "stab_mat")
   "all"  = @($catalog.Keys | Where-Object { -not $_.StartsWith("stab_") })
 }
 

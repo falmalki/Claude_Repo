@@ -24,7 +24,7 @@ import numpy as np
 from make_stability_figures import analyse, PAR
 
 # Planned test points, as in TripleFlamePaper.java (Step.stab).
-EIG_ONLY = {"stab_check", "stab_dom_A10", "stab_domR_A10"}
+EIG_ONLY = {"stab_check", "stab_dom_A10", "stab_domR_A10", "stab_mat"}
 
 PLAN = {
     "stab_smoke": {"what": "check: coarse mesh, A = 1, every feature once (~3 min)", "par": "A",
@@ -35,6 +35,8 @@ PLAN = {
                      "values": [10]},
     "stab_diag": {"what": "diagnosis: A = 0 and 10 linearised 3 ways (steady, start-up, pinned) + kick with V fixed",
                   "par": "A", "values": [0, 10]},
+    "stab_mat": {"what": "check: K and D matrices exported at A = 0 and 10, eigenvalues solved in Python",
+                 "par": "A", "values": [0, 10]},
     "stab_domR_A10": {"what": "check: eigenvalues only, A = 10, downstream length 120", "par": "A",
                       "values": [10]},
     "stab_A": {"what": "S = 1, eps = 0.2, Le = 1: A = -5, 0, 5, 10", "par": "A",
