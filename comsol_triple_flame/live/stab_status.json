@@ -1,5 +1,5 @@
 {
- "updated": "Sun 20 Dec, 21:29",
+ "updated": "Mon 21 Dec, 00:23",
  "cases": [
   {
    "case": "stab_smoke",
@@ -13,17 +13,33 @@
    "case": "stab_check",
    "what": "check: eigenvalues only, A = 0 and 10, search from 0.05",
    "status": "done",
-   "done_pts": 0,
+   "done_pts": 2,
    "total_pts": 2,
-   "info": "0 of 2 points"
+   "info": "2 of 2 points"
   },
   {
    "case": "stab_dom_A10",
    "what": "check: eigenvalues only, A = 10, upstream length 60",
    "status": "done",
-   "done_pts": 0,
+   "done_pts": 1,
    "total_pts": 1,
-   "info": "0 of 1 points"
+   "info": "1 of 1 points"
+  },
+  {
+   "case": "stab_diag",
+   "what": "diagnosis: A = 0 and 10 linearised 3 ways (steady, start-up, pinned) + kick with V fixed",
+   "status": "done",
+   "done_pts": 2,
+   "total_pts": 2,
+   "info": "2 of 2 points"
+  },
+  {
+   "case": "stab_domR_A10",
+   "what": "check: eigenvalues only, A = 10, downstream length 120",
+   "status": "done",
+   "done_pts": 1,
+   "total_pts": 1,
+   "info": "1 of 1 points"
   },
   {
    "case": "stab_A",
@@ -91,10 +107,10 @@
    "case": "stab_A",
    "par": "A",
    "value": 5.0,
-   "sigma_eig": -0.009922171413174922,
+   "sigma_eig": -0.009922171412190256,
    "freq": 0.0,
    "n_growing": 0,
-   "translation": true,
+   "translation": false,
    "sign_suspect": false,
    "sigma_pert": -0.08753258888871229,
    "oscillatory": false,
@@ -105,10 +121,10 @@
    "case": "stab_A",
    "par": "A",
    "value": 10.0,
-   "sigma_eig": -0.006392860312233867,
+   "sigma_eig": -0.00639286030991678,
    "freq": 0.0,
    "n_growing": 0,
-   "translation": true,
+   "translation": false,
    "sign_suspect": false,
    "sigma_pert": -0.22668514299084716,
    "oscillatory": false,
@@ -127,35 +143,77 @@
    "sigma_pert": null,
    "oscillatory": null,
    "kick": null,
-   "complete": false
+   "complete": true
   },
   {
    "case": "stab_check",
    "par": "A",
    "value": 10.0,
-   "sigma_eig": -0.006392860312237523,
+   "sigma_eig": -0.006392860309895356,
    "freq": 0.0,
    "n_growing": 0,
-   "translation": true,
+   "translation": false,
    "sign_suspect": false,
    "sigma_pert": null,
    "oscillatory": null,
    "kick": null,
-   "complete": false
+   "complete": true
+  },
+  {
+   "case": "stab_diag",
+   "par": "A",
+   "value": 0.0,
+   "sigma_eig": -0.30296659896797934,
+   "freq": 0.20301058960001586,
+   "n_growing": 0,
+   "translation": false,
+   "sign_suspect": false,
+   "sigma_pert": -0.0029634292114903158,
+   "oscillatory": false,
+   "kick": 0.05451221420970709,
+   "complete": true
+  },
+  {
+   "case": "stab_diag",
+   "par": "A",
+   "value": 10.0,
+   "sigma_eig": -0.006347928533616856,
+   "freq": 0.0,
+   "n_growing": 0,
+   "translation": false,
+   "sign_suspect": false,
+   "sigma_pert": -0.4840548615921652,
+   "oscillatory": false,
+   "kick": 0.5125976192571033,
+   "complete": true
+  },
+  {
+   "case": "stab_domR_A10",
+   "par": "A",
+   "value": 10.0,
+   "sigma_eig": -0.0196589987431763,
+   "freq": 5.773273869470213e-15,
+   "n_growing": 0,
+   "translation": false,
+   "sign_suspect": false,
+   "sigma_pert": null,
+   "oscillatory": null,
+   "kick": null,
+   "complete": true
   },
   {
    "case": "stab_dom_A10",
    "par": "A",
    "value": 10.0,
-   "sigma_eig": -0.017758668760438173,
+   "sigma_eig": -0.00573409184226245,
    "freq": 0.0,
    "n_growing": 0,
-   "translation": true,
+   "translation": false,
    "sign_suspect": false,
    "sigma_pert": null,
    "oscillatory": null,
    "kick": null,
-   "complete": false
+   "complete": true
   },
   {
    "case": "stab_smoke",
@@ -234,6 +292,46 @@
    "case": "stab_dom_A10"
   },
   {
+   "file": "stab/stab_diag_growth_rate.png",
+   "cap": "stab_diag: growth rate along the branch, both tests",
+   "case": "stab_diag"
+  },
+  {
+   "file": "stab/stab_diag_perturbation.png",
+   "cap": "stab_diag: response to the hot-spot kick",
+   "case": "stab_diag"
+  },
+  {
+   "file": "stab/stab_diag_spectra.png",
+   "cap": "stab_diag: eigenvalues nearest 0",
+   "case": "stab_diag"
+  },
+  {
+   "file": "stab/stab_diag_modes.png",
+   "cap": "stab_diag: leading mode shape",
+   "case": "stab_diag"
+  },
+  {
+   "file": "stab/stab_domR_A10_growth_rate.png",
+   "cap": "stab_domR_A10: growth rate along the branch, both tests",
+   "case": "stab_domR_A10"
+  },
+  {
+   "file": "stab/stab_domR_A10_perturbation.png",
+   "cap": "stab_domR_A10: response to the hot-spot kick",
+   "case": "stab_domR_A10"
+  },
+  {
+   "file": "stab/stab_domR_A10_spectra.png",
+   "cap": "stab_domR_A10: eigenvalues nearest 0",
+   "case": "stab_domR_A10"
+  },
+  {
+   "file": "stab/stab_domR_A10_modes.png",
+   "cap": "stab_domR_A10: leading mode shape",
+   "case": "stab_domR_A10"
+  },
+  {
    "file": "stab/stab_A_growth_rate.png",
    "cap": "stab_A: growth rate along the branch, both tests",
    "case": "stab_A"
@@ -255,6 +353,14 @@
   }
  ],
  "kicks": [
+  {
+   "file": "stab/kick_stab_diag_Ap_0.json",
+   "label": "stab_diag, A = 0"
+  },
+  {
+   "file": "stab/kick_stab_diag_Ap_10.json",
+   "label": "stab_diag, A = 10"
+  },
   {
    "file": "stab/kick_stab_smoke_Ap_1.json",
    "label": "stab_smoke, A = 1"

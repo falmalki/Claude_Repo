@@ -1,9 +1,12 @@
 case,step,parameter,value,translation_lambda,sigma_lead,freq_lead,eig_verdict,sigma_pert,pert_oscillatory,pert_verdict,agree,notes
 stab_A,Am,A,-5.0,,-0.3571,0.2724,stable,nan,False,unknown,False,no translation mode: check linearisation point
 stab_A,Ap,A,0.0,,-0.2832,0.04071,stable,-0.6108,False,stable,True,no translation mode: check linearisation point
-stab_A,Ap,A,5.0,9.92e-03+0.00e+00i,-0.009922,0,stable,-0.08753,False,stable,True,
-stab_A,Ap,A,10.0,6.39e-03+0.00e+00i,-0.006393,0,stable,-0.2267,False,stable,True,
+stab_A,Ap,A,5.0,,-0.009922,0,stable,-0.08753,False,stable,True,no translation mode: check linearisation point
+stab_A,Ap,A,10.0,,-0.006393,0,stable,-0.2267,False,stable,True,no translation mode: check linearisation point
 stab_check,Ap,A,0.0,,-0.2969,0.2478,stable,,,,,no translation mode: check linearisation point
-stab_check,Ap,A,10.0,6.39e-03+0.00e+00i,-0.006393,0,stable,,,,,
-stab_dom_A10,Ap,A,10.0,5.73e-03+0.00e+00i,-0.01776,0,stable,,,,,
+stab_check,Ap,A,10.0,,-0.006393,0,stable,,,,,no translation mode: check linearisation point
+stab_diag,Ap,A,0.0,,-0.303,0.203,stable,-0.002963,False,stable,True,no translation mode: check linearisation point
+stab_diag,Ap,A,10.0,,-0.006348,0,stable,-0.4841,False,stable,True,no translation mode: check linearisation point
+stab_domR_A10,Ap,A,10.0,,-0.01966,5.773e-15,stable,,,,,no translation mode: check linearisation point
+stab_dom_A10,Ap,A,10.0,,-0.005734,0,stable,,,,,no translation mode: check linearisation point
 stab_smoke,Ap,A,1.0,,-0.1376,0.005987,stable,nan,False,unknown,False,no translation mode: check linearisation point
